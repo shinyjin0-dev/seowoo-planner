@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#FBF4E8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>서우의 반짝 학습플래너 ✨</title>
+<!-- Firebase v10 compat CDN (실시간 기기 동기화) — 네트워크가 없거나 로드에 실패해도 앱은 localStorage만으로 그대로 동작해요 -->
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
 /* 가족 비밀번호 잠금: 이 기기에서 한 번 풀면 localStorage에 기억해 두어요 */
 try { if (localStorage.getItem('seowoo-planner-lock-v1') === 'open') document.documentElement.classList.remove('is-locked'); } catch (e) {}
@@ -645,6 +648,16 @@ body{
 
 /* mom */
 .proto-badge{background:#EAF3FB;border:1px dashed #A6C9E5;color:#3C6688}
+/* 실시간 기기 동기화 상태 배지 */
+.sync-pill{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:999px;font-weight:900;font-size:11.5px;line-height:1.2;white-space:nowrap;border:1.5px solid #A6C9E5;background:#EAF3FB;color:#3C6688}
+.sync-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-weight:900;font-size:11px;line-height:1.3;white-space:nowrap;border:1.5px solid #A6C9E5;background:#EAF3FB;color:#3C6688}
+.sync-pill[data-status="synced"],.sync-badge[data-status="synced"]{border-color:#AED6BD;background:#E9F7EE;color:#2E6B45}
+.sync-pill[data-status="saving"],.sync-badge[data-status="saving"]{border-color:#F0CE9A;background:#FFF4DF;color:#8A5A1C}
+.sync-pill[data-status="offline"],.sync-badge[data-status="offline"]{border-color:#D9D2C6;background:#F6F1E8;color:#7C6A58}
+.sync-pill[data-status="error"],.sync-badge[data-status="error"]{border-color:#E9B5AE;background:#FDEDEA;color:#9C3F36}
+.sync-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 12px;border-radius:12px;background:#EAF3FB;border:1px dashed #A6C9E5;color:#3C6688;font-weight:800;font-size:11.5px;line-height:1.45}
+@media (max-width:560px){.sync-pill{padding:6px 8px;font-size:10.5px}}
+html.child-mode .mode-switch{display:none!important}
 .mom-sub{color:var(--ink2)}
 .mini-stat{color:#5B6D7F;background:#FFFFFF;border:1.5px solid var(--line)}
 .mini-stat b{color:#2F7FB8}
@@ -1392,6 +1405,18 @@ html:not(.is-locked) .lock-screen{display:none}
 
 /* ---------- 1. 기본 상수 & 기본 데이터 ---------- */
 var STORE_KEY = 'seowoo-planner-v2'; /* v3도 같은 저장 키 사용 (기존 데이터 보존) */
+/* ?mode=child (또는 ?kid=1) 이면 서우 전용 모드로 고정 — 모드 전환 버튼 숨김 + 엄마 모드 전환 차단 */
+var CHILD_LOCKED = (function(){
+  try {
+    var q = new URLSearchParams((window.location && window.location.search) || '');
+    var mode = String(q.get('mode') || '').toLowerCase();
+    var kid = String(q.get('kid') || '').toLowerCase();
+    return mode === 'child' || mode === 'kid' || kid === '1' || kid === 'true';
+  } catch (e) {
+    return /[?&](mode=(child|kid)|kid=(1|true))(&|$)/i.test((window.location && window.location.search) || '');
+  }
+})();
+if (CHILD_LOCKED && typeof document !== 'undefined' && document.documentElement) document.documentElement.classList.add('child-mode');
 var DAY_NAMES = ['일','월','화','수','목','금','토'];
 var DAY_FULL = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
 var WEEK_ORDER = [1,2,3,4,5,6,0]; // 월 → 일
@@ -2047,11 +2072,243 @@ function normalizeState(s){
 
 function storageGet(){ try { if (typeof localStorage === 'undefined') return null; return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
 function storageSet(str){ try { if (typeof localStorage === 'undefined') return; localStorage.setItem(STORE_KEY, str); } catch (e) {} }
-function saveState(){ storageSet(JSON.stringify(state)); }
+function saveState(){ storageSet(JSON.stringify(state)); scheduleCloudSave(); }
 function loadState(){
   var raw = storageGet();
   if (!raw) return null;
   try { return normalizeState(JSON.parse(raw)); } catch (e) { return null; }
+}
+
+/* ---------- 4b. Firebase 실시간 동기화 (Firestore planners/seowoo-main) ----------
+   - localStorage 저장은 항상 먼저·즉시 (오프라인·네트워크 실패에도 100% 동작)
+   - 온라인일 때만 250ms 디바운스로 Firestore에 업로드하고, onSnapshot으로 다른 기기의 변경을 실시간 반영
+   - 실패해도 console.error 없이 배지 상태만 바꿔요 */
+var firebaseConfig = {
+  apiKey: "AIzaSyBi2HPZSfeuAkdOMlDoYUrE_TPDrjclKp8",
+  authDomain: "seowoo-planner.firebaseapp.com",
+  projectId: "seowoo-planner",
+  storageBucket: "seowoo-planner.firebasestorage.app",
+  messagingSenderId: "798203018969",
+  appId: "1:798203018969:web:6355b5225b86d7fc4548c8"
+};
+var SYNC_COLLECTION = 'planners';
+var SYNC_DOC_ID = 'seowoo-main';
+var SYNC_CLIENT_ID = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+var isApplyingRemote = false;
+var syncState = {
+  initialized: false,
+  status: 'connecting', /* connecting | synced | saving | offline | error */
+  detail: '',
+  docRef: null,
+  unsub: null,
+  writeTimer: null,
+  retryTimer: null,
+  dirtyLocal: false,
+  pendingRemoteRender: false,
+  blurBound: false
+};
+
+function syncLabel(){
+  if (syncState.status === 'synced') return '☁️ 동기화됨';
+  if (syncState.status === 'saving') return '🔄 저장 중…';
+  if (syncState.status === 'error') return '⚠️ 동기화 오류(이 기기 저장)';
+  if (syncState.status === 'connecting') return '☁️ 연결 중…';
+  return '📡 오프라인(이 기기 저장)';
+}
+function syncHeadline(){
+  if (syncState.status === 'synced' || syncState.status === 'saving') return '☁️ 실시간 기기 동기화 연결됨';
+  if (syncState.status === 'connecting') return '☁️ 실시간 기기 동기화 연결 중…';
+  if (syncState.status === 'error') {
+    if (syncState.detail === 'permission-denied') return '⚠️ Firestore 권한이 열리지 않아 이 기기에만 저장 중';
+    return '⚠️ 동기화에 문제가 있어 이 기기에만 저장 중';
+  }
+  return '📡 오프라인 — 이 기기에 저장 중';
+}
+function syncTitle(){
+  if (syncState.status === 'synced') return '폰과 태블릿이 실시간으로 같은 내용을 함께 저장해요';
+  if (syncState.status === 'saving') return '변경 내용을 클라우드에 저장하고 있어요';
+  if (syncState.status === 'connecting') return '실시간 기기 동기화에 연결하는 중이에요';
+  if (syncState.status === 'error') {
+    return syncState.detail === 'permission-denied'
+      ? 'Firestore 보안 규칙에서 읽기/쓰기가 막혀 있어요. 변경 내용은 이 기기에 안전하게 저장돼요.'
+      : '동기화 설정을 확인해 주세요. 변경 내용은 이 기기에 안전하게 저장돼요.';
+  }
+  return '인터넷에 연결되지 않아 이 기기에만 저장하고 있어요. 연결되면 자동으로 동기화돼요.';
+}
+function syncBadgeAttr(){
+  return 'data-sync-role="badge" data-status="' + syncState.status + '" title="' + esc(syncTitle()) + '"';
+}
+function refreshSyncBadges(){
+  if (typeof document === 'undefined') return;
+  var badges = document.querySelectorAll('[data-sync-role="badge"]');
+  for (var i = 0; i < badges.length; i++) {
+    badges[i].textContent = syncLabel();
+    badges[i].setAttribute('data-status', syncState.status);
+    badges[i].setAttribute('title', syncTitle());
+  }
+  var heads = document.querySelectorAll('[data-sync-role="headline"]');
+  for (var j = 0; j < heads.length; j++) heads[j].textContent = syncHeadline();
+}
+function setSyncStatus(status, detail){
+  syncState.status = status;
+  if (typeof detail === 'string') syncState.detail = detail;
+  refreshSyncBadges();
+}
+function cleanStateForCloud(st){
+  try { return JSON.parse(JSON.stringify(st)); } catch (e) { return st; }
+}
+function cloudErrorCode(err){
+  if (!err) return '';
+  return String(err.code || err.message || err);
+}
+function handleCloudError(err){
+  var code = cloudErrorCode(err);
+  if (/permission-denied/i.test(code)) setSyncStatus('error', 'permission-denied');
+  else if (/unavailable|offline|network|deadline-exceeded|disconnected/i.test(code)) setSyncStatus('offline', code);
+  else setSyncStatus('error', code);
+  try { console.warn('[seowoo-sync] 동기화 상태:', code); } catch (e) {}
+}
+function pushStateToCloud(){
+  if (isApplyingRemote || !syncState.docRef) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { syncState.dirtyLocal = true; setSyncStatus('offline'); return; }
+  var payload = { state: cleanStateForCloud(state), updatedAt: Date.now(), clientId: SYNC_CLIENT_ID };
+  var p = null;
+  try { p = syncState.docRef.set(payload); } catch (e) { handleCloudError(e); return; }
+  if (p && typeof p.then === 'function') {
+    p.then(function(){
+      syncState.dirtyLocal = false;
+      if (!syncState.writeTimer && syncState.status === 'saving') setSyncStatus('synced');
+    }, function(err){ handleCloudError(err); });
+  }
+}
+function scheduleCloudSave(){
+  if (isApplyingRemote) return;
+  if (!syncState.docRef) { syncState.dirtyLocal = true; return; } /* 아직 Firestore 연결 전 — 연결되면 onSnapshot에서 처리 */
+  if (syncState.writeTimer) clearTimeout(syncState.writeTimer);
+  syncState.dirtyLocal = true;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { setSyncStatus('offline'); return; }
+  setSyncStatus('saving');
+  syncState.writeTimer = setTimeout(function(){
+    syncState.writeTimer = null;
+    pushStateToCloud();
+  }, 250);
+}
+function isUserTyping(){
+  try {
+    var a = document.activeElement;
+    if (!a || a === document.body) return false;
+    var tag = (a.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      var ty = (a.type || 'text').toLowerCase();
+      return !(ty === 'checkbox' || ty === 'radio' || ty === 'button' || ty === 'submit' || ty === 'range' || ty === 'file' || ty === 'color');
+    }
+    return !!a.isContentEditable;
+  } catch (e) { return false; }
+}
+function safeRenderForRemote(){
+  if (isUserTyping()) {
+    /* 텍스트 입력 중이면 화면을 갈아엎지 않고, 입력을 마치고 포커스가 빠지면 그때 반영해요 */
+    syncState.pendingRemoteRender = true;
+    if (!syncState.blurBound && typeof document !== 'undefined') {
+      syncState.blurBound = true;
+      document.addEventListener('focusout', function(){
+        setTimeout(function(){
+          if (syncState.pendingRemoteRender && !isUserTyping()) {
+            syncState.pendingRemoteRender = false;
+            try { render(); } catch (e) {}
+          }
+        }, 0);
+      });
+    }
+    return;
+  }
+  render();
+}
+function applyRemoteState(remoteState){
+  var ns = normalizeState(cleanStateForCloud(remoteState));
+  if (!ns) return;
+  isApplyingRemote = true;
+  try {
+    state = ns;
+    syncData();
+    storageSet(JSON.stringify(state));
+  } finally {
+    isApplyingRemote = false;
+  }
+  safeRenderForRemote();
+}
+function onCloudSnapshot(snap){
+  try {
+    if (!snap.exists) {
+      /* 문서가 아직 없으면 현재 로컬 상태를 최초 업로드 */
+      setSyncStatus('saving');
+      pushStateToCloud();
+      return;
+    }
+    var data = snap.data() || {};
+    if (data.clientId === SYNC_CLIENT_ID) {
+      /* 내가 보낸 변경이 서버에 반영됨 */
+      if (!syncState.writeTimer && syncState.status !== 'offline' && syncState.status !== 'error') setSyncStatus('synced');
+      return;
+    }
+    if (syncState.writeTimer) return; /* 내 로컬 변경이 업로드 대기 중이면 그 변경을 우선 */
+    if (syncState.dirtyLocal) { setSyncStatus('saving'); pushStateToCloud(); return; } /* 연결 전/오프라인 중 쌓인 로컬 변경 우선 */
+    if (!data.state) { setSyncStatus('synced'); return; }
+    applyRemoteState(data.state);
+    setSyncStatus('synced');
+  } catch (e) {
+    try { console.warn('[seowoo-sync] 스냅샷 처리 실패:', (e && e.message) || e); } catch (e2) {}
+  }
+}
+function attachCloudListener(){
+  if (typeof window === 'undefined' || !window.firebase || typeof firebase.initializeApp !== 'function' || !firebase.firestore) return false;
+  try {
+    if (syncState.unsub) { try { syncState.unsub(); } catch (e0) {} syncState.unsub = null; }
+    var db = firebase.firestore();
+    syncState.docRef = db.collection(SYNC_COLLECTION).doc(SYNC_DOC_ID);
+    syncState.unsub = syncState.docRef.onSnapshot(onCloudSnapshot, function(err){
+      syncState.docRef = null; /* 다시 시도 타이머가 재연결 */
+      handleCloudError(err);
+    });
+    return true;
+  } catch (e) {
+    syncState.docRef = null;
+    handleCloudError(e);
+    return false;
+  }
+}
+function initFirebaseSync(){
+  if (syncState.initialized) return;
+  syncState.initialized = true;
+  if (typeof window === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) setSyncStatus('offline');
+  if (!window.firebase || typeof firebase.initializeApp !== 'function' || !firebase.firestore) {
+    /* CDN 로드 실패 · 오프라인 → localStorage만으로 계속 동작 */
+    setSyncStatus('offline', 'sdk-unavailable');
+  } else {
+    try {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      attachCloudListener();
+    } catch (e) {
+      handleCloudError(e);
+    }
+  }
+  if (window.addEventListener) {
+    window.addEventListener('offline', function(){ setSyncStatus('offline'); });
+    window.addEventListener('online', function(){
+      if (syncState.status === 'offline') setSyncStatus('connecting');
+      if (!syncState.docRef) attachCloudListener();
+      else if (syncState.dirtyLocal) { setSyncStatus('saving'); pushStateToCloud(); }
+      else setSyncStatus('synced');
+    });
+  }
+  /* 권한/네트워크 오류로 리스너가 끊겼으면 15초마다 조용히 다시 연결 (규칙을 고치면 새로고침 없이도 복구) */
+  if (!syncState.retryTimer && typeof setInterval === 'function') {
+    syncState.retryTimer = setInterval(function(){
+      if (!syncState.docRef && typeof navigator !== 'undefined' && navigator.onLine !== false) attachCloudListener();
+    }, 15000);
+  }
 }
 
 /* ---------- 5. 데이터 편집 API (순수 로직) ---------- */
@@ -4965,12 +5222,15 @@ function nowInfo(){
 }
 
 function renderTopbar(){
-  return '<div class="brand"><div class="brand-mark" aria-hidden="true">' + seowooFaceSVG() + '</div><div style="min-width:0"><div class="brand-title">서우의 반짝 학습플래너</div><div class="brand-sub">오늘도 너를 사랑해 · 반짝별 한 알씩 🌟</div></div></div>' +
-    '<div class="topbar-tools">' +
+  var modeSwitch = CHILD_LOCKED ? '' :
       '<div class="mode-switch" role="tablist" aria-label="모드 전환">' +
         '<button type="button" role="tab" aria-selected="' + (ui.mode === 'kid') + '" class="mode-btn' + (ui.mode === 'kid' ? ' active' : '') + '" data-act="mode" data-mode="kid">🧒 서우<span class="mode-long"> 모드</span></button>' +
         '<button type="button" role="tab" aria-selected="' + (ui.mode === 'mom') + '" class="mode-btn' + (ui.mode === 'mom' ? ' active' : '') + '" data-act="mode" data-mode="mom">👩‍👧 엄마<span class="mode-long"> 모드</span></button>' +
-      '</div>' +
+      '</div>';
+  return '<div class="brand"><div class="brand-mark" aria-hidden="true">' + seowooFaceSVG() + '</div><div style="min-width:0"><div class="brand-title">서우의 반짝 학습플래너</div><div class="brand-sub">오늘도 너를 사랑해 · 반짝별 한 알씩 🌟</div></div></div>' +
+    '<div class="topbar-tools">' +
+      modeSwitch +
+      '<span class="sync-pill" ' + syncBadgeAttr() + '>' + syncLabel() + '</span>' +
       '<button type="button" class="lock-btn" data-act="lock" title="다시 잠그기" aria-label="화면 잠그기">🔒<span class="lock-btn-txt"> 잠금</span></button>' +
     '</div>';
 }
@@ -6055,14 +6315,14 @@ function renderMom(){
   ];
 
   var h = '<div class="mom-wrap">';
-  h += '<div class="proto-badge">🧪 프로토타입 v3 (현재 기기 저장) · 시안 확정 후 폰↔태블릿 실시간 클라우드 동기화 연동 예정</div>';
+  h += '<div class="sync-banner"><span data-sync-role="headline">' + syncHeadline() + '</span><span class="sync-badge" ' + syncBadgeAttr() + '>' + syncLabel() + '</span><span>폰과 태블릿이 같은 내용을 실시간으로 함께 저장해요</span></div>';
   h += '<div class="mom-head"><div><h1 class="mom-title">👩‍👧 엄마의 플래너 관리</h1><div class="mom-sub">목표에서 거꾸로 분량을 계산하고, 교재·주간 루틴·상점·100원 미션까지 엄마가 직접 편집해요.</div></div>' +
     '<div class="mom-chips"><span class="mini-stat">🌟 ' + CUR_NAME + ' <b>' + state.acorns + '</b></span><span class="mini-stat">📚 진행 중 <b>' + stats.active + '</b>권</span><span class="mini-stat">🎉 완북 <b>' + stats.completed + '</b>권</span><span class="mini-stat">📈 평균 진도 <b>' + stats.overall + '%</b></span></div></div>';
   h += '<div class="mom-tabs" role="tablist" aria-label="엄마 모드 메뉴">' + tabs.map(function(t){
     return '<button type="button" role="tab" aria-selected="' + (tab === t.id) + '" class="mom-tab' + (tab === t.id ? ' active' : '') + '" data-act="momtab" data-tab="' + t.id + '">' + t.label + '</button>';
   }).join('') + '</div>';
   h += inner;
-  h += '<div class="mom-foot"><span>이 프로토타입은 이 기기의 브라우저에만 저장돼요(폰과 태블릿은 아직 따로 저장). 시안이 확정되면 무료 호스팅 + 클라우드 DB로 실시간 동기화를 붙여요.</span><button type="button" class="link-btn" data-act="reset">🔄 기본값으로 초기화</button></div>';
+  h += '<div class="mom-foot"><span>변경 내용은 이 기기와 클라우드(Firebase)에 함께 저장되고, 폰과 태블릿에 실시간으로 반영돼요. 잠깐 인터넷이 끊겨도 이 기기에 안전하게 저장된 뒤 다시 연결되면 자동으로 맞춰져요.</span><button type="button" class="link-btn" data-act="reset">🔄 기본값으로 초기화</button></div>';
   h += '</div>';
   return h;
 }
@@ -6633,6 +6893,13 @@ function saveShopForm(){
 }
 
 
+function setMode(m){
+  /* ?mode=child 로 들어온 기기에서는 어떤 경우에도 엄마 모드로 바뀌지 않아요 */
+  if (CHILD_LOCKED) m = 'kid';
+  ui.mode = (m === 'mom') ? 'mom' : 'kid';
+  closeAllModals(); pendingFx = null;
+}
+
 function onClick(e){
   var t = e.target;
   var el = (t && t.closest) ? t.closest('[data-act]') : null;
@@ -6651,8 +6918,7 @@ function onClick(e){
       return;
 
     case 'mode':
-      ui.mode = el.getAttribute('data-mode');
-      closeAllModals(); pendingFx = null;
+      setMode(el.getAttribute('data-mode'));
       break;
 
     case 'kidtab':
@@ -7280,7 +7546,7 @@ function onClick(e){
     case 'reset-yes':
       state = createDefaultState(); syncData(); saveState();
       closeAllModals();
-      ui.mode = 'mom'; ui.momTab = 'calc'; ui.subject = 'math'; ui.shopCat = 'wall';
+      ui.mode = CHILD_LOCKED ? 'kid' : 'mom'; ui.momTab = 'calc'; ui.subject = 'math'; ui.shopCat = 'wall';
       ui.calc = { bookId: null, date: DEFAULT_GOAL_DATE, days: [1,3,5] };
       ui.previewDay = null; ui.kidTab = 'today';
       ui.libView = 'grid'; ui.momLibView = 'grid';
@@ -7551,8 +7817,9 @@ function onLockKeyDown(e){
 function boot(){
   var loaded = loadState();
   state = loaded || createDefaultState();
+  if (CHILD_LOCKED) ui.mode = 'kid';
   syncData();
-  if (!loaded) saveState();
+  if (!loaded) storageSet(JSON.stringify(state)); /* 첫 방문 기본값은 기기에만 — 클라우드 문서가 없으면 onSnapshot이 있을 때 업로드해요 */
   var lockEl = document.getElementById('lockScreen');
   if (lockEl) lockEl.addEventListener('click', onLockClick);
   document.addEventListener('keydown', onLockKeyDown);
@@ -7627,12 +7894,18 @@ if (typeof window !== 'undefined') {
     dayMissionInfo: dayMissionInfo, calShownMonth: calShownMonth, shiftCalMonth: shiftCalMonth, calSelectedDate: calSelectedDate,
     calendarDetailHTML: calendarDetailHTML, missionCalendarHTML: missionCalendarHTML,
     LIB_CATS: LIB_CATS, LIB_CAT_MAP: LIB_CAT_MAP, LIB_STATUS: LIB_STATUS,
-    isLocked: isLocked, lockNow: lockNow, unlockNow: unlockNow, lockDigit: lockDigit, lockBackspace: lockBackspace, lockSubmit: lockSubmit, LOCK_KEY: LOCK_KEY
+    isLocked: isLocked, lockNow: lockNow, unlockNow: unlockNow, lockDigit: lockDigit, lockBackspace: lockBackspace, lockSubmit: lockSubmit, LOCK_KEY: LOCK_KEY,
+    isChildLocked: function(){ return CHILD_LOCKED; }, setMode: setMode,
+    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, dirtyLocal: !!syncState.dirtyLocal, sdk: (typeof firebase !== 'undefined') }; },
+    pushSyncNow: pushStateToCloud, applyRemoteState: applyRemoteState, initFirebaseSync: initFirebaseSync
   };
 }
 
 if (typeof document !== 'undefined' && document.getElementById('app')) {
   boot();
+  /* Firebase CDN 스크립트(defer)가 끝난 뒤 DOMContentLoaded에서 동기화 시작 — 로드 실패해도 앱은 그대로 동작 */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFirebaseSync);
+  else initFirebaseSync();
 }
 
 </script>
