@@ -204,7 +204,7 @@ ul{margin:0;padding:0;list-style:none}
 .shop{margin-top:13px}
 .shop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:.95rem}
 .shop-acorn{font-size:12px;font-weight:900;color:#8F4A16;background:#FFF3DF;border-radius:999px;padding:3px 10px}
-.shop-cats{display:flex;gap:6px;overflow-x:auto;padding:9px 1px 8px;scrollbar-width:none}
+.shop-cats{display:flex;flex-wrap:wrap;gap:6px;padding:9px 1px 8px}
 .shop-cats::-webkit-scrollbar{display:none}
 .shop-cat{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-weight:800;font-size:12.5px;color:#846C55;white-space:nowrap}
 .shop-cat.active{background:#5A3E26;border-color:#5A3E26;color:#fff}
@@ -1373,6 +1373,46 @@ html:not(.is-locked) .lock-screen{display:none}
   .pin-key{min-height:46px}
   .lock-foot{margin-top:8px}
 }
+
+/* =========================================================================
+   v6: 공간 전환 버튼 바 + 모바일 상단 2줄 제목(잘림 없이 끝까지 보이게)
+   ========================================================================= */
+.room-spaces{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.room-space-tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font-weight:900;font-size:12px;color:#4F6880;white-space:nowrap;box-shadow:0 2px 0 var(--line);transition:transform .1s ease,background .15s ease,color .15s ease}
+.room-space-tab:hover{border-color:#A7D1EE;background:#F2F9FE}
+.room-space-tab:active{transform:translateY(2px);box-shadow:none}
+.room-space-tab.active{background:linear-gradient(135deg,#7FB3DC,#4E88BA);border-color:#3C6E99;color:#fff;box-shadow:0 3px 0 #33608A}
+@media (max-width:600px){
+  .topbar-in{flex-wrap:wrap;align-items:center;row-gap:6px;column-gap:8px;padding:8px 12px}
+  .brand{flex:1 1 100%;width:100%;min-width:0;gap:8px}
+  .brand > div:last-child{min-width:0;flex:1 1 auto}
+  .brand-mark{width:38px;height:38px;flex:0 0 38px;font-size:22px;border-radius:14px}
+  .brand-title{max-width:none;font-size:1rem;letter-spacing:-.02em;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all}
+  .brand-sub{display:block;margin-top:1px;font-size:.72rem;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all}
+  .topbar-tools{flex:1 1 100%;width:100%;justify-content:flex-end;gap:6px;min-width:0}
+  .topbar-tools .mode-switch{flex:0 1 auto;min-width:0;margin-right:auto}
+  .topbar-tools .sync-pill,.topbar-tools .lock-btn{flex:0 0 auto}
+  .room-spaces{gap:5px}
+  .room-space-tab{padding:6px 9px;font-size:11.5px}
+}
+@media (max-width:400px){
+  .topbar-in{padding:7px 10px;row-gap:5px}
+  .brand-title{font-size:.95rem}
+  .brand-sub{font-size:.68rem}
+  .mode-btn{padding:7px 9px;font-size:12px}
+  .sync-pill{padding:5px 8px;font-size:10.5px}
+  .lock-btn{padding:6px 8px;font-size:12px}
+}
+/* 태블릿 세로(601~760px)에서도 제목이 잘리지 않게 같은 2줄 구조를 이어서 써요 */
+@media (min-width:601px) and (max-width:760px){
+  .topbar-in{flex-wrap:wrap;align-items:center;row-gap:6px;column-gap:8px}
+  .brand{flex:1 1 100%;width:100%;min-width:0}
+  .brand > div:last-child{min-width:0;flex:1 1 auto}
+  .brand-title{max-width:none;font-size:1rem;white-space:normal;overflow:visible;text-overflow:clip;letter-spacing:-.02em}
+  .brand-sub{display:block;white-space:normal;overflow:visible;text-overflow:clip}
+  .topbar-tools{flex:1 1 100%;width:100%;justify-content:flex-end;gap:6px}
+  .topbar-tools .mode-switch{margin-right:auto}
+}
 </style>
 </head>
 <body>
@@ -1495,15 +1535,21 @@ var DEFAULT_BOOKS = [
   { id:'hedgehog',    subject:'game', title:'헤지호그 이스케이프',   note:'대표 보드게임 · 칸 채우기', total:50,  init:10, unit:'칸' }
 ];
 
-/* 꾸미기 상점 — art 는 방 안의 그림 종류(벽지 배색/가구/소품/반려동물) */
+/* 꾸미기 상점 — art 는 방 안의 그림 종류(벽지 배색/가구/가전/음식/소품/반려동물/공간) */
 var SHOP_CATS = [
   { id:'wall', name:'벽지',           emoji:'🖼️' },
   { id:'furn', name:'가구',           emoji:'🛋️' },
+  { id:'appl', name:'가전',           emoji:'🔌' },
+  { id:'food', name:'음식',           emoji:'🍰' },
   { id:'acc',  name:'서우 소품',       emoji:'🎀' },
-  { id:'pet',  name:'반려동물 친구',   emoji:'🐶' }
+  { id:'pet',  name:'반려동물 친구',   emoji:'🐶' },
+  { id:'space',name:'리모델링·확장',   emoji:'🏗️' }
 ];
 var SHOP_CAT_MAP = {};
 SHOP_CATS.forEach(function(c){ SHOP_CAT_MAP[c.id] = c; });
+/* 기본 공간(서우 방)과 공간 버튼 순서 — 새 공간은 별을 모아 하나씩 열려요 */
+var BASE_SPACE_ID = 'space_room';
+var SPACE_ORDER = ['space_room','space_living','space_kitchen','space_study','space_yard','space_piano','space_school','space_pool'];
 
 var DEFAULT_SHOP_ITEMS = [
   { id:'wp_basic',     cat:'wall', name:'하늘빛 방',           price:0, emoji:'🪟', desc:'기본 벽지 · 무료', art:'wp_basic' },
@@ -1515,11 +1561,67 @@ var DEFAULT_SHOP_ITEMS = [
   { id:'bookshelf',    cat:'furn', name:'나무 책장',           price:3, emoji:'📚', desc:'그림책이 빼곡한 책장', art:'bookshelf' },
   { id:'bed',          cat:'furn', name:'포근한 침대',         price:4, emoji:'🛏️', desc:'몽글몽글 이불 침대', art:'bed' },
   { id:'flower',       cat:'furn', name:'창가 화분',           price:2, emoji:'🪴', desc:'창가에 핀 작은 꽃', art:'flower' },
+  /* --- 공간별 새 가구·소품 --- */
+  { id:'g_dining_table', cat:'furn', name:'식탁',              price:4, emoji:'🍽️', desc:'가족이 둘러앉는 식탁', art:'g_dining_table' },
+  { id:'g_sink',         cat:'furn', name:'싱크대',            price:5, emoji:'🚰', desc:'요리가 즐거운 싱크대', art:'g_sink' },
+  { id:'g_pot_set',      cat:'furn', name:'냄비 세트',         price:3, emoji:'🍲', desc:'보글보글 냄비 세트', art:'g_pot_set' },
+  { id:'g_living_table', cat:'furn', name:'거실 큰 테이블',    price:4, emoji:'☕', desc:'거실 가운데 큰 테이블', art:'g_living_table' },
+  { id:'g_cushion_stool',cat:'furn', name:'쿠션 스툴',         price:2, emoji:'🟠', desc:'푹신한 쿠션 스툴', art:'g_cushion_stool' },
+  { id:'g_tree',         cat:'furn', name:'나무',              price:4, emoji:'🌳', desc:'마당에 우뚝 큰 나무', art:'g_tree' },
+  { id:'g_swing',        cat:'furn', name:'그네',              price:4, emoji:'🛝', desc:'바람 맞으며 흔들흔들 그네', art:'g_swing' },
+  { id:'g_flowerbed',    cat:'furn', name:'꽃밭',              price:2, emoji:'🌷', desc:'알록달록 꽃밭', art:'g_flowerbed' },
+  { id:'g_doghouse',     cat:'furn', name:'강아지 집',         price:3, emoji:'🐕', desc:'사탕이의 아늑한 집', art:'g_doghouse' },
+  { id:'g_picnic_mat',   cat:'furn', name:'피크닉 돗자리',     price:2, emoji:'🧺', desc:'마당에 펼친 돗자리', art:'g_picnic_mat' },
+  { id:'g_blackboard',   cat:'furn', name:'칠판',              price:3, emoji:'📝', desc:'교실 벽에 걸린 초록 칠판', art:'g_blackboard' },
+  { id:'g_school_desk',  cat:'furn', name:'학교 책걸상',       price:3, emoji:'🪑', desc:'교실의 나무 책걸상', art:'g_school_desk' },
+  { id:'g_locker',       cat:'furn', name:'사물함',            price:3, emoji:'🗄️', desc:'내 이름표를 붙이는 사물함', art:'g_locker' },
+  { id:'g_grand_piano',  cat:'furn', name:'그랜드 피아노',     price:8, emoji:'🎹', desc:'연주하고 싶어지는 그랜드 피아노', art:'g_grand_piano' },
+  { id:'g_music_stand',  cat:'furn', name:'악보대',            price:2, emoji:'🎼', desc:'악보를 올려놓는 받침대', art:'g_music_stand' },
+  { id:'g_metronome',    cat:'furn', name:'메트로놈',          price:2, emoji:'⏱️', desc:'딱딱박자 맞춰 주는 메트로놈', art:'g_metronome' },
+  { id:'g_donut_tube',   cat:'furn', name:'도넛 튜브',         price:2, emoji:'🛟', desc:'둥실둥실 분홍 도넛 튜브', art:'g_donut_tube' },
+  { id:'g_beach_ball',   cat:'furn', name:'비치볼',            price:1, emoji:'🏐', desc:'알록달록 비치볼', art:'g_beach_ball' },
+  { id:'g_sunbed',       cat:'furn', name:'선베드',            price:3, emoji:'🏖️', desc:'누워서 쉬는 풀사이드 선베드', art:'g_sunbed' },
+  { id:'g_parasol',      cat:'furn', name:'파라솔',            price:3, emoji:'⛱️', desc:'햇살을 가려 주는 파라솔', art:'g_parasol' },
+  /* --- 가전 --- */
+  { id:'a_tv',           cat:'appl', name:'TV',               price:5, emoji:'📺', desc:'방에 놓는 커다란 TV', art:'a_tv' },
+  { id:'a_fridge',       cat:'appl', name:'냉장고',            price:6, emoji:'🧊', desc:'음식을 시원하게 보관해요', art:'a_fridge' },
+  { id:'a_aircon',       cat:'appl', name:'에어컨',            price:5, emoji:'❄️', desc:'여름엔 시원한 바람', art:'a_aircon' },
+  { id:'a_purifier',     cat:'appl', name:'공기청정기',        price:5, emoji:'💨', desc:'공기를 맑고 깨끗하게', art:'a_purifier' },
+  { id:'a_microwave',    cat:'appl', name:'전자레인지',        price:4, emoji:'🍲', desc:'데우는 건 금방!', art:'a_microwave' },
+  { id:'a_washer',       cat:'appl', name:'세탁기',            price:6, emoji:'🫧', desc:'빨래 끝! 뽀송뽀송', art:'a_washer' },
+  { id:'a_computer',     cat:'appl', name:'컴퓨터',            price:5, emoji:'🖥️', desc:'공부도 놀이도 되는 모니터', art:'a_computer' },
+  { id:'a_robot_vac',    cat:'appl', name:'로봇청소기',        price:5, emoji:'🤖', desc:'알아서 청소해요', art:'a_robot_vac' },
+  { id:'a_fan',          cat:'appl', name:'선풍기',            price:3, emoji:'🌀', desc:'시원한 여름 선풍기', art:'a_fan' },
+  { id:'a_toaster_oven', cat:'appl', name:'토스터 오븐',       price:4, emoji:'🍞', desc:'빵 굽는 냄새 솔솔', art:'a_toaster_oven' },
+  { id:'a_humidifier',   cat:'appl', name:'가습기',            price:4, emoji:'💧', desc:'촉촉한 가습기', art:'a_humidifier' },
+  /* --- 음식 --- */
+  { id:'f_strawberry_cake', cat:'food', name:'딸기 케이크',   price:2, emoji:'🍰', desc:'딸기 가득 폭신 케이크', art:'f_strawberry_cake' },
+  { id:'f_icecream',        cat:'food', name:'아이스크림',     price:1, emoji:'🍦', desc:'차가운 바닐라 아이스크림', art:'f_icecream' },
+  { id:'f_tteokbokki',      cat:'food', name:'떡볶이',         price:3, emoji:'🍢', desc:'매콤달콤 떡볶이 한 그릇', art:'f_tteokbokki' },
+  { id:'f_kimbap',          cat:'food', name:'김밥',           price:2, emoji:'🍙', desc:'엄마가 싼 한 줄 김밥', art:'f_kimbap' },
+  { id:'f_pizza',           cat:'food', name:'피자',           price:3, emoji:'🍕', desc:'치즈가 쭉~ 늘어나는 피자', art:'f_pizza' },
+  { id:'f_donut',           cat:'food', name:'도넛',           price:2, emoji:'🍩', desc:'알록달록 초코 도넛', art:'f_donut' },
+  { id:'f_fruit_basket',    cat:'food', name:'과일 바구니',    price:3, emoji:'🧺', desc:'사과·귤·포도가 가득', art:'f_fruit_basket' },
+  { id:'f_dosirak',         cat:'food', name:'도시락',         price:2, emoji:'🍱', desc:'소풍 가는 날 도시락', art:'f_dosirak' },
+  { id:'f_sandwich',        cat:'food', name:'샌드위치',       price:2, emoji:'🥪', desc:'햄·치즈 샌드위치', art:'f_sandwich' },
+  { id:'f_strawberry_milk', cat:'food', name:'딸기우유',       price:1, emoji:'🥛', desc:'분홍빛 딸기우유 한 병', art:'f_strawberry_milk' },
+  { id:'f_cookies',         cat:'food', name:'쿠키 접시',      price:2, emoji:'🍪', desc:'구워 낸 초콜릿칩 쿠키', art:'f_cookies' },
+  /* --- 서우 소품 --- */
   { id:'acc_ribbon',   cat:'acc',  name:'빨간 리본',           price:2, emoji:'🎀', desc:'서우의 발랄한 리본', art:'acc_ribbon' },
   { id:'acc_glasses',  cat:'acc',  name:'동그란 안경',         price:3, emoji:'👓', desc:'똘망똘망 반장 안경', art:'acc_glasses' },
   { id:'acc_crown',    cat:'acc',  name:'반짝 왕관',           price:5, emoji:'👑', desc:'오늘의 주인공 왕관', art:'acc_crown' },
   { id:'acc_scarf',    cat:'acc',  name:'겨울 목도리',         price:3, emoji:'🧣', desc:'따뜻한 초록 목도리', art:'acc_scarf' },
-  { id:'pet_satang',   cat:'pet',  name:'미니말티즈 사탕이',    price:6, emoji:'🐶', desc:'서우의 단짝 친구', art:'pet_satang' }
+  /* --- 반려동물 친구 --- */
+  { id:'pet_satang',   cat:'pet',  name:'미니말티즈 사탕이',    price:6, emoji:'🐶', desc:'서우의 단짝 친구', art:'pet_satang' },
+  /* --- 리모델링·확장 (별을 모아 여는 새 공간) --- */
+  { id:'space_room',    cat:'space', name:'서우 방',     price:0,  emoji:'🏡', desc:'기본 공간 · 내 방', art:'sp_room' },
+  { id:'space_living',  cat:'space', name:'거실',        price:8,  emoji:'🛋️', desc:'별을 모아 여는 아늑한 거실', art:'sp_living' },
+  { id:'space_kitchen', cat:'space', name:'주방',        price:10, emoji:'🍳', desc:'따뜻한 밥 냄새 가득한 주방', art:'sp_kitchen' },
+  { id:'space_study',   cat:'space', name:'서재',        price:12, emoji:'📚', desc:'책이 가득한 조용한 서재', art:'sp_study' },
+  { id:'space_yard',    cat:'space', name:'마당',        price:12, emoji:'🌿', desc:'햇살 좋은 작은 정원 마당', art:'sp_yard' },
+  { id:'space_piano',   cat:'space', name:'피아노학원',  price:18, emoji:'🎹', desc:'음악이 흐르는 피아노학원', art:'sp_piano' },
+  { id:'space_school',  cat:'space', name:'학교',        price:20, emoji:'🏫', desc:'칠판 너머 친구들이 있는 교실', art:'sp_school' },
+  { id:'space_pool',    cat:'space', name:'수영장',      price:22, emoji:'🏊', desc:'파란 물결이 반짝이는 야외 수영장', art:'sp_pool' }
 ];
 var SHOP_ARTS = ['wp_basic','wp_spring','wp_night','wp_strawberry','desk','piano','bookshelf','bed','flower','acc_ribbon','acc_glasses','acc_crown','acc_scarf','pet_satang'];
 
@@ -1728,9 +1830,10 @@ function createDefaultState(now){
   var st = {
     v: 3,
     acorns: 10,
-    owned: ['wp_basic'],
-    placed: [],
-    positions: {},
+    owned: ['wp_basic', BASE_SPACE_ID],
+    activeSpace: BASE_SPACE_ID,
+    spacePlaced: { space_room: [] },
+    spacePositions: { space_room: {} },
     roomHintSeen: false,
     wallpaper: 'wp_basic',
     progress: {},
@@ -2006,6 +2109,12 @@ function normalizeShopItems(arr, fresh){
       art: art
     });
   });
+  /* 새 버전에서 추가된 기본 아이템(가전·음식·리모델링 공간 등)은 예전 저장본에도 자동으로 채워요 */
+  (fresh || []).forEach(function(d){
+    if (seen[d.id]) return;
+    seen[d.id] = true;
+    out.push(clone(d));
+  });
   return out;
 }
 
@@ -2022,7 +2131,14 @@ function normalizeState(s){
   s.routines = normalizeRoutines(s.routines, s.books, fresh.routines);
   s.weekNote = typeof s.weekNote === 'string' ? s.weekNote : fresh.weekNote;
   s.owned = Array.isArray(s.owned) ? s.owned.slice() : fresh.owned.slice();
-  s.placed = Array.isArray(s.placed) ? s.placed.slice() : fresh.placed.slice();
+  /* v3 이전 저장본의 방 배치(state.placed / state.positions)는 '서우 방(space_room)' 공간으로 이어받아요 */
+  var legacyPlaced = Array.isArray(s.placed) ? s.placed.slice() : null;
+  var legacyPositions = (s.positions && typeof s.positions === 'object' && !Array.isArray(s.positions)) ? s.positions : null;
+  /* v2 기본 상태(책상·화분·리본이 기본 지급돼 있던 버전)는 v3의 빈 방 기본값으로 */
+  if (s.v === 2 && s.owned.length === 4 && s.owned.indexOf('wp_basic') >= 0 && s.owned.indexOf('desk') >= 0 && s.owned.indexOf('flower') >= 0 && s.owned.indexOf('acc_ribbon') >= 0
+      && legacyPlaced && legacyPlaced.length === 3 && legacyPlaced.indexOf('desk') >= 0 && legacyPlaced.indexOf('flower') >= 0 && legacyPlaced.indexOf('acc_ribbon') >= 0) {
+    s.owned = ['wp_basic']; legacyPlaced = []; legacyPositions = {};
+  }
   if (!s.progress || typeof s.progress !== 'object') s.progress = {};
   if (!s.completed || typeof s.completed !== 'object') s.completed = {};
 
@@ -2055,23 +2171,53 @@ function normalizeState(s){
   /* 상점 보유 상태 정리 */
   var shopMap = {}; s.shopItems.forEach(function(it){ shopMap[it.id] = it; });
   s.owned = s.owned.filter(function(id){ return !!shopMap[id]; });
-  s.placed = s.placed.filter(function(id){ return !!shopMap[id] && shopMap[id].cat !== 'wall'; });
+  /* 기본 공간(서우 방)은 언제나 보유 — 예전 저장본에도 자동으로 넣어요 */
+  if (shopMap[BASE_SPACE_ID] && s.owned.indexOf(BASE_SPACE_ID) < 0) s.owned.push(BASE_SPACE_ID);
   if (!shopMap[s.wallpaper] || shopMap[s.wallpaper].cat !== 'wall') {
     var w = null;
     for (var i = 0; i < s.owned.length; i++) if (shopMap[s.owned[i]] && shopMap[s.owned[i]].cat === 'wall') { w = s.owned[i]; break; }
     if (!w) { for (var j = 0; j < s.shopItems.length; j++) if (s.shopItems[j].cat === 'wall') { w = s.shopItems[j].id; s.owned.push(w); break; } }
     s.wallpaper = w || '';
   }
-  /* v3: 사물별 옮긴 위치 · 방 안내 표시 여부 */
-  s.positions = normalizePositions(s.positions, s.shopItems);
-  var ownedMap = {}; s.owned.forEach(function(id){ ownedMap[id] = true; });
-  Object.keys(s.positions).forEach(function(id){ if (!ownedMap[id]) delete s.positions[id]; });
-  s.roomHintSeen = !!s.roomHintSeen;
-  /* v2 기본 상태(책상·화분·리본이 기본 지급돼 있던 버전)는 v3의 빈 방 기본값으로 */
-  if (s.v === 2 && s.owned.length === 4 && s.owned.indexOf('wp_basic') >= 0 && s.owned.indexOf('desk') >= 0 && s.owned.indexOf('flower') >= 0 && s.owned.indexOf('acc_ribbon') >= 0
-      && s.placed.length === 3 && s.placed.indexOf('desk') >= 0 && s.placed.indexOf('flower') >= 0 && s.placed.indexOf('acc_ribbon') >= 0) {
-    s.owned = ['wp_basic']; s.placed = []; s.positions = {};
+  /* v6: 공간별 독립 배치 — spacePlaced[공간ID] / spacePositions[공간ID] (예전 placed·positions 는 서우 방으로 이어받기) */
+  var spPlacedIn = (s.spacePlaced && typeof s.spacePlaced === 'object' && !Array.isArray(s.spacePlaced)) ? s.spacePlaced : null;
+  var spPosIn = (s.spacePositions && typeof s.spacePositions === 'object' && !Array.isArray(s.spacePositions)) ? s.spacePositions : null;
+  var spacePlaced = {}, spacePositions = {};
+  var isSpaceId = function(id){ return !!(shopMap[id] && shopMap[id].cat === 'space'); };
+  if (spPlacedIn) Object.keys(spPlacedIn).forEach(function(k){ if (isSpaceId(k) && Array.isArray(spPlacedIn[k])) spacePlaced[k] = spPlacedIn[k].slice(); });
+  if (spPosIn) Object.keys(spPosIn).forEach(function(k){ if (isSpaceId(k) && spPosIn[k] && typeof spPosIn[k] === 'object' && !Array.isArray(spPosIn[k])) spacePositions[k] = clone(spPosIn[k]); });
+  if (isSpaceId(BASE_SPACE_ID)) {
+    if (!spacePlaced[BASE_SPACE_ID] && legacyPlaced) spacePlaced[BASE_SPACE_ID] = legacyPlaced.slice();
+    if (!spacePositions[BASE_SPACE_ID] && legacyPositions) spacePositions[BASE_SPACE_ID] = clone(legacyPositions);
+    if (!spacePlaced[BASE_SPACE_ID]) spacePlaced[BASE_SPACE_ID] = [];
+    if (!spacePositions[BASE_SPACE_ID]) spacePositions[BASE_SPACE_ID] = {};
   }
+  Object.keys(spacePlaced).forEach(function(k){
+    var seenP = {};
+    spacePlaced[k] = spacePlaced[k].filter(function(id){
+      var it = shopMap[id];
+      if (!it || it.cat === 'wall' || it.cat === 'space' || seenP[id]) return false;
+      seenP[id] = true; return true;
+    });
+  });
+  var ownedMap = {}; s.owned.forEach(function(id){ ownedMap[id] = true; });
+  Object.keys(spacePositions).forEach(function(k){
+    var norm = normalizePositions(spacePositions[k], s.shopItems);
+    var inSpace = {}; (spacePlaced[k] || []).forEach(function(id){ inSpace[id] = true; });
+    Object.keys(norm).forEach(function(id){ if (!inSpace[id] || !ownedMap[id]) delete norm[id]; });
+    spacePositions[k] = norm;
+  });
+  s.spacePlaced = spacePlaced;
+  s.spacePositions = spacePositions;
+  try { delete s.placed; delete s.positions; } catch (e) {}
+  /* 지금 보고 있는 공간 — 보유한 공간이어야 하고, 없으면 보유한 첫 공간(보통 서우 방)으로 */
+  if (!isSpaceId(s.activeSpace) || s.owned.indexOf(s.activeSpace) < 0) {
+    var firstOwnedSpace = '';
+    for (var so = 0; so < SPACE_ORDER.length; so++) if (ownedMap[SPACE_ORDER[so]] && isSpaceId(SPACE_ORDER[so])) { firstOwnedSpace = SPACE_ORDER[so]; break; }
+    if (!firstOwnedSpace) { for (var so2 = 0; so2 < s.shopItems.length; so2++) if (s.shopItems[so2].cat === 'space' && ownedMap[s.shopItems[so2].id]) { firstOwnedSpace = s.shopItems[so2].id; break; } }
+    s.activeSpace = firstOwnedSpace || BASE_SPACE_ID;
+  }
+  s.roomHintSeen = !!s.roomHintSeen;
   /* v3: 100원 미션 · 용돈기입장 */
   s.missions100 = normalizeMissions100(s.missions100);
   s.money = normalizeMoney(s.money);
@@ -2330,17 +2476,30 @@ function initFirebaseSync(){
 function sanitizeShopState(){
   var map = {}; SHOP_ITEMS.forEach(function(it){ map[it.id] = it; });
   state.owned = state.owned.filter(function(id){ return !!map[id]; });
-  state.placed = state.placed.filter(function(id){ return !!map[id] && map[id].cat !== 'wall'; });
+  if (map[BASE_SPACE_ID] && state.owned.indexOf(BASE_SPACE_ID) < 0) state.owned.push(BASE_SPACE_ID);
   if (!map[state.wallpaper] || map[state.wallpaper].cat !== 'wall') {
     var w = null;
     for (var i = 0; i < state.owned.length; i++) if (map[state.owned[i]] && map[state.owned[i]].cat === 'wall') { w = state.owned[i]; break; }
     if (!w) { for (var j = 0; j < SHOP_ITEMS.length; j++) if (SHOP_ITEMS[j].cat === 'wall') { w = SHOP_ITEMS[j].id; state.owned.push(w); break; } }
     state.wallpaper = w || '';
   }
-  if (!state.positions || typeof state.positions !== 'object') state.positions = {};
-  Object.keys(state.positions).forEach(function(id){
-    if (!map[id] || !roomMetaFor(map[id])) delete state.positions[id];
+  if (!state.spacePlaced || typeof state.spacePlaced !== 'object' || Array.isArray(state.spacePlaced)) state.spacePlaced = {};
+  if (!state.spacePositions || typeof state.spacePositions !== 'object' || Array.isArray(state.spacePositions)) state.spacePositions = {};
+  Object.keys(state.spacePlaced).forEach(function(k){
+    if (!map[k] || map[k].cat !== 'space') { delete state.spacePlaced[k]; delete state.spacePositions[k]; return; }
+    if (!Array.isArray(state.spacePlaced[k])) state.spacePlaced[k] = [];
+    state.spacePlaced[k] = state.spacePlaced[k].filter(function(id){ return !!map[id] && map[id].cat !== 'wall' && map[id].cat !== 'space'; });
+    if (!state.spacePositions[k] || typeof state.spacePositions[k] !== 'object' || Array.isArray(state.spacePositions[k])) state.spacePositions[k] = {};
+    var po = state.spacePositions[k];
+    Object.keys(po).forEach(function(id){ if (!map[id] || !roomMetaFor(map[id])) delete po[id]; });
   });
+  Object.keys(state.spacePositions).forEach(function(k){ if (!state.spacePlaced[k]) delete state.spacePositions[k]; });
+  if (map[BASE_SPACE_ID] && state.owned.indexOf(BASE_SPACE_ID) >= 0) {
+    if (!state.spacePlaced[BASE_SPACE_ID]) state.spacePlaced[BASE_SPACE_ID] = [];
+    if (!state.spacePositions[BASE_SPACE_ID]) state.spacePositions[BASE_SPACE_ID] = {};
+  }
+  if (!state.activeSpace || !map[state.activeSpace] || map[state.activeSpace].cat !== 'space' || state.owned.indexOf(state.activeSpace) < 0) state.activeSpace = BASE_SPACE_ID;
+  if ('placed' in state || 'positions' in state) { try { delete state.placed; delete state.positions; } catch (e) { state.placed = undefined; state.positions = undefined; } }
 }
 
 function createBook(d){
@@ -2515,20 +2674,32 @@ function deleteSubject(id){
 function validRoomArtFor(cat, art){
   art = art ? String(art) : '';
   if (!art || WALLPAPERS[art]) return '';
-  if (SHOP_ARTS.indexOf(art) >= 0 || ART_MAP[art]) return art;
+  if (cat === 'space') {
+    var sa = ART_MAP[art];
+    return (sa && sa.cat === 'space') ? art : '';
+  }
+  if (SHOP_ARTS.indexOf(art) >= 0 || ART_MAP[art]) {
+    var ma = ART_MAP[art];
+    if (ma && ma.cat === 'space') return ''; /* 공간 미니 그림은 가구·소품 그림으로 쓸 수 없어요 */
+    return art;
+  }
   return '';
 }
 function createShopItem(d){
   d = d || {};
   var id = nextId('it', function(x){ return !!findIn(state.shopItems, x); });
   var cat = SHOP_CAT_MAP[d.cat] ? d.cat : 'furn';
+  var artVal;
+  if (cat === 'wall') artVal = WALLPAPERS[d.art] ? d.art : 'wp_basic';
+  else if (cat === 'space') artVal = validRoomArtFor('space', d.art) || 'sp_room';
+  else artVal = validRoomArtFor(cat, d.art);
   var it = {
     id:id, cat:cat,
     name:String(d.name || '새 아이템').slice(0,40),
     price:Math.max(0, Math.min(999, parseInt(d.price, 10) || 0)),
     emoji:String(d.emoji || '✨').slice(0,8),
     desc:String(d.desc || '').slice(0,120),
-    art:(cat === 'wall') ? (WALLPAPERS[d.art] ? d.art : 'wp_basic') : validRoomArtFor(cat, d.art)
+    art:artVal
   };
   state.shopItems.push(it);
   syncData();
@@ -2546,10 +2717,13 @@ function updateShopItem(id, d){
   it.desc = String(d.desc || '').slice(0,120);
   it.cat = cat;
   if (cat === 'wall') it.art = WALLPAPERS[d.art] ? d.art : (WALLPAPERS[it.art] ? it.art : 'wp_basic');
+  else if (cat === 'space') it.art = validRoomArtFor('space', d.art != null ? d.art : it.art) || 'sp_room';
   else if (d.art != null) it.art = validRoomArtFor(cat, d.art);
   else if (oldCat === 'wall') it.art = '';
   else it.art = validRoomArtFor(cat, it.art);
-  if ((oldCat !== cat || oldArt !== it.art) && state.positions && state.positions[id]) delete state.positions[id];
+  if (oldCat !== cat || oldArt !== it.art) {
+    if (state.spacePositions) Object.keys(state.spacePositions).forEach(function(k){ if (state.spacePositions[k]) delete state.spacePositions[k][id]; });
+  }
   syncData();
   sanitizeShopState();
   syncData();
@@ -2560,7 +2734,7 @@ function deleteShopItem(id){
   for (var i = 0; i < state.shopItems.length; i++) if (state.shopItems[i].id === id) idx = i;
   if (idx < 0) return null;
   var it = state.shopItems.splice(idx, 1)[0];
-  if (state.positions) delete state.positions[id];
+  if (state.spacePositions) Object.keys(state.spacePositions).forEach(function(k){ if (state.spacePositions[k]) delete state.spacePositions[k][id]; });
   syncData();
   sanitizeShopState();
   syncData();
@@ -2706,6 +2880,45 @@ function setAllCells(bookId, on){
 }
 
 function ownsItem(id){ return state.owned.indexOf(id) >= 0; }
+
+/* ---------- v6: 공간(방) 도우미 — 공간마다 따로 배치하고 끌어서 옮겨요 ---------- */
+function isSpaceItem(id){ var it = SHOP_MAP[id]; return !!(it && it.cat === 'space'); }
+function currentSpaceId(){
+  var id = state && state.activeSpace;
+  if (id && isSpaceItem(id) && ownsItem(id)) return id;
+  return BASE_SPACE_ID;
+}
+function spacePlacedList(spId){
+  spId = spId || currentSpaceId();
+  if (!state.spacePlaced || typeof state.spacePlaced !== 'object') state.spacePlaced = {};
+  if (!Array.isArray(state.spacePlaced[spId])) state.spacePlaced[spId] = [];
+  return state.spacePlaced[spId];
+}
+function spacePosMap(spId){
+  spId = spId || currentSpaceId();
+  if (!state.spacePositions || typeof state.spacePositions !== 'object') state.spacePositions = {};
+  if (!state.spacePositions[spId] || typeof state.spacePositions[spId] !== 'object' || Array.isArray(state.spacePositions[spId])) state.spacePositions[spId] = {};
+  return state.spacePositions[spId];
+}
+/* 보유(해금)한 공간들 — 서우 방이 항상 맨 앞, 나머지는 SPACE_ORDER 순서 */
+function ownedSpaceItems(){
+  var list = [];
+  SPACE_ORDER.forEach(function(id){
+    var it = SHOP_MAP[id];
+    if (it && it.cat === 'space' && ownsItem(id)) list.push(it);
+  });
+  SHOP_ITEMS.forEach(function(it){
+    if (it.cat === 'space' && ownsItem(it.id) && SPACE_ORDER.indexOf(it.id) < 0) list.push(it);
+  });
+  return list;
+}
+function setActiveSpace(id){
+  if (!isSpaceItem(id) || !ownsItem(id)) return false;
+  state.activeSpace = id;
+  spacePlacedList(id); spacePosMap(id);
+  return true;
+}
+
 function buyItem(itemId){
   var it = SHOP_MAP[itemId];
   if (!it) return { ok:false, reason:'none' };
@@ -2714,16 +2927,25 @@ function buyItem(itemId){
   state.acorns -= it.price;
   state.owned.push(itemId);
   if (it.cat === 'wall') state.wallpaper = itemId;
-  else if (state.placed.indexOf(itemId) < 0) state.placed.push(itemId);
+  else if (it.cat === 'space') {
+    /* 새 공간 열림 — 바로 그 공간으로 이동하고 빈 배치를 준비해요 */
+    state.activeSpace = itemId;
+    spacePlacedList(itemId); spacePosMap(itemId);
+  } else {
+    var list = spacePlacedList(currentSpaceId());
+    if (list.indexOf(itemId) < 0) list.push(itemId);
+  }
   return { ok:true, item:it };
 }
 function useItem(itemId){
   var it = SHOP_MAP[itemId];
   if (!it || !ownsItem(itemId)) return { ok:false };
   if (it.cat === 'wall') { state.wallpaper = itemId; return { ok:true, item:it, kind:'wall' }; }
-  var i = state.placed.indexOf(itemId);
-  if (i >= 0) { state.placed.splice(i, 1); return { ok:true, item:it, placed:false }; }
-  state.placed.push(itemId);
+  if (it.cat === 'space') { if (!setActiveSpace(itemId)) return { ok:false }; return { ok:true, item:it, kind:'space' }; }
+  var list = spacePlacedList(currentSpaceId());
+  var i = list.indexOf(itemId);
+  if (i >= 0) { list.splice(i, 1); return { ok:true, item:it, placed:false }; }
+  list.push(itemId);
   return { ok:true, item:it, placed:true };
 }
 
@@ -3041,10 +3263,11 @@ var WALLPAPERS = {
 };
 var WP_LABELS = { wp_basic:'하늘빛 방 배색', wp_spring:'봄숲 배색', wp_night:'밤하늘 배색', wp_strawberry:'딸기방 배색' };
 
-function roomHas(id){ return state.placed.indexOf(id) >= 0; }
+function roomHas(id){ return spacePlacedList(currentSpaceId()).indexOf(id) >= 0; }
 function worn(art){
-  for (var i = 0; i < state.placed.length; i++) {
-    var it = SHOP_MAP[state.placed[i]];
+  var list = spacePlacedList(currentSpaceId());
+  for (var i = 0; i < list.length; i++) {
+    var it = SHOP_MAP[list[i]];
     if (it && it.art === art) return true;
   }
   return false;
@@ -3234,8 +3457,8 @@ function flowerSVG(){
   return s + '</g>';
 }
 
-/* --- 꼬마 서우 캐릭터 v4 — 서우가 그린 그림 기반
-   (콩떡처럼 가로로 넓고 볼이 통통한 얼굴 · 머리 위쪽 모서리에서 45°로 톡 튀어나온 짧은 삼각형 양갈래 · 지그재그 앞머리 · 볼 위에서 멈추는 옆머리 · 점 눈 · 작은 v/ω 입 · 나시티+팬티 · 맨발) --- */
+/* --- 꼬마 서우 캐릭터 v5 — 서우가 그린 그림 기반
+   (콩떡처럼 가로로 넓고 볼이 통통한 얼굴 · 머리 위쪽 모서리에서 45°로 톡 튀어나온 짧은 삼각형 양갈래 · 지그재그 앞머리 · 볼 위에서 멈추는 옆머리 · 점 눈 · 작은 v/ω 입 · 색깔 없는 하얀 나시+하얀 팬티 · 맨발) --- */
 function seowooFaceSVG(cls){
   return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">' +
     /* 머리 뒤쪽 둥근 갈색 머리 */
@@ -3274,13 +3497,13 @@ function seowooSVG(){
   s += '<circle cx="22" cy="112" r="8.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<circle cx="98" cy="112" r="8.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<path d="M 18 111 q 3 4 7 1 M 102 111 q -3 4 -7 1" fill="none" stroke="#D7A986" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>';
-  /* 팬티 (크림 · 하늘색 테두리) */
-  s += '<path d="M 38 127 L 82 127 L 80 139 Q 71 143 63 138 Q 60 136 57 138 Q 49 143 40 139 Z" fill="#FFF3DA" stroke="#B99A6B" stroke-width="2.4" stroke-linejoin="round"/>';
-  s += '<path d="M 40 130 Q 60 135 80 130" fill="none" stroke="#9CCBEE" stroke-width="2.2" stroke-linecap="round"/>';
-  /* 나시티 (밝은 하늘색) */
-  s += '<path d="M 43 101 L 50 100 Q 60 105 70 100 L 77 101 L 83 128 Q 60 135 37 128 Z" fill="#BEE3F8" stroke="#5E93BD" stroke-width="2.6" stroke-linejoin="round"/>';
-  /* 가슴의 작은 하트 */
-  s += '<path d="M 51 114 C 48 111 45 109 46.5 106.6 C 48 104.6 50.5 105.8 51 107.6 C 51.5 105.8 54 104.6 55.5 106.6 C 57 109 54 111 51 114 Z" fill="#E46D6D"/>';
+  /* 팬티 (색깔 없는 깔끔한 하얀색 · 슬레이트 테두리) */
+  s += '<path d="M 38 127 L 82 127 L 80 139 Q 71 143 63 138 Q 60 136 57 138 Q 49 143 40 139 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.4" stroke-linejoin="round"/>';
+  s += '<path d="M 40 130 Q 60 135 80 130" fill="none" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>';
+  /* 나시티 (색깔 없는 깔끔한 하얀색 · 슬레이트 테두리) */
+  s += '<path d="M 43 101 L 50 100 Q 60 105 70 100 L 77 101 L 83 128 Q 60 135 37 128 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.6" stroke-linejoin="round"/>';
+  /* 가슴의 작은 하트 (하얀 포인트 · 슬레이트 선) */
+  s += '<path d="M 51 114 C 48 111 45 109 46.5 106.6 C 48 104.6 50.5 105.8 51 107.6 C 51.5 105.8 54 104.6 55.5 106.6 C 57 109 54 111 51 114 Z" fill="#FFFFFF" stroke="#A5B4C4" stroke-width="1.6" stroke-linejoin="round"/>';
   /* 얼굴 — 가로로 넓고 아래쪽 볼이 통통하게 퍼진 둥근 콩떡/호빵 모양 */
   s += '<path d="M 60 42 C 81 42 96 52 99 68 C 103 86 88 103 60 103 C 32 103 17 86 21 68 C 24 52 39 42 60 42 Z" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.6"/>';
   /* 지그재그 앞머리 */
@@ -3296,7 +3519,7 @@ function seowooSVG(){
   /* 작은 v/ω 입 (코 없음) */
   s += '<path d="M 54.8 86.4 Q 57.2 91.4 60 88.6 Q 62.8 91.4 65.2 86.4" fill="none" stroke="#6E4030" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
   /* 목 아래 둥근 고리 (U자 옷깃) */
-  s += '<path d="M 51 102 Q 60 116 69 102" fill="none" stroke="#5E93BD" stroke-width="3.4" stroke-linecap="round"/>';
+  s += '<path d="M 51 102 Q 60 116 69 102" fill="none" stroke="#94A3B8" stroke-width="3.4" stroke-linecap="round"/>';
   /* 액세서리 — 새 머리·눈·목 위치에 맞춤 */
   if (scarf) {
     s += '<g transform="translate(0,3)"><path d="M 36 99 Q 60 114 84 99 L 84 109 Q 60 126 36 109 Z" fill="#5F9E8E" stroke="#3F7A6C" stroke-width="2.2" stroke-linejoin="round"/>';
@@ -3364,10 +3587,13 @@ function emojiSticker(emoji, x, y, size){
    ========================================================================= */
 var ART_GROUPS = [
   { id:'furn',   name:'가구' },
+  { id:'appl',   name:'가전' },
+  { id:'food',   name:'음식' },
   { id:'prop',   name:'소품' },
   { id:'plant',  name:'식물' },
   { id:'study',  name:'학용품·놀이' },
-  { id:'friend', name:'친구' }
+  { id:'friend', name:'친구' },
+  { id:'space',  name:'리모델링·확장' }
 ];
 
 var ART_CATALOG = [
@@ -3888,10 +4114,790 @@ var ART_CATALOG = [
         '<ellipse cx="50" cy="25" rx="7" ry="6.5" fill="#B7E0A6" stroke="#4F8577" stroke-width="2.4"/>' +
         '<circle cx="53" cy="23" r="1.7" fill="#3D2B22"/>' +
         '<path d="M 51 28 q 2 1.8 4 0" stroke="#4F8577" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
-        '<circle cx="46" cy="27" r="1.8" fill="#F6A3A0" opacity=".6"/>' }
+        '<circle cx="46" cy="27" r="1.8" fill="#F6A3A0" opacity=".6"/>' },
+
+  /* ---------- 음식 (11) ---------- */
+  { id:'f_strawberry_cake', name:'딸기 케이크', group:'food', cat:'food', zone:'floor', w:58, h:60, emoji:'🍰',
+    svg:'<ellipse cx="29" cy="56.5" rx="25" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="8" y="38" width="42" height="17" rx="4" fill="#FFF4DD" stroke="#D9B98A" stroke-width="2.2"/>' +
+        '<rect x="8" y="32" width="42" height="9" rx="4" fill="#F7A6B8" stroke="#D97A93" stroke-width="2"/>' +
+        '<path d="M 8 35 Q 12 29 18 33 Q 24 27 30 33 Q 36 27 42 33 Q 48 29 50 35 Z" fill="#FFFFFF" stroke="#E7C9D2" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M 29 28 C 25 21 18 20 19 14 C 20 9 26 11 29 16 C 32 11 38 9 39 14 C 40 20 33 21 29 28 Z" fill="#F0607A" stroke="#C74660" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M 26 10 Q 29 5 34 8" fill="none" stroke="#6FA36B" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="21" cy="24" r="1.2" fill="#FFE3E8"/><circle cx="36" cy="23" r="1.2" fill="#FFE3E8"/><circle cx="29" cy="22" r="1.2" fill="#FFE3E8"/>' },
+
+  { id:'f_icecream', name:'아이스크림', group:'food', cat:'food', zone:'floor', w:40, h:62, emoji:'🍦',
+    svg:'<ellipse cx="20" cy="58.5" rx="15" ry="2.8" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 9 32 L 31 32 L 21 58 Z" fill="#F3C88A" stroke="#B98A4C" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M 12 38 L 27 38 M 14 44 L 24 44 M 16 50 L 21 50" stroke="#D8A866" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<circle cx="20" cy="24" r="13" fill="#F9C6D6" stroke="#C97F96" stroke-width="2.4"/>' +
+        '<circle cx="16" cy="14" r="10" fill="#FFF3D6" stroke="#D9B98A" stroke-width="2.2"/>' +
+        '<circle cx="20" cy="6" r="3.6" fill="#F0607A" stroke="#C74660" stroke-width="1.8"/>' +
+        '<circle cx="13" cy="25" r="1.4" fill="#FFFFFF" opacity=".8"/><circle cx="26" cy="21" r="1.2" fill="#FFFFFF" opacity=".8"/>' },
+
+  { id:'f_tteokbokki', name:'떡볶이', group:'food', cat:'food', zone:'floor', w:64, h:44, emoji:'🍢',
+    svg:'<ellipse cx="32" cy="41" rx="28" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 6 22 Q 32 14 58 22 Q 54 40 32 41 Q 10 40 6 22 Z" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.4"/>' +
+        '<ellipse cx="32" cy="23" rx="24" ry="7" fill="#E4574F" stroke="#B93B35" stroke-width="2"/>' +
+        '<rect x="16" y="19" width="15" height="6" rx="3" fill="#FFF4DD" stroke="#D9B98A" stroke-width="1.6" transform="rotate(-10 23 22)"/>' +
+        '<rect x="31" y="17" width="15" height="6" rx="3" fill="#FFF4DD" stroke="#D9B98A" stroke-width="1.6" transform="rotate(12 38 20)"/>' +
+        '<circle cx="26" cy="27" r="3" fill="#FFE9A8" stroke="#D9B98A" stroke-width="1.3"/>' +
+        '<path d="M 43 24 q 4 -4 7 0 M 12 25 q 3 -3 6 0" fill="none" stroke="#F58AA4" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M 22 12 q -3 -5 1 -8 M 33 11 q 3 -5 -1 -8" fill="none" stroke="#DCE7F1" stroke-width="2" stroke-linecap="round"/>' },
+
+  { id:'f_kimbap', name:'김밥', group:'food', cat:'food', zone:'floor', w:64, h:36, emoji:'🍙',
+    svg:'<ellipse cx="32" cy="33.5" rx="29" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<ellipse cx="32" cy="28" rx="27" ry="6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/>' +
+        '<circle cx="14" cy="20" r="10" fill="#3D4A38" stroke="#273023" stroke-width="2.2"/>' +
+        '<circle cx="14" cy="20" r="6.5" fill="#FFF4DD"/>' +
+        '<path d="M 10 20 h 8 M 14 16 v 8" stroke="#E4574F" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="32" cy="18" r="10" fill="#3D4A38" stroke="#273023" stroke-width="2.2"/>' +
+        '<circle cx="32" cy="18" r="6.5" fill="#FFF4DD"/>' +
+        '<path d="M 28 18 h 8 M 32 14 v 8" stroke="#F2C14E" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="20" r="10" fill="#3D4A38" stroke="#273023" stroke-width="2.2"/>' +
+        '<circle cx="50" cy="20" r="6.5" fill="#FFF4DD"/>' +
+        '<path d="M 46 20 h 8 M 50 16 v 8" stroke="#6FA36B" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="14" cy="20" r="1.6" fill="#F2C14E"/><circle cx="32" cy="18" r="1.6" fill="#6FA36B"/><circle cx="50" cy="20" r="1.6" fill="#E4574F"/>' },
+
+  { id:'f_pizza', name:'피자', group:'food', cat:'food', zone:'floor', w:62, h:42, emoji:'🍕',
+    svg:'<ellipse cx="31" cy="39.5" rx="27" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 31 36 L 8 24 Q 31 2 54 24 Z" fill="#F6C36B" stroke="#C98B3E" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M 14 21 Q 31 8 48 21" fill="none" stroke="#D98A44" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M 31 30 L 20 23 M 31 30 L 42 23" stroke="#F0A94E" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<circle cx="26" cy="17" r="4" fill="#E4574F" stroke="#B93B35" stroke-width="1.6"/>' +
+        '<circle cx="38" cy="19" r="3.6" fill="#E4574F" stroke="#B93B35" stroke-width="1.6"/>' +
+        '<circle cx="33" cy="26" r="3" fill="#E4574F" stroke="#B93B35" stroke-width="1.6"/>' +
+        '<circle cx="21" cy="24" r="2" fill="#6FA36B"/><circle cx="41" cy="26" r="2" fill="#6FA36B"/>' +
+        '<ellipse cx="31" cy="12" rx="4" ry="2.4" fill="#FFE9A8" opacity=".8"/>' },
+
+  { id:'f_donut', name:'도넛', group:'food', cat:'food', zone:'floor', w:48, h:48, emoji:'🍩',
+    svg:'<ellipse cx="24" cy="44" rx="20" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<circle cx="24" cy="26" r="18" fill="#E8B67A" stroke="#B98A4C" stroke-width="2.4"/>' +
+        '<path d="M 24 8 Q 42 8 42 26 Q 42 36 34 40 Q 36 30 30 26 Q 38 26 36 18 Q 32 14 24 14 Q 14 14 12 24 Q 10 36 20 38 Q 12 42 8 34 Q 6 26 8 22 Q 12 8 24 8 Z" fill="#F58AA4" stroke="#C96A82" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<circle cx="24" cy="26" r="6.5" fill="#FFFDF8" stroke="#B98A4C" stroke-width="2.2"/>' +
+        '<path d="M 18 13 l 2 4 M 30 12 l -1 4 M 36 20 l -4 1 M 14 22 l 4 1 M 22 36 l 1 -3" stroke="#FFE27A" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="28" cy="16" r="1.4" fill="#FFFFFF"/><circle cx="33" cy="29" r="1.4" fill="#FFFFFF"/><circle cx="15" cy="29" r="1.4" fill="#FFFFFF"/>' },
+
+  { id:'f_fruit_basket', name:'과일 바구니', group:'food', cat:'food', zone:'floor', w:64, h:54, emoji:'🧺',
+    svg:'<ellipse cx="32" cy="51.5" rx="27" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<circle cx="18" cy="24" r="10" fill="#E4574F" stroke="#B93B35" stroke-width="2"/>' +
+        '<path d="M 18 14 q 2 -4 5 -3" fill="none" stroke="#6FA36B" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="44" cy="24" r="10" fill="#F6A04D" stroke="#C67A30" stroke-width="2"/>' +
+        '<circle cx="31" cy="17" r="9" fill="#B48BE0" stroke="#7E5BB1" stroke-width="2"/>' +
+        '<path d="M 31 8 q 1 -4 5 -4" fill="none" stroke="#6FA36B" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M 8 28 L 56 28 L 50 50 Q 32 54 14 50 Z" fill="#D9A868" stroke="#9C6E3A" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M 14 34 h 36 M 16 40 h 32 M 18 46 h 28" stroke="#B98A4C" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M 12 28 Q 32 36 52 28" fill="none" stroke="#9C6E3A" stroke-width="2.4"/>' },
+
+  { id:'f_dosirak', name:'도시락', group:'food', cat:'food', zone:'floor', w:60, h:46, emoji:'🍱',
+    svg:'<ellipse cx="30" cy="43.5" rx="26" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="5" y="12" width="50" height="28" rx="8" fill="#E4574F" stroke="#B93B35" stroke-width="2.4"/>' +
+        '<rect x="10" y="16" width="20" height="20" rx="4" fill="#FFFDF8" stroke="#D9B98A" stroke-width="1.6"/>' +
+        '<rect x="33" y="16" width="18" height="9" rx="3" fill="#F6C36B" stroke="#C98B3E" stroke-width="1.4"/>' +
+        '<rect x="33" y="27" width="18" height="9" rx="3" fill="#8CCB8A" stroke="#5C8C5A" stroke-width="1.4"/>' +
+        '<circle cx="20" cy="26" r="4" fill="#E4574F" stroke="#B93B35" stroke-width="1.2"/>' +
+        '<path d="M 12 21 q 3 -3 6 0" fill="none" stroke="#6FA36B" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M 5 14 Q 30 4 55 14" fill="none" stroke="#B93B35" stroke-width="3" stroke-linecap="round"/>' },
+
+  { id:'f_sandwich', name:'샌드위치', group:'food', cat:'food', zone:'floor', w:56, h:46, emoji:'🥪',
+    svg:'<ellipse cx="28" cy="43.5" rx="24" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 6 38 L 28 8 L 50 38 Z" fill="#F3D6A0" stroke="#B98A4C" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M 12 33 L 28 14 L 44 33 Z" fill="#FFF6E0"/>' +
+        '<path d="M 11 34 L 45 34 L 42 30 L 14 30 Z" fill="#8CCB8A" stroke="#5C8C5A" stroke-width="1.4"/>' +
+        '<path d="M 14 30 L 42 30 L 40 26 L 16 26 Z" fill="#F58AA4" stroke="#C96A82" stroke-width="1.4"/>' +
+        '<path d="M 16 26 L 40 26 L 38 22 L 18 22 Z" fill="#FFE27A" stroke="#D9B98A" stroke-width="1.4"/>' +
+        '<path d="M 8 38 L 48 38 L 46 41 L 10 41 Z" fill="#E8BC7C" stroke="#B98A4C" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<circle cx="28" cy="18" r="1.4" fill="#D9B98A"/>' },
+
+  { id:'f_strawberry_milk', name:'딸기우유', group:'food', cat:'food', zone:'floor', w:38, h:62, emoji:'🥛',
+    svg:'<ellipse cx="19" cy="58.5" rx="14" ry="2.8" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="10" y="6" width="18" height="8" rx="3" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>' +
+        '<path d="M 8 14 Q 4 26 6 40 Q 6 56 19 56 Q 32 56 32 40 Q 34 26 30 14 Z" fill="#FFF7FA" stroke="#94A3B8" stroke-width="2.4"/>' +
+        '<path d="M 8.5 26 Q 19 22 29.5 26 L 30.5 44 Q 19 48 7.5 44 Z" fill="#F9B8C8"/>' +
+        '<rect x="10" y="28" width="18" height="14" rx="3" fill="#FFFFFF" stroke="#D97A93" stroke-width="1.6"/>' +
+        '<path d="M 19 39 C 16 36 13 35 14 32.5 C 15 31 17 32 19 34 C 21 32 23 31 24 32.5 C 25 35 22 36 19 39 Z" fill="#F0607A"/>' +
+        '<path d="M 23 12 L 30 2" stroke="#E4574F" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M 14 18 Q 19 15 24 18" fill="none" stroke="#F7C6D2" stroke-width="2" stroke-linecap="round"/>' },
+
+  { id:'f_cookies', name:'쿠키 접시', group:'food', cat:'food', zone:'floor', w:54, h:38, emoji:'🍪',
+    svg:'<ellipse cx="27" cy="35.5" rx="25" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<ellipse cx="27" cy="30" rx="24" ry="6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/>' +
+        '<circle cx="15" cy="22" r="9" fill="#E8B67A" stroke="#B98A4C" stroke-width="2.2"/>' +
+        '<circle cx="38" cy="22" r="9" fill="#D9A566" stroke="#B98A4C" stroke-width="2.2"/>' +
+        '<circle cx="27" cy="14" r="8" fill="#E8B67A" stroke="#B98A4C" stroke-width="2.2"/>' +
+        '<circle cx="12" cy="19" r="1.6" fill="#6B4A26"/><circle cx="18" cy="25" r="1.6" fill="#6B4A26"/>' +
+        '<circle cx="35" cy="19" r="1.6" fill="#6B4A26"/><circle cx="41" cy="24" r="1.6" fill="#6B4A26"/>' +
+        '<circle cx="24" cy="12" r="1.6" fill="#6B4A26"/><circle cx="30" cy="16" r="1.6" fill="#6B4A26"/>' },
+
+  /* ---------- 가전 (11) ---------- */
+  { id:'a_tv', name:'TV', group:'appl', cat:'appl', zone:'floor', w:78, h:62, emoji:'📺',
+    svg:'<ellipse cx="39" cy="59" rx="34" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="6" y="8" width="66" height="42" rx="7" fill="#3C5A78" stroke="#223A54" stroke-width="2.6"/>' +
+        '<rect x="11" y="13" width="56" height="32" rx="4" fill="#9AD2F5"/>' +
+        '<circle cx="52" cy="22" r="5" fill="#FFE27A"/><path d="M 16 36 Q 28 26 40 34 T 60 30 L 66 44 L 12 44 Z" fill="#7FBF8F" opacity=".8"/>' +
+        '<rect x="26" y="50" width="26" height="5" rx="2.5" fill="#223A54"/>' +
+        '<rect x="30" y="55" width="5" height="5" fill="#223A54"/><rect x="43" y="55" width="5" height="5" fill="#223A54"/>' +
+        '<rect x="32" y="38" width="14" height="4" rx="2" fill="#EAF2F8"/>' },
+
+  { id:'a_fridge', name:'냉장고', group:'appl', cat:'appl', zone:'floor', w:52, h:92, emoji:'🧊',
+    svg:'<ellipse cx="26" cy="89" rx="22" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="7" y="5" width="38" height="82" rx="8" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<line x1="7" y1="34" x2="45" y2="34" stroke="#6E8AA3" stroke-width="2.2"/>' +
+        '<rect x="35" y="14" width="4" height="12" rx="2" fill="#8FA9BF"/><rect x="35" y="44" width="4" height="20" rx="2" fill="#8FA9BF"/>' +
+        '<rect x="13" y="14" width="9" height="9" rx="2" fill="#E3F1FC" stroke="#9CC5E4" stroke-width="1.4"/>' +
+        '<path d="M 17 16 v 5 M 14.5 18.5 h 5" stroke="#5E93BD" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<path d="M 13 58 q 6 -5 12 0 M 13 66 q 6 -5 12 0 M 13 74 q 6 -5 12 0" fill="none" stroke="#DCE7F1" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="26" cy="47" r="2.4" fill="#F58AA4"/>' },
+
+  { id:'a_aircon', name:'에어컨', group:'appl', cat:'appl', zone:'floor', w:84, h:46, emoji:'❄️',
+    svg:'<ellipse cx="42" cy="43.5" rx="36" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="5" y="6" width="74" height="30" rx="10" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<rect x="12" y="25" width="60" height="5" rx="2.5" fill="#DCE7F1"/>' +
+        '<path d="M 16 30 L 22 38 M 30 30 L 36 38 M 44 30 L 50 38 M 58 30 L 64 38" stroke="#8CC7EE" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="66" cy="16" r="3" fill="#5FA98B"/>' +
+        '<path d="M 16 15 h 8 M 20 11 v 8 M 17 12 l 6 6 M 23 12 l -6 6" stroke="#5E93BD" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<rect x="30" y="13" width="24" height="4" rx="2" fill="#E3F0FB"/>' },
+
+  { id:'a_purifier', name:'공기청정기', group:'appl', cat:'appl', zone:'floor', w:48, h:78, emoji:'💨',
+    svg:'<ellipse cx="24" cy="75" rx="20" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="8" y="6" width="32" height="68" rx="11" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<circle cx="24" cy="22" r="9" fill="#E3F1FC" stroke="#9CC5E4" stroke-width="2"/>' +
+        '<path d="M 24 17 v 10 M 19 22 h 10" stroke="#5E93BD" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M 14 42 h 20 M 14 48 h 20 M 14 54 h 20 M 14 60 h 20" stroke="#C5D8E8" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M 24 6 q -8 -4 -4 -8 M 24 6 q 8 -4 4 -8" fill="none" stroke="#8CC7EE" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="24" cy="68" r="2" fill="#5FA98B"/>' },
+
+  { id:'a_microwave', name:'전자레인지', group:'appl', cat:'appl', zone:'floor', w:68, h:44, emoji:'🍲',
+    svg:'<ellipse cx="34" cy="41.5" rx="30" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="4" y="6" width="60" height="33" rx="6" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<rect x="9" y="11" width="38" height="23" rx="4" fill="#3C5A78"/>' +
+        '<rect x="13" y="15" width="30" height="15" rx="3" fill="#BFE3F8"/>' +
+        '<ellipse cx="28" cy="25" rx="9" ry="4" fill="#F6C36B" stroke="#C98B3E" stroke-width="1.4"/>' +
+        '<circle cx="54" cy="17" r="4" fill="#E3F0FB" stroke="#6E8AA3" stroke-width="1.8"/>' +
+        '<circle cx="54" cy="29" r="3" fill="#5FA98B"/><rect x="50" y="34" width="8" height="2.4" rx="1.2" fill="#C5D8E8"/>' +
+        '<rect x="13" y="8" width="30" height="3" rx="1.5" fill="#EAF2F8"/>' },
+
+  { id:'a_washer', name:'세탁기', group:'appl', cat:'appl', zone:'floor', w:56, h:78, emoji:'🫧',
+    svg:'<ellipse cx="28" cy="75" rx="22" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="6" y="5" width="44" height="69" rx="8" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<rect x="10" y="9" width="36" height="10" rx="3" fill="#EAF2F8"/>' +
+        '<circle cx="15" cy="14" r="2.4" fill="#8FA9BF"/><rect x="30" y="12" width="12" height="4" rx="2" fill="#8CC7EE"/>' +
+        '<circle cx="28" cy="46" r="17" fill="#DCE7F1" stroke="#6E8AA3" stroke-width="2.4"/>' +
+        '<circle cx="28" cy="46" r="12" fill="#9AD2F5"/>' +
+        '<path d="M 18 48 q 5 -5 10 0 t 10 0" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="42" cy="22" r="2.6" fill="#F7A6B8"/>' +
+        '<circle cx="48" cy="2" r="3" fill="#FFFFFF" stroke="#9CC5E4" stroke-width="1.4"/><circle cx="54" cy="6" r="2" fill="#FFFFFF" stroke="#9CC5E4" stroke-width="1.4"/>' },
+
+  { id:'a_computer', name:'컴퓨터', group:'appl', cat:'appl', zone:'floor', w:74, h:58, emoji:'🖥️',
+    svg:'<ellipse cx="37" cy="55" rx="32" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="8" y="4" width="58" height="36" rx="5" fill="#3C5A78" stroke="#223A54" stroke-width="2.6"/>' +
+        '<rect x="12" y="8" width="50" height="28" rx="3" fill="#EAF6FF"/>' +
+        '<path d="M 17 20 l 6 6 l -6 6 M 28 32 h 12" fill="none" stroke="#4B9FD8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="52" cy="16" r="4" fill="#FFE27A"/>' +
+        '<rect x="32" y="40" width="10" height="8" rx="2" fill="#223A54"/>' +
+        '<rect x="20" y="47" width="34" height="6" rx="3" fill="#8FA9BF" stroke="#6E8AA3" stroke-width="1.6"/>' +
+        '<rect x="24" y="49" width="20" height="2" rx="1" fill="#EAF2F8"/>' },
+
+  { id:'a_robot_vac', name:'로봇청소기', group:'appl', cat:'appl', zone:'floor', w:54, h:30, emoji:'🤖',
+    svg:'<ellipse cx="27" cy="26" rx="24" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<ellipse cx="27" cy="16" rx="23" ry="10" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<ellipse cx="27" cy="13" rx="17" ry="6.5" fill="#DCE7F1" stroke="#9CC5E4" stroke-width="1.6"/>' +
+        '<circle cx="20" cy="14" r="3" fill="#3C5A78"/><circle cx="34" cy="14" r="3" fill="#3C5A78"/>' +
+        '<circle cx="20.8" cy="13.2" r="1" fill="#FFFFFF"/><circle cx="34.8" cy="13.2" r="1" fill="#FFFFFF"/>' +
+        '<path d="M 23 19 q 4 3 8 0" fill="none" stroke="#5E93BD" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<circle cx="44" cy="20" r="2.2" fill="#5FA98B"/>' +
+        '<path d="M 4 24 q 4 2 0 4 M 50 24 q -4 2 0 4" fill="none" stroke="#C5D8E8" stroke-width="1.8" stroke-linecap="round"/>' },
+
+  { id:'a_fan', name:'선풍기', group:'appl', cat:'appl', zone:'floor', w:50, h:78, emoji:'🌀',
+    svg:'<ellipse cx="25" cy="75" rx="19" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<ellipse cx="25" cy="72" rx="14" ry="4" fill="#EAF2F8" stroke="#6E8AA3" stroke-width="2.2"/>' +
+        '<rect x="22" y="40" width="6" height="32" rx="3" fill="#C5D8E8" stroke="#6E8AA3" stroke-width="2"/>' +
+        '<circle cx="25" cy="26" r="20" fill="#F4FAFF" stroke="#6E8AA3" stroke-width="2.6" opacity=".95"/>' +
+        '<g stroke="#9CC5E4" stroke-width="1.4" opacity=".9"><circle cx="25" cy="26" r="15" fill="none"/><circle cx="25" cy="26" r="10" fill="none"/><circle cx="25" cy="26" r="5" fill="none"/></g>' +
+        '<path d="M 25 26 L 25 11 M 25 26 L 38 19 M 25 26 L 38 34 M 25 26 L 25 41 M 25 26 L 12 34 M 25 26 L 12 19" stroke="#5E93BD" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>' +
+        '<circle cx="25" cy="26" r="4" fill="#5E93BD"/>' +
+        '<circle cx="25" cy="51" r="2.2" fill="#F58AA4"/>' },
+
+  { id:'a_toaster_oven', name:'토스터 오븐', group:'appl', cat:'appl', zone:'floor', w:64, h:48, emoji:'🍞',
+    svg:'<ellipse cx="32" cy="45.5" rx="28" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="4" y="12" width="56" height="32" rx="6" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<rect x="9" y="17" width="32" height="22" rx="4" fill="#3C5A78"/>' +
+        '<rect x="12" y="20" width="26" height="16" rx="3" fill="#FFE9B8"/>' +
+        '<rect x="15" y="6" width="10" height="12" rx="3" fill="#F3D6A0" stroke="#B98A4C" stroke-width="1.8"/>' +
+        '<rect x="27" y="6" width="10" height="12" rx="3" fill="#F3D6A0" stroke="#B98A4C" stroke-width="1.8"/>' +
+        '<circle cx="50" cy="22" r="4" fill="#E3F0FB" stroke="#6E8AA3" stroke-width="1.8"/>' +
+        '<circle cx="50" cy="33" r="3" fill="#5FA98B"/>' +
+        '<path d="M 18 24 q 2 -3 5 0 M 28 24 q 2 -3 5 0" fill="none" stroke="#D9B98A" stroke-width="1.6" stroke-linecap="round"/>' },
+
+  { id:'a_humidifier', name:'가습기', group:'appl', cat:'appl', zone:'floor', w:46, h:64, emoji:'💧',
+    svg:'<ellipse cx="23" cy="61.5" rx="17" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 10 20 Q 5 34 7 48 Q 8 60 23 60 Q 38 60 39 48 Q 41 34 36 20 Z" fill="#EAF6FF" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<path d="M 9 34 Q 23 30 37 34 L 38 50 Q 23 54 8 50 Z" fill="#BFE3F8"/>' +
+        '<rect x="16" y="10" width="14" height="10" rx="4" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2.4"/>' +
+        '<path d="M 23 8 q -5 -5 0 -8 M 18 6 q -4 -4 -1 -7 M 28 6 q 4 -4 1 -7" fill="none" stroke="#8CC7EE" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="23" cy="42" r="4.5" fill="#FFFFFF" opacity=".85"/>' +
+        '<circle cx="23" cy="54" r="2" fill="#5FA98B"/>' },
+
+  /* ---------- 추가 공간용 가구·소품 (19) ---------- */
+  { id:'g_dining_table', name:'식탁', group:'furn', cat:'furn', zone:'floor', w:116, h:74, emoji:'🍽️',
+    svg:'<ellipse cx="58" cy="70" rx="50" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="8" y="24" width="100" height="14" rx="7" fill="#D9A868" stroke="#9C6E3A" stroke-width="2.6"/>' +
+        '<rect x="16" y="38" width="10" height="32" rx="4" fill="#B98A4C" stroke="#8A5A34" stroke-width="2.4"/>' +
+        '<rect x="90" y="38" width="10" height="32" rx="4" fill="#B98A4C" stroke="#8A5A34" stroke-width="2.4"/>' +
+        '<rect x="50" y="38" width="16" height="26" rx="3" fill="#C99A5C" stroke="#8A5A34" stroke-width="2.2"/>' +
+        '<ellipse cx="32" cy="22" rx="15" ry="5" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2"/>' +
+        '<ellipse cx="84" cy="22" rx="15" ry="5" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2"/>' +
+        '<ellipse cx="32" cy="20" rx="7" ry="2.6" fill="#F6C36B"/><ellipse cx="84" cy="20" rx="7" ry="2.6" fill="#F58AA4"/>' +
+        '<rect x="56" y="8" width="10" height="14" rx="4" fill="#BFE3F8" stroke="#6E8AA3" stroke-width="2"/>' +
+        '<path d="M 61 8 v -3" stroke="#8CC7EE" stroke-width="2.4" stroke-linecap="round"/>' },
+
+  { id:'g_sink', name:'싱크대', group:'furn', cat:'furn', zone:'floor', w:104, h:84, emoji:'🚰',
+    svg:'<ellipse cx="52" cy="80" rx="44" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="6" y="24" width="92" height="56" rx="6" fill="#EAF4FB" stroke="#6E8AA3" stroke-width="2.6"/>' +
+        '<rect x="6" y="18" width="92" height="12" rx="4" fill="#C5D8E8" stroke="#6E8AA3" stroke-width="2.4"/>' +
+        '<rect x="14" y="34" width="36" height="40" rx="4" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2"/>' +
+        '<rect x="54" y="34" width="36" height="40" rx="4" fill="#FFFFFF" stroke="#6E8AA3" stroke-width="2"/>' +
+        '<rect x="44" y="50" width="4" height="10" rx="2" fill="#8FA9BF"/><rect x="58" y="50" width="4" height="10" rx="2" fill="#8FA9BF"/>' +
+        '<path d="M 26 18 v -10 q 0 -5 5 -5 h 8 v 6 h -6 v 9" fill="none" stroke="#8FA9BF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M 41 9 q 3 4 0 6" fill="none" stroke="#8CC7EE" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<ellipse cx="74" cy="17" rx="14" ry="4" fill="#FFF6E2" stroke="#C98B3E" stroke-width="1.6"/>' +
+        '<circle cx="74" cy="15" r="4" fill="#E4574F"/><circle cx="70" cy="15" r="2.4" fill="#6FA36B"/>' },
+
+  { id:'g_pot_set', name:'냄비 세트', group:'furn', cat:'furn', zone:'floor', w:64, h:50, emoji:'🍲',
+    svg:'<ellipse cx="32" cy="47" rx="27" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="8" y="24" width="34" height="22" rx="5" fill="#C5D8E8" stroke="#5E7B93" stroke-width="2.4"/>' +
+        '<rect x="4" y="20" width="42" height="6" rx="3" fill="#9FBAD1" stroke="#5E7B93" stroke-width="2"/>' +
+        '<circle cx="25" cy="17" r="3" fill="#5E7B93"/>' +
+        '<path d="M 8 28 q -4 6 0 12 M 42 28 q 4 6 0 12" fill="none" stroke="#5E7B93" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<rect x="40" y="30" width="18" height="16" rx="4" fill="#F6C36B" stroke="#B98A4C" stroke-width="2.2"/>' +
+        '<rect x="38" y="27" width="22" height="4" rx="2" fill="#E8A94E" stroke="#B98A4C" stroke-width="1.6"/>' +
+        '<path d="M 18 10 q -4 -5 0 -9 M 27 10 q 4 -5 0 -9" fill="none" stroke="#DCE7F1" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="58" cy="20" r="3.4" fill="#F58AA4" opacity=".8"/>' },
+
+  { id:'g_living_table', name:'거실 큰 테이블', group:'furn', cat:'furn', zone:'floor', w:124, h:58, emoji:'☕',
+    svg:'<ellipse cx="62" cy="54" rx="54" ry="3.6" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="6" y="20" width="112" height="14" rx="7" fill="#D9B48A" stroke="#9C6E3A" stroke-width="2.6"/>' +
+        '<rect x="16" y="34" width="10" height="18" rx="4" fill="#B98A4C" stroke="#8A5A34" stroke-width="2.4"/>' +
+        '<rect x="98" y="34" width="10" height="18" rx="4" fill="#B98A4C" stroke="#8A5A34" stroke-width="2.4"/>' +
+        '<rect x="40" y="34" width="44" height="8" rx="3" fill="#C99A5C" stroke="#8A5A34" stroke-width="2"/>' +
+        '<rect x="44" y="12" width="12" height="10" rx="3" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2"/>' +
+        '<path d="M 50 12 q -3 -5 2 -8" fill="none" stroke="#DCE7F1" stroke-width="2" stroke-linecap="round"/>' +
+        '<ellipse cx="84" cy="18" rx="13" ry="4" fill="#E3F1DC" stroke="#5FA98B" stroke-width="2"/>' +
+        '<ellipse cx="84" cy="17" rx="8" ry="2.4" fill="#F58AA4"/><circle cx="84" cy="17" r="2" fill="#FFE27A"/>' +
+        '<rect x="20" y="14" width="14" height="6" rx="2" fill="#F6C36B" stroke="#B98A4C" stroke-width="1.6"/>' },
+
+  { id:'g_cushion_stool', name:'쿠션 스툴', group:'furn', cat:'furn', zone:'floor', w:56, h:52, emoji:'🟠',
+    svg:'<ellipse cx="28" cy="48" rx="22" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="20" y="30" width="6" height="18" rx="3" fill="#B98A4C" stroke="#8A5A34" stroke-width="2"/>' +
+        '<rect x="30" y="30" width="6" height="18" rx="3" fill="#B98A4C" stroke="#8A5A34" stroke-width="2"/>' +
+        '<ellipse cx="28" cy="24" rx="22" ry="14" fill="#F6C36B" stroke="#B98A4C" stroke-width="2.6"/>' +
+        '<ellipse cx="28" cy="21" rx="15" ry="8" fill="#FFE1A8" opacity=".85"/>' +
+        '<path d="M 28 21 v 8 M 28 29 l -5 -4 M 28 29 l 5 -4" stroke="#D9A54E" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<circle cx="28" cy="21" r="2.6" fill="#FFFFFF" stroke="#D9A54E" stroke-width="1.4"/>' },
+
+  { id:'g_tree', name:'나무', group:'furn', cat:'furn', zone:'floor', w:104, h:152, emoji:'🌳',
+    svg:'<ellipse cx="52" cy="147" rx="36" ry="4" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="43" y="84" width="18" height="62" rx="7" fill="#B98A4C" stroke="#8A5A34" stroke-width="2.6"/>' +
+        '<path d="M 52 104 L 33 86 M 52 112 L 71 92" stroke="#8A5A34" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="52" cy="52" r="38" fill="#8CCB8A" stroke="#4F8577" stroke-width="2.8"/>' +
+        '<circle cx="26" cy="66" r="22" fill="#9ED89B" stroke="#4F8577" stroke-width="2.6"/>' +
+        '<circle cx="78" cy="64" r="23" fill="#7FBF8F" stroke="#4F8577" stroke-width="2.6"/>' +
+        '<circle cx="52" cy="28" r="22" fill="#A8DCA8" stroke="#4F8577" stroke-width="2.6"/>' +
+        '<circle cx="40" cy="46" r="4" fill="#F58AA4"/><circle cx="66" cy="40" r="4" fill="#FFE27A"/><circle cx="62" cy="68" r="4" fill="#F58AA4"/><circle cx="34" cy="70" r="3.4" fill="#FFE27A"/>' +
+        '<circle cx="52" cy="92" r="3.4" fill="#E4574F"/><circle cx="46" cy="100" r="2.8" fill="#E4574F"/>' },
+
+  { id:'g_swing', name:'그네', group:'furn', cat:'furn', zone:'floor', w:100, h:116, emoji:'🛝',
+    svg:'<ellipse cx="50" cy="112" rx="40" ry="4" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="12" y="8" width="8" height="104" rx="4" fill="#C99A5C" stroke="#8A5A34" stroke-width="2.4" transform="rotate(-8 16 60)"/>' +
+        '<rect x="80" y="8" width="8" height="104" rx="4" fill="#C99A5C" stroke="#8A5A34" stroke-width="2.4" transform="rotate(8 84 60)"/>' +
+        '<rect x="8" y="6" width="84" height="10" rx="5" fill="#B98A4C" stroke="#8A5A34" stroke-width="2.6"/>' +
+        '<path d="M 30 16 v 56 M 70 16 v 56" stroke="#8FA6BC" stroke-width="2.6"/>' +
+        '<rect x="24" y="70" width="52" height="10" rx="4" fill="#F58AA4" stroke="#B86B7B" stroke-width="2.4"/>' +
+        '<path d="M 30 80 q 22 8 40 0" fill="none" stroke="#D97A93" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="30" cy="16" r="3.4" fill="#8FA6BC"/><circle cx="70" cy="16" r="3.4" fill="#8FA6BC"/>' },
+
+  { id:'g_flowerbed', name:'꽃밭', group:'furn', cat:'furn', zone:'floor', w:100, h:50, emoji:'🌷',
+    svg:'<ellipse cx="50" cy="46" rx="46" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 6 36 Q 50 24 94 36 L 90 46 Q 50 50 10 46 Z" fill="#B98A5C" stroke="#8A5A34" stroke-width="2.4"/>' +
+        '<path d="M 10 36 q 10 -4 20 2 M 30 34 q 10 -4 20 2 M 50 34 q 10 -4 20 2 M 70 36 q 10 -4 20 0" fill="none" stroke="#9C6E3A" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M 22 36 V 22 M 40 34 V 18 M 60 34 V 20 M 78 36 V 24" stroke="#5C8C5A" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<circle cx="22" cy="18" r="6" fill="#F58AA4"/><circle cx="22" cy="18" r="2.4" fill="#FFE27A"/>' +
+        '<circle cx="40" cy="13" r="6" fill="#FFD86B"/><circle cx="40" cy="13" r="2.4" fill="#F28B5A"/>' +
+        '<circle cx="60" cy="15" r="6" fill="#C7A8E0"/><circle cx="60" cy="15" r="2.4" fill="#FFF6D8"/>' +
+        '<circle cx="78" cy="19" r="6" fill="#F7A6B4"/><circle cx="78" cy="19" r="2.4" fill="#FFE27A"/>' +
+        '<ellipse cx="31" cy="28" rx="7" ry="3.4" fill="#7FB87A" transform="rotate(-25 31 28)"/>' +
+        '<ellipse cx="50" cy="26" rx="7" ry="3.4" fill="#8CCB8A" transform="rotate(20 50 26)"/>' +
+        '<ellipse cx="70" cy="28" rx="7" ry="3.4" fill="#7FB87A" transform="rotate(-20 70 28)"/>' },
+
+  { id:'g_doghouse', name:'강아지 집', group:'furn', cat:'furn', zone:'floor', w:80, h:76, emoji:'🐕',
+    svg:'<ellipse cx="40" cy="72" rx="34" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="10" y="32" width="60" height="38" rx="4" fill="#F6E3C4" stroke="#9C6E3A" stroke-width="2.6"/>' +
+        '<path d="M 4 34 L 40 6 L 76 34 Z" fill="#E4574F" stroke="#B93B35" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M 12 34 L 40 12 L 68 34" fill="none" stroke="#F58A82" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M 28 70 V 48 Q 28 38 40 38 Q 52 38 52 48 V 70 Z" fill="#5E4632" stroke="#3F2E20" stroke-width="2.4"/>' +
+        '<ellipse cx="40" cy="62" rx="8" ry="5" fill="#FFFFFF" stroke="#C3CDD8" stroke-width="1.8"/>' +
+        '<circle cx="37" cy="62" r="1.6" fill="#5E4632"/><circle cx="43" cy="62" r="1.6" fill="#5E4632"/>' +
+        '<circle cx="63" cy="46" r="5" fill="#FFE27A" stroke="#C98B3E" stroke-width="1.8"/>' +
+        '<path d="M 14 60 h 8 M 58 60 h 8" stroke="#D9B98A" stroke-width="2.4" stroke-linecap="round"/>' },
+
+  { id:'g_picnic_mat', name:'피크닉 돗자리', group:'furn', cat:'furn', zone:'floor', w:100, h:44, emoji:'🧺',
+    svg:'<ellipse cx="50" cy="40" rx="46" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 6 28 L 24 12 L 94 12 L 76 28 Z" fill="#F7A6A6" stroke="#C96A6A" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M 22 28 h 66 M 34 12 v 12 M 50 12 v 12 M 66 12 v 12 M 80 12 v 12 M 42 18 h 52 M 50 24 h 38" stroke="#FFFFFF" stroke-width="3" opacity=".85"/>' +
+        '<path d="M 6 28 h 70 l 6 5 h -70 Z" fill="#E4574F" stroke="#B93B35" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M 6 36 v 3 M 16 36 v 3 M 26 36 v 3 M 36 36 v 3 M 46 36 v 3 M 56 36 v 3 M 66 36 v 3" stroke="#E4574F" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="58" y="16" width="20" height="14" rx="4" fill="#E8BC7C" stroke="#9C6E3A" stroke-width="2"/>' +
+        '<path d="M 62 16 q 6 -10 12 0" fill="none" stroke="#9C6E3A" stroke-width="2.2"/>' },
+
+  { id:'g_blackboard', name:'칠판', group:'furn', cat:'furn', zone:'wall', w:104, h:68, emoji:'📝',
+    svg:'<rect x="4" y="4" width="96" height="58" rx="7" fill="#B98A5C" stroke="#8A5A34" stroke-width="2.8"/>' +
+        '<rect x="10" y="10" width="84" height="44" rx="4" fill="#3F7D5A" stroke="#2F6146" stroke-width="2"/>' +
+        '<text x="24" y="28" font-size="13" font-weight="900" fill="#FFFFFF" opacity=".92">2+3=5</text>' +
+        '<path d="M 16 38 h 40 M 16 44 h 28" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".65"/>' +
+        '<path d="M 66 22 l 3 6 l 6 1 l -4 4 l 1 6 l -6 -3 l -6 3 l 1 -6 l -4 -4 l 6 -1 z" fill="#FFE27A" opacity=".9"/>' +
+        '<rect x="34" y="55" width="36" height="5" rx="2.5" fill="#D9B48A" stroke="#8A5A34" stroke-width="1.8"/>' +
+        '<rect x="42" y="50" width="10" height="5" rx="1.5" fill="#FFFFFF"/><rect x="55" y="50" width="5" height="5" rx="1.5" fill="#FFE27A"/>' },
+
+  { id:'g_school_desk', name:'학교 책걸상', group:'furn', cat:'furn', zone:'floor', w:78, h:66, emoji:'🪑',
+    svg:'<ellipse cx="39" cy="62" rx="32" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="6" y="20" width="48" height="10" rx="4" fill="#D9B48A" stroke="#8A5A34" stroke-width="2.4"/>' +
+        '<rect x="12" y="30" width="6" height="30" rx="3" fill="#8FA6BC" stroke="#5E7B93" stroke-width="2"/>' +
+        '<rect x="42" y="30" width="6" height="30" rx="3" fill="#8FA6BC" stroke="#5E7B93" stroke-width="2"/>' +
+        '<rect x="10" y="42" width="40" height="4" rx="2" fill="#8FA6BC"/>' +
+        '<rect x="56" y="16" width="18" height="8" rx="4" fill="#F58AA4" stroke="#B86B7B" stroke-width="2.2"/>' +
+        '<rect x="60" y="24" width="4" height="18" rx="2" fill="#8FA6BC" stroke="#5E7B93" stroke-width="1.8"/>' +
+        '<rect x="64" y="40" width="18" height="7" rx="3.5" fill="#D9B48A" stroke="#8A5A34" stroke-width="2.2"/>' +
+        '<rect x="68" y="47" width="4" height="14" rx="2" fill="#8FA6BC"/><rect x="76" y="47" width="4" height="14" rx="2" fill="#8FA6BC"/>' +
+        '<rect x="16" y="12" width="28" height="8" rx="3" fill="#FFFFFF" stroke="#9CC5E4" stroke-width="1.8"/>' +
+        '<path d="M 20 16 h 12" stroke="#9CC5E4" stroke-width="1.6" stroke-linecap="round"/>' },
+
+  { id:'g_locker', name:'사물함', group:'furn', cat:'furn', zone:'floor', w:68, h:114, emoji:'🗄️',
+    svg:'<ellipse cx="34" cy="110" rx="28" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="5" y="4" width="58" height="102" rx="6" fill="#BFE3F8" stroke="#5E7B93" stroke-width="2.8"/>' +
+        '<rect x="10" y="9" width="23" height="44" rx="3" fill="#EAF6FF" stroke="#5E7B93" stroke-width="2"/>' +
+        '<rect x="35" y="9" width="23" height="44" rx="3" fill="#EAF6FF" stroke="#5E7B93" stroke-width="2"/>' +
+        '<rect x="10" y="57" width="23" height="44" rx="3" fill="#EAF6FF" stroke="#5E7B93" stroke-width="2"/>' +
+        '<rect x="35" y="57" width="23" height="44" rx="3" fill="#EAF6FF" stroke="#5E7B93" stroke-width="2"/>' +
+        '<circle cx="28" cy="31" r="2.2" fill="#5E7B93"/><circle cx="40" cy="31" r="2.2" fill="#5E7B93"/>' +
+        '<circle cx="28" cy="79" r="2.2" fill="#5E7B93"/><circle cx="40" cy="79" r="2.2" fill="#5E7B93"/>' +
+        '<path d="M 15 18 h 8 M 40 22 h 8 M 14 66 h 6 M 41 70 h 8" stroke="#9CC5E4" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="100" r="2" fill="#F58AA4"/>' },
+
+  { id:'g_grand_piano', name:'그랜드 피아노', group:'furn', cat:'furn', zone:'floor', w:124, h:96, emoji:'🎹',
+    svg:'<ellipse cx="62" cy="91" rx="52" ry="4" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 10 34 Q 12 10 46 8 L 96 8 Q 114 12 112 36 Q 110 54 86 58 L 42 66 Q 14 62 10 34 Z" fill="#3F3A5A" stroke="#241F3A" stroke-width="2.8" stroke-linejoin="round"/>' +
+        '<path d="M 20 32 Q 24 16 50 15 L 94 15 Q 104 18 102 34 Q 100 46 84 49 L 44 56 Q 24 52 20 32 Z" fill="#5C5684" opacity=".8"/>' +
+        '<rect x="20" y="60" width="70" height="12" rx="4" fill="#FFFDF8" stroke="#241F3A" stroke-width="2.4"/>' +
+        '<path d="M 30 60 v 7 M 38 60 v 7 M 52 60 v 7 M 60 60 v 7 M 68 60 v 7 M 82 60 v 7" stroke="#241F3A" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<rect x="16" y="72" width="8" height="20" rx="3" fill="#2F2A47" stroke="#161327" stroke-width="2"/>' +
+        '<rect x="86" y="72" width="8" height="20" rx="3" fill="#2F2A47" stroke="#161327" stroke-width="2"/>' +
+        '<rect x="48" y="72" width="8" height="20" rx="3" fill="#2F2A47" stroke="#161327" stroke-width="2"/>' +
+        '<path d="M 100 12 q 8 -8 12 2 q 2 8 -6 10" fill="none" stroke="#B98A4C" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<text x="74" y="40" font-size="20" font-weight="900" fill="#FFE27A" opacity=".9">♪</text>' },
+
+  { id:'g_music_stand', name:'악보대', group:'furn', cat:'furn', zone:'floor', w:50, h:82, emoji:'🎼',
+    svg:'<ellipse cx="25" cy="78" rx="18" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 25 46 L 10 76 M 25 46 L 40 76 M 25 46 V 76" stroke="#6E8AA3" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<rect x="8" y="10" width="34" height="38" rx="4" fill="#FFFDF8" stroke="#6E8AA3" stroke-width="2.6" transform="rotate(-4 25 29)"/>' +
+        '<path d="M 13 18 h 24 M 13 25 h 24 M 13 32 h 24 M 13 39 h 24" stroke="#B9C9D8" stroke-width="1.6" transform="rotate(-4 25 29)"/>' +
+        '<circle cx="18" cy="22" r="2.6" fill="#4B9FD8"/><path d="M 20.6 22 v -8 l 6 1.6 v 7" fill="none" stroke="#4B9FD8" stroke-width="1.8"/>' +
+        '<rect x="12" y="46" width="26" height="5" rx="2.5" fill="#B98A4C" stroke="#8A5A34" stroke-width="2"/>' },
+
+  { id:'g_metronome', name:'메트로놈', group:'furn', cat:'furn', zone:'floor', w:46, h:60, emoji:'⏱️',
+    svg:'<ellipse cx="23" cy="56.5" rx="17" ry="2.8" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 8 54 L 17 8 Q 23 4 29 8 L 38 54 Z" fill="#C99A5C" stroke="#8A5A34" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M 14 48 L 20 14 Q 23 12 26 14 L 32 48 Z" fill="#F6E3C4" stroke="#B98A4C" stroke-width="1.8"/>' +
+        '<path d="M 23 48 L 33 16" stroke="#5E4632" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<rect x="29" y="13" width="9" height="6" rx="2" fill="#E4574F" stroke="#B93B35" stroke-width="1.4" transform="rotate(-22 33 16)"/>' +
+        '<circle cx="23" cy="48" r="3" fill="#8A5A34"/>' +
+        '<path d="M 12 38 h 22 M 11 44 h 24" stroke="#B98A4C" stroke-width="1.6" stroke-linecap="round"/>' },
+
+  { id:'g_donut_tube', name:'도넛 튜브', group:'furn', cat:'furn', zone:'floor', w:64, h:46, emoji:'🛟',
+    svg:'<ellipse cx="32" cy="43" rx="26" ry="3" fill="rgba(60,80,110,.12)"/>' +
+        '<ellipse cx="32" cy="26" rx="28" ry="15" fill="#F58AA4" stroke="#B86B7B" stroke-width="2.6"/>' +
+        '<ellipse cx="32" cy="24" rx="28" ry="13" fill="#F9B8C8"/>' +
+        '<ellipse cx="32" cy="24" rx="11" ry="5.4" fill="#EAF6FF" stroke="#B86B7B" stroke-width="2"/>' +
+        '<path d="M 6 22 q 8 -4 12 0 q 6 2 6 -2 M 42 20 q 6 -4 14 0" fill="none" stroke="#FFE27A" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M 16 36 q 6 3 12 0 q 8 3 16 -1" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".85"/>' +
+        '<circle cx="50" cy="30" r="3.4" fill="#7FC8EC"/><circle cx="13" cy="30" r="3.4" fill="#7FC8EC"/>' },
+
+  { id:'g_beach_ball', name:'비치볼', group:'furn', cat:'furn', zone:'floor', w:46, h:48, emoji:'🏐',
+    svg:'<ellipse cx="23" cy="44" rx="18" ry="2.8" fill="rgba(60,80,110,.12)"/>' +
+        '<circle cx="23" cy="24" r="19" fill="#FFFFFF" stroke="#5E7B93" stroke-width="2.6"/>' +
+        '<path d="M 23 5 Q 38 14 38 28 Q 34 40 23 43 Q 16 32 17 17 Q 19 9 23 5 Z" fill="#F58AA4"/>' +
+        '<path d="M 23 5 Q 8 14 8 28 Q 12 40 23 43 Q 12 32 11 17 Q 15 9 23 5 Z" fill="#7FC8EC"/>' +
+        '<path d="M 5 22 Q 23 14 41 22" fill="none" stroke="#FFE27A" stroke-width="5" stroke-linecap="round" opacity=".9"/>' +
+        '<circle cx="23" cy="24" r="4" fill="#FFFFFF" stroke="#5E7B93" stroke-width="1.8"/>' +
+        '<circle cx="16" cy="14" r="2" fill="#FFFFFF" opacity=".8"/>' },
+
+  { id:'g_sunbed', name:'선베드', group:'furn', cat:'furn', zone:'floor', w:100, h:48, emoji:'🏖️',
+    svg:'<ellipse cx="50" cy="45" rx="44" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<path d="M 8 34 L 32 14 Q 36 10 42 12 L 92 20 L 92 30 L 40 24 L 20 40 Z" fill="#FFFFFF" stroke="#5E7B93" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M 12 30 L 32 14 Q 36 10 42 12 L 70 16 L 46 26 L 22 36 Z" fill="#F58AA4" opacity=".85"/>' +
+        '<rect x="20" y="36" width="6" height="8" rx="2" fill="#8FA6BC"/><rect x="76" y="28" width="6" height="14" rx="2" fill="#8FA6BC"/>' +
+        '<path d="M 10 22 L 20 12" stroke="#D9B48A" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="46" y="22" width="26" height="6" rx="3" fill="#7FC8EC" opacity=".9"/>' },
+
+  { id:'g_parasol', name:'파라솔', group:'furn', cat:'furn', zone:'floor', w:90, h:116, emoji:'⛱️',
+    svg:'<ellipse cx="45" cy="112" rx="26" ry="3.4" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="42" y="34" width="6" height="76" rx="3" fill="#B98A4C" stroke="#8A5A34" stroke-width="2.2"/>' +
+        '<path d="M 4 40 Q 45 -4 86 40 Q 66 30 45 32 Q 24 30 4 40 Z" fill="#F58AA4" stroke="#B86B7B" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M 45 6 Q 45 20 45 32 M 24 12 Q 30 24 28 31 M 66 12 Q 60 24 62 31" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>' +
+        '<path d="M 4 40 Q 24 30 45 32 Q 66 30 86 40 Q 66 36 45 38 Q 24 36 4 40 Z" fill="#FFFFFF" opacity=".85"/>' +
+        '<circle cx="45" cy="3" r="4" fill="#FFE27A" stroke="#C98B3E" stroke-width="1.8"/>' +
+        '<path d="M 36 110 h 18" stroke="#8A5A34" stroke-width="3.4" stroke-linecap="round"/>' },
+
+  /* ---------- 리모델링·확장 공간 미니 그림 (8) ---------- */
+  { id:'sp_room', name:'서우 방', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🏡',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#EAF4FB" stroke="#9CC5E4" stroke-width="3"/>' +
+        '<rect x="3" y="80" width="154" height="27" rx="0" fill="#C9DCEC"/>' +
+        '<path d="M 3 80 h 154" stroke="#9CC5E4" stroke-width="2"/>' +
+        '<rect x="96" y="16" width="46" height="40" rx="7" fill="#FFF8EC" stroke="#A9C6DD" stroke-width="3"/>' +
+        '<rect x="102" y="22" width="34" height="28" rx="4" fill="#BFE7FC"/>' +
+        '<circle cx="126" cy="31" r="6" fill="#FFD45C"/>' +
+        '<rect x="18" y="56" width="52" height="24" rx="7" fill="#F3B7AD" stroke="#C9847A" stroke-width="2.6"/>' +
+        '<rect x="14" y="74" width="8" height="14" rx="3" fill="#B87C4A"/>' +
+        '<ellipse cx="50" cy="92" rx="34" ry="8" fill="#BED9EF" opacity=".8"/>' +
+        '<circle cx="46" cy="36" r="4" fill="#FFF2B8"/><circle cx="62" cy="24" r="3" fill="#FFF2B8"/>' },
+
+  { id:'sp_living', name:'거실', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🛋️',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#F6EFE3" stroke="#D9C4A4" stroke-width="3"/>' +
+        '<rect x="3" y="78" width="154" height="29" fill="#D9B48A"/>' +
+        '<rect x="42" y="14" width="76" height="42" rx="7" fill="#FFF8EC" stroke="#C9A77C" stroke-width="3.4"/>' +
+        '<rect x="47" y="19" width="66" height="32" rx="4" fill="#BFE7FC"/>' +
+        '<circle cx="98" cy="29" r="6" fill="#FFD45C"/>' +
+        '<rect x="16" y="56" width="44" height="22" rx="8" fill="#B7E2D0" stroke="#4F8577" stroke-width="2.4"/>' +
+        '<rect x="10" y="64" width="10" height="16" rx="4" fill="#8CCBBD" stroke="#4F8577" stroke-width="2"/>' +
+        '<rect x="56" y="64" width="10" height="16" rx="4" fill="#8CCBBD" stroke="#4F8577" stroke-width="2"/>' +
+        '<ellipse cx="80" cy="94" rx="52" ry="9" fill="#E7D3C0" opacity=".9"/>' +
+        '<rect x="108" y="52" width="28" height="22" rx="4" fill="#FFF3E0" stroke="#C9A77C" stroke-width="2.4"/>' +
+        '<path d="M 112 66 h 20 M 112 60 h 20" stroke="#C9A77C" stroke-width="2" stroke-linecap="round"/>' },
+
+  { id:'sp_kitchen', name:'주방', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🍳',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#E6F4EE" stroke="#8FC4B2" stroke-width="3"/>' +
+        '<path d="M 3 28 h 154 M 3 54 h 154 M 42 3 v 77 M 82 3 v 77 M 122 3 v 77" stroke="#FFFFFF" stroke-width="2" opacity=".7"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#F3EBDA"/>' +
+        '<path d="M 3 80 h 154" stroke="#D9CDB6" stroke-width="2"/>' +
+        '<rect x="94" y="12" width="44" height="32" rx="6" fill="#FFF8EC" stroke="#7FB3A0" stroke-width="3"/>' +
+        '<rect x="99" y="17" width="34" height="22" rx="3" fill="#BFE7FC"/>' +
+        '<rect x="16" y="56" width="58" height="24" rx="5" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.4"/>' +
+        '<rect x="14" y="52" width="62" height="8" rx="4" fill="#C5D8E8" stroke="#7E9BAE" stroke-width="2"/>' +
+        '<path d="M 32 52 v -8 q 0 -4 4 -4 h 6" fill="none" stroke="#8FA9BF" stroke-width="3" stroke-linecap="round"/>' +
+        '<ellipse cx="40" cy="47" rx="9" ry="4" fill="#E4574F" stroke="#B93B35" stroke-width="1.6"/>' +
+        '<circle cx="118" cy="62" r="11" fill="#F6C36B" stroke="#B98A4C" stroke-width="2.4"/>' +
+        '<rect x="111" y="58" width="14" height="8" rx="3" fill="#FFF4DD"/>' +
+        '<path d="M 112 46 q -4 -5 0 -8 M 122 46 q 4 -5 0 -8" fill="none" stroke="#DCE7F1" stroke-width="2.4" stroke-linecap="round"/>' },
+
+  { id:'sp_study', name:'서재', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'📚',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#E8D3B4" stroke="#B98A4C" stroke-width="3"/>' +
+        '<path d="M 30 3 v 77 M 64 3 v 77 M 98 3 v 77 M 132 3 v 77" stroke="#D4B78C" stroke-width="2" opacity=".7"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#A87A50"/>' +
+        '<path d="M 30 80 v 27 M 64 80 v 27 M 98 80 v 27 M 132 80 v 27" stroke="#8A5F3B" stroke-width="2" opacity=".6"/>' +
+        '<rect x="102" y="12" width="38" height="54" rx="5" fill="#FFF8EC" stroke="#8A6A45" stroke-width="3.4"/>' +
+        '<rect x="107" y="17" width="28" height="44" rx="3" fill="#BFE7FC"/>' +
+        '<rect x="14" y="22" width="50" height="58" rx="5" fill="#B87C4A" stroke="#8A5A34" stroke-width="2.6"/>' +
+        '<rect x="19" y="28" width="40" height="14" rx="2" fill="#F6E3C4"/><rect x="19" y="46" width="40" height="14" rx="2" fill="#F6E3C4"/><rect x="19" y="64" width="40" height="12" rx="2" fill="#F6E3C4"/>' +
+        '<path d="M 23 28 v 14 M 30 29 v 13 M 37 28 v 14 M 46 30 v 12 M 24 47 v 13 M 33 46 v 14 M 42 48 v 12 M 24 64 v 12 M 34 65 v 11 M 44 64 v 12" stroke="#E4574F" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="80" cy="96" rx="34" ry="7" fill="#8A5F3B" opacity=".5"/>' },
+
+  { id:'sp_yard', name:'마당', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🌿',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#9FD8FA" stroke="#7FBFE8" stroke-width="3"/>' +
+        '<rect x="3" y="70" width="154" height="37" fill="#8FCB7E"/>' +
+        '<circle cx="126" cy="24" r="12" fill="#FFE27A"/>' +
+        '<g fill="#FFFFFF" opacity=".95"><ellipse cx="38" cy="26" rx="16" ry="7"/><ellipse cx="52" cy="21" rx="11" ry="8"/><ellipse cx="64" cy="27" rx="12" ry="6"/></g>' +
+        '<path d="M 10 70 h 140" stroke="#FFFFFF" stroke-width="7"/>' +
+        '<path d="M 16 78 v -18 M 36 78 v -18 M 56 78 v -18 M 76 78 v -18 M 96 78 v -18 M 116 78 v -18 M 136 78 v -18" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M 16 62 l 0 -5 M 36 62 l 0 -5 M 56 62 l 0 -5 M 76 62 l 0 -5 M 96 62 l 0 -5 M 116 62 l 0 -5 M 136 62 l 0 -5" stroke="#DDE9F2" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="82" y="64" width="10" height="26" rx="4" fill="#B98A4C"/>' +
+        '<circle cx="87" cy="54" r="16" fill="#6FB96E" stroke="#4F8577" stroke-width="2.4"/>' +
+        '<circle cx="66" cy="92" r="4" fill="#F58AA4"/><circle cx="118" cy="94" r="4" fill="#FFE27A"/>' },
+
+  { id:'sp_school', name:'학교', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🏫',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#F7F4E8" stroke="#D9D2BC" stroke-width="3"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#D8E2E8"/>' +
+        '<path d="M 3 80 h 154" stroke="#BCCBD6" stroke-width="2"/>' +
+        '<rect x="20" y="18" width="70" height="42" rx="5" fill="#3F7D5A" stroke="#B98A5C" stroke-width="5"/>' +
+        '<text x="34" y="44" font-size="15" font-weight="900" fill="#FFFFFF" opacity=".9">1+2=3</text>' +
+        '<circle cx="128" cy="26" r="11" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.4"/>' +
+        '<path d="M 128 26 l 0 -6 M 128 26 l 5 3" stroke="#5E7B93" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="104" y="46" width="36" height="28" rx="4" fill="#FFF8EC" stroke="#A9C6DD" stroke-width="3"/>' +
+        '<rect x="109" y="51" width="26" height="18" rx="2" fill="#BFE7FC"/>' +
+        '<rect x="28" y="66" width="40" height="10" rx="4" fill="#D9B48A" stroke="#8A5A34" stroke-width="2"/>' +
+        '<rect x="32" y="76" width="5" height="16" rx="2" fill="#8FA6BC"/><rect x="59" y="76" width="5" height="16" rx="2" fill="#8FA6BC"/>' +
+        '<ellipse cx="84" cy="96" rx="30" ry="7" fill="#C2D0DA" opacity=".8"/>' },
+
+  { id:'sp_piano', name:'피아노학원', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🎹',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#F3E9F7" stroke="#C3A6DE" stroke-width="3"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#CDA06E"/>' +
+        '<path d="M 3 80 h 154" stroke="#B4824F" stroke-width="2"/>' +
+        '<path d="M 58 54 V 28 Q 58 10 80 10 Q 102 10 102 28 V 54 Z" fill="#FFF8EC" stroke="#D9B36A" stroke-width="4"/>' +
+        '<path d="M 64 54 V 30 Q 64 16 80 16 Q 96 16 96 30 V 54 Z" fill="#BFE7FC"/>' +
+        '<text x="26" y="34" font-size="16" fill="#C3A6DE">♪</text>' +
+        '<text x="118" y="46" font-size="16" fill="#C3A6DE">♫</text>' +
+        '<text x="128" y="68" font-size="13" fill="#C3A6DE">♪</text>' +
+        '<text x="14" y="64" font-size="13" fill="#C3A6DE">♫</text>' +
+        '<rect x="44" y="64" width="72" height="14" rx="4" fill="#3F3A5A" stroke="#241F3A" stroke-width="2.4"/>' +
+        '<path d="M 52 64 v 8 M 60 64 v 8 M 72 64 v 8 M 80 64 v 8 M 88 64 v 8 M 100 64 v 8 M 108 64 v 8" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="80" cy="96" rx="44" ry="8" fill="#E9D8B8" opacity=".7"/>' },
+
+  { id:'sp_pool', name:'수영장', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🏊',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#BEE7FC" stroke="#8FCBEF" stroke-width="3"/>' +
+        '<circle cx="128" cy="22" r="11" fill="#FFE27A"/>' +
+        '<g fill="#FFFFFF" opacity=".95"><ellipse cx="44" cy="22" rx="16" ry="6"/><ellipse cx="58" cy="18" rx="10" ry="7"/><ellipse cx="70" cy="23" rx="11" ry="5"/></g>' +
+        '<rect x="3" y="62" width="154" height="45" fill="#EFE4CE"/>' +
+        '<rect x="12" y="68" width="136" height="34" rx="12" fill="#59C2EA" stroke="#FFFFFF" stroke-width="4"/>' +
+        '<path d="M 24 80 q 12 -6 24 0 t 24 0 t 24 0 t 24 0 M 30 92 q 12 -6 24 0 t 24 0 t 24 0 t 24 0" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>' +
+        '<circle cx="116" cy="83" r="8" fill="#F58AA4" stroke="#B86B7B" stroke-width="2"/><circle cx="116" cy="83" r="3.4" fill="#EAF6FF"/>' +
+        '<circle cx="44" cy="90" r="5" fill="#FFE27A" stroke="#C98B3E" stroke-width="1.8"/>' }
 ];
 var ART_MAP = {};
 ART_CATALOG.forEach(function(a){ ART_MAP[a.id] = a; });
+/* 그림 도감의 새 그림(가전·음식·공간 가구·공간 미니 그림)도 상점 그림으로 고를 수 있게 목록에 합쳐요 */
+ART_CATALOG.forEach(function(a){ if (SHOP_ARTS.indexOf(a.id) < 0) SHOP_ARTS.push(a.id); });
+
+/* =========================================================================
+   🏗️ v6: 공간(리모델링·확장) — 공간별 전용 배경 SVG (640×420 · 서우 방과 같은 좌표계)
+   - 서우 방(room)은 기존 벽지(하늘빛·봄숲·밤하늘·딸기방)를 그대로 쓰고,
+     나머지 7개 공간은 각 공간 전용 배경을 그려요.
+   ========================================================================= */
+var SPACE_ART_KEY = { sp_room:'room', sp_living:'living', sp_kitchen:'kitchen', sp_study:'study', sp_yard:'yard', sp_school:'school', sp_piano:'piano', sp_pool:'pool' };
+var SPACE_ID_KEY  = { space_room:'room', space_living:'living', space_kitchen:'kitchen', space_study:'study', space_yard:'yard', space_school:'school', space_piano:'piano', space_pool:'pool' };
+function spaceKeyOf(it){
+  if (!it) return 'room';
+  if (it.art && SPACE_ART_KEY[it.art]) return SPACE_ART_KEY[it.art];
+  if (it.id && SPACE_ID_KEY[it.id]) return SPACE_ID_KEY[it.id];
+  return 'room';
+}
+function spaceGrad(id, a, b){ return '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>'; }
+function spaceCloudsSVG(){
+  return '<g fill="#FFFFFF" opacity=".95">' +
+    '<ellipse cx="96" cy="66" rx="40" ry="15"/><ellipse cx="128" cy="55" rx="27" ry="18"/><ellipse cx="162" cy="67" rx="31" ry="13"/>' +
+    '<ellipse cx="512" cy="116" rx="35" ry="13"/><ellipse cx="542" cy="107" rx="25" ry="16"/><ellipse cx="572" cy="118" rx="27" ry="11"/>' +
+    '</g>';
+}
+
+/* 거실 — 아늑한 거실 벽 + 큰 창문 + 넓은 거실 바닥 */
+function spaceBgLiving(){
+  var s = '<defs>' + spaceGrad('sp-living-wall', '#F8F1E5', '#EFE1CB') + spaceGrad('sp-living-floor', '#DDB98F', '#C79C6D') + spaceGrad('sp-living-sky', '#BEE7FC', '#ECFAFF') +
+    '<clipPath id="sp-living-clip"><rect x="166" y="50" width="308" height="152" rx="12"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-living-wall)"/>';
+  for (var x = 40; x < 640; x += 80) s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="300" stroke="#E5D5BC" stroke-width="2" opacity=".45"/>';
+  /* 큰 창문 */
+  s += '<rect x="150" y="34" width="340" height="196" rx="20" fill="#FFF8EC" stroke="#C9A77C" stroke-width="7"/>';
+  s += '<rect x="166" y="50" width="308" height="152" rx="12" fill="url(#sp-living-sky)"/>';
+  s += '<g clip-path="url(#sp-living-clip)">' +
+       '<circle cx="428" cy="92" r="30" fill="#FFE7A0" opacity=".5"/><circle cx="428" cy="92" r="20" fill="#FFD45C"/>' +
+       '<g fill="#FFFFFF" opacity=".95"><ellipse cx="215" cy="84" rx="32" ry="12"/><ellipse cx="240" cy="76" rx="22" ry="15"/><ellipse cx="266" cy="86" rx="25" ry="10"/></g>' +
+       '<g fill="#FFFFFF" opacity=".85"><ellipse cx="330" cy="150" rx="26" ry="10"/><ellipse cx="350" cy="143" rx="18" ry="12"/><ellipse cx="370" cy="152" rx="20" ry="9"/></g>' +
+       '<path d="M 200 150 Q 240 120 290 146 T 400 138 L 474 138 L 474 202 L 166 202 L 166 168 Z" fill="#B9DFA9"/>' +
+       '<path d="M 166 202 Q 250 168 340 190 T 474 176 L 474 202 Z" fill="#9ACB8A"/>' +
+       '<path d="M 290 108 q 8 -8 16 0 q 8 -8 16 0 M 318 112 q 8 -8 16 0" fill="none" stroke="#7FA9C9" stroke-width="2.4" stroke-linecap="round"/>' +
+       '</g>';
+  s += '<rect x="316" y="50" width="10" height="152" fill="#FFF8EC"/><rect x="166" y="122" width="308" height="9" fill="#FFF8EC"/>';
+  s += '<rect x="150" y="230" width="340" height="14" rx="6" fill="#E7D2B0" stroke="#C9A77C" stroke-width="2.5"/>';
+  /* 넓은 거실 바닥 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-living-floor)"/>';
+  var ys = [326, 352, 380, 408];
+  for (var i = 0; i < ys.length; i++) s += '<line x1="0" y1="' + ys[i] + '" x2="640" y2="' + ys[i] + '" stroke="rgba(110,75,40,.16)" stroke-width="1.8"/>';
+  var joints = [[90,300,90,326],[260,300,260,326],[420,300,420,326],[580,300,580,326],[40,326,40,352],[180,326,180,352],[330,326,330,352],[480,326,480,352],[610,326,610,352],[120,352,120,380],[280,352,280,380],[450,352,450,380],[590,352,590,380],[70,380,70,408],[230,380,230,408],[400,380,400,408],[550,380,550,408]];
+  for (var j = 0; j < joints.length; j++) s += '<line x1="' + joints[j][0] + '" y1="' + joints[j][1] + '" x2="' + joints[j][2] + '" y2="' + joints[j][3] + '" stroke="rgba(110,75,40,.14)" stroke-width="1.5"/>';
+  s += '<rect x="0" y="296" width="640" height="14" fill="#FFF8EC"/><line x1="0" y1="296" x2="640" y2="296" stroke="#E2D2B8" stroke-width="2"/>';
+  /* 아늑한 러그 */
+  s += '<ellipse cx="322" cy="386" rx="256" ry="31" fill="#D9BFA6"/>';
+  s += '<ellipse cx="322" cy="386" rx="232" ry="24" fill="#EBD8C4"/>';
+  s += '<ellipse cx="322" cy="386" rx="232" ry="24" fill="none" stroke="#D9BFA6" stroke-width="3" stroke-dasharray="10 9" opacity=".9"/>';
+  s += '<ellipse cx="322" cy="386" rx="150" ry="14" fill="none" stroke="#D9BFA6" stroke-width="2.4" opacity=".55"/>';
+  return s;
+}
+
+/* 주방 — 타일 벽 + 주방 창문 + 밝은 주방 바닥 */
+function spaceBgKitchen(){
+  var s = '<defs>' + spaceGrad('sp-kitchen-wall', '#ECF7F2', '#DCEFE7') + spaceGrad('sp-kitchen-floor', '#F8F2E4', '#EFE5CF') + spaceGrad('sp-kitchen-sky', '#BEE7FC', '#ECFAFF') +
+    '<clipPath id="sp-kitchen-clip"><rect x="438" y="52" width="134" height="102" rx="10"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-kitchen-wall)"/>';
+  /* 타일 벽 */
+  for (var y = 18; y < 300; y += 36) s += '<line x1="0" y1="' + y + '" x2="640" y2="' + y + '" stroke="#FFFFFF" stroke-width="2.4" opacity=".75"/>';
+  for (var x = 20; x < 640; x += 44) s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="300" stroke="#FFFFFF" stroke-width="2.2" opacity=".7"/>';
+  /* 주방 창문 */
+  s += '<rect x="430" y="44" width="150" height="118" rx="14" fill="#FFF8EC" stroke="#7FB3A0" stroke-width="6"/>';
+  s += '<rect x="438" y="52" width="134" height="102" rx="10" fill="url(#sp-kitchen-sky)"/>';
+  s += '<g clip-path="url(#sp-kitchen-clip)"><circle cx="544" cy="76" r="14" fill="#FFD45C"/><g fill="#FFFFFF" opacity=".95"><ellipse cx="470" cy="96" rx="22" ry="9"/><ellipse cx="486" cy="89" rx="15" ry="10"/><ellipse cx="504" cy="97" rx="17" ry="8"/></g></g>';
+  s += '<rect x="501" y="52" width="8" height="102" fill="#FFF8EC"/><rect x="438" y="100" width="134" height="7" fill="#FFF8EC"/>';
+  s += '<rect x="420" y="160" width="170" height="12" rx="6" fill="#E7D2B0" stroke="#7FB3A0" stroke-width="2"/>';
+  /* 벽 선반 + 컵 */
+  s += '<rect x="36" y="128" width="170" height="11" rx="4" fill="#D9B48A" stroke="#9C6E3A" stroke-width="2.4"/>' +
+       '<rect x="56" y="106" width="18" height="22" rx="4" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.2"/><path d="M 74 112 q 8 4 0 10" fill="none" stroke="#7E9BAE" stroke-width="2.2"/>' +
+       '<rect x="92" y="108" width="18" height="20" rx="4" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.2"/><path d="M 110 113 q 8 4 0 9" fill="none" stroke="#C96A82" stroke-width="2.2"/>' +
+       '<rect x="130" y="104" width="18" height="24" rx="4" fill="#BFE3F8" stroke="#5E93BD" stroke-width="2.2"/><path d="M 148 111 q 8 4 0 10" fill="none" stroke="#5E93BD" stroke-width="2.2"/>' +
+       '<circle cx="176" cy="118" r="10" fill="#F6C36B" stroke="#B98A4C" stroke-width="2.2"/><path d="M 172 118 a 5 5 0 0 0 8 0" fill="none" stroke="#B98A4C" stroke-width="1.8"/>';
+  /* 밝은 주방 바닥 (체크 타일) */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-kitchen-floor)"/>';
+  for (var r = 0; r < 4; r++) {
+    for (var c = 0; c < 12; c++) {
+      if ((r + c) % 2 === 0) s += '<rect x="' + (c * 56 - 10) + '" y="' + (306 + r * 29) + '" width="56" height="29" fill="#E9DEC6" opacity=".55"/>';
+    }
+  }
+  s += '<line x1="0" y1="306" x2="640" y2="306" stroke="#D9CDB6" stroke-width="2"/>';
+  s += '<line x1="0" y1="335" x2="640" y2="335" stroke="#D9CDB6" stroke-width="1.6" opacity=".8"/><line x1="0" y1="364" x2="640" y2="364" stroke="#D9CDB6" stroke-width="1.6" opacity=".8"/><line x1="0" y1="393" x2="640" y2="393" stroke="#D9CDB6" stroke-width="1.6" opacity=".8"/>';
+  s += '<rect x="0" y="296" width="640" height="14" fill="#FFFFFF"/><line x1="0" y1="296" x2="640" y2="296" stroke="#CFE2DA" stroke-width="2"/>';
+  return s;
+}
+
+/* 서재 — 따뜻한 서재 벽 + 높은 창문 + 우드 바닥 */
+function spaceBgStudy(){
+  var s = '<defs>' + spaceGrad('sp-study-wall', '#EBD8BC', '#DBC19A') + spaceGrad('sp-study-floor', '#A97C52', '#8A5F3B') + spaceGrad('sp-study-sky', '#C6E9FC', '#F0FBFF') +
+    '<clipPath id="sp-study-clip"><rect x="444" y="34" width="116" height="208" rx="8"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-study-wall)"/>';
+  for (var x = 46; x < 640; x += 46) s += '<line x1="' + x + '" y1="14" x2="' + x + '" y2="300" stroke="#8A5F3B" stroke-width="2" opacity=".16"/>';
+  s += '<rect x="0" y="0" width="640" height="16" fill="#D4B48C" stroke="#B98A4C" stroke-width="2"/>';
+  /* 높은 창문 */
+  s += '<rect x="436" y="26" width="132" height="224" rx="12" fill="#FFF8EC" stroke="#8A6A45" stroke-width="7"/>';
+  s += '<rect x="444" y="34" width="116" height="208" rx="8" fill="url(#sp-study-sky)"/>';
+  s += '<g clip-path="url(#sp-study-clip)"><circle cx="534" cy="70" r="16" fill="#FFE7A0" opacity=".55"/><circle cx="534" cy="70" r="11" fill="#FFD45C"/>' +
+       '<g fill="#FFFFFF" opacity=".95"><ellipse cx="474" cy="96" rx="22" ry="9"/><ellipse cx="490" cy="88" rx="15" ry="11"/><ellipse cx="508" cy="97" rx="17" ry="8"/></g>' +
+       '<path d="M 444 242 Q 486 176 530 214 T 560 200 L 560 242 Z" fill="#B9DFA9"/><path d="M 444 242 Q 492 200 536 226 T 560 220 L 560 242 Z" fill="#9ACB8A"/></g>';
+  s += '<rect x="498" y="34" width="8" height="208" fill="#FFF8EC"/><rect x="444" y="104" width="116" height="8" fill="#FFF8EC"/><rect x="444" y="172" width="116" height="8" fill="#FFF8EC"/>';
+  s += '<rect x="426" y="250" width="152" height="13" rx="6" fill="#D4B48C" stroke="#8A6A45" stroke-width="2.5"/>';
+  /* 우드 바닥 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-study-floor)"/>';
+  var ys = [330, 358, 386, 410];
+  for (var i = 0; i < ys.length; i++) s += '<line x1="0" y1="' + ys[i] + '" x2="640" y2="' + ys[i] + '" stroke="rgba(50,30,10,.22)" stroke-width="1.8"/>';
+  var joints = [[104,300,104,330],[320,300,320,330],[520,300,520,330],[56,330,56,358],[236,330,236,358],[420,330,420,358],[600,330,600,358],[140,358,140,386],[350,358,350,386],[520,358,520,386],[70,386,70,410],[280,386,280,410],[470,386,470,410]];
+  for (var j = 0; j < joints.length; j++) s += '<line x1="' + joints[j][0] + '" y1="' + joints[j][1] + '" x2="' + joints[j][2] + '" y2="' + joints[j][3] + '" stroke="rgba(50,30,10,.2)" stroke-width="1.5"/>';
+  s += '<rect x="0" y="296" width="640" height="13" fill="#C9A77C"/><line x1="0" y1="296" x2="640" y2="296" stroke="#8A6A45" stroke-width="2"/>';
+  /* 아늑한 러그 */
+  s += '<ellipse cx="322" cy="386" rx="240" ry="29" fill="#7A5434" opacity=".55"/>';
+  s += '<ellipse cx="322" cy="386" rx="216" ry="22" fill="#C9A77C"/>';
+  s += '<ellipse cx="322" cy="386" rx="216" ry="22" fill="none" stroke="#8A5F3B" stroke-width="3" stroke-dasharray="10 9" opacity=".75"/>';
+  return s;
+}
+
+/* 마당 — 푸른 하늘 + 구름 + 잔디밭 + 하얀 울타리 */
+function spaceBgYard(){
+  var s = '<defs>' + spaceGrad('sp-yard-sky', '#8FD3F8', '#E1F6FF') + spaceGrad('sp-yard-grass', '#A4D88F', '#7CBD68') + '</defs>';
+  s += '<rect x="0" y="0" width="640" height="300" fill="url(#sp-yard-sky)"/>';
+  s += '<circle cx="560" cy="70" r="52" fill="#FFF0A8" opacity=".45"/><circle cx="560" cy="70" r="34" fill="#FFE27A" stroke="#F2C14E" stroke-width="4"/>';
+  s += spaceCloudsSVG();
+  s += '<rect x="0" y="288" width="640" height="132" fill="url(#sp-yard-grass)"/>';
+  s += '<path d="M 0 300 Q 160 280 320 296 T 640 292 L 640 320 L 0 320 Z" fill="#8FCB7E" opacity=".7"/>';
+  /* 잔디 풀결 */
+  for (var i = 0; i < 26; i++) {
+    var gx = 12 + (i * 97) % 620, gy = 318 + (i * 31) % 86;
+    s += '<path d="M ' + gx + ' ' + gy + ' l 3 -9 l 3 9 M ' + (gx + 6) + ' ' + gy + ' l 3 -7 l 3 7" fill="none" stroke="#5FA35A" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
+  }
+  /* 하얀 울타리 */
+  for (var x = 6; x <= 624; x += 30) {
+    s += '<path d="M ' + x + ' 222 L ' + (x + 9) + ' 210 L ' + (x + 18) + ' 222 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<rect x="' + x + '" y="222" width="18" height="72" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.4"/>';
+  }
+  s += '<rect x="0" y="238" width="640" height="11" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.4"/>';
+  s += '<rect x="0" y="264" width="640" height="11" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.4"/>';
+  /* 꽃 포인트 */
+  s += '<circle cx="86" cy="348" r="5" fill="#F58AA4"/><circle cx="86" cy="348" r="2" fill="#FFE27A"/><circle cx="540" cy="360" r="5" fill="#FFD86B"/><circle cx="540" cy="360" r="2" fill="#F28B5A"/><circle cx="470" cy="394" r="4" fill="#C7A8E0"/>';
+  return s;
+}
+
+/* 학교 — 교실 벽 + 초록 칠판/시계 + 교실 창문 + 복도 바닥 */
+function spaceBgSchool(){
+  var s = '<defs>' + spaceGrad('sp-school-wall', '#F8F5EA', '#ECE7D3') + spaceGrad('sp-school-floor', '#DCE5EA', '#C3D1DA') + spaceGrad('sp-school-sky', '#BEE7FC', '#ECFAFF') +
+    '<clipPath id="sp-school-clip"><rect x="480" y="158" width="128" height="98" rx="8"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-school-wall)"/>';
+  /* 초록 칠판 */
+  s += '<rect x="60" y="56" width="300" height="164" rx="12" fill="#B98A5C" stroke="#8A5A34" stroke-width="3.4"/>';
+  s += '<rect x="72" y="68" width="276" height="140" rx="7" fill="#3F7D5A" stroke="#2F6146" stroke-width="2.6"/>';
+  s += '<text x="96" y="118" font-size="30" font-weight="900" fill="#FFFFFF" opacity=".92">2 + 3 = 5</text>';
+  s += '<text x="96" y="158" font-size="20" font-weight="800" fill="#FFFFFF" opacity=".8">오늘의 약속: 반짝반짝!</text>';
+  s += '<path d="M 96 180 h 110 M 96 190 h 70" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>';
+  s += '<path d="M 296 96 l 5 10 l 11 2 l -8 8 l 2 11 l -10 -5 l -10 5 l 2 -11 l -8 -8 l 11 -2 z" fill="#FFE27A" opacity=".9"/>';
+  s += '<rect x="96" y="212" width="228" height="10" rx="4" fill="#D9B48A" stroke="#8A5A34" stroke-width="2"/>';
+  s += '<rect x="120" y="203" width="26" height="9" rx="2" fill="#FFFFFF"/><rect x="160" y="203" width="10" height="9" rx="2" fill="#FFE27A"/><rect x="200" y="203" width="12" height="9" rx="2" fill="#F58AA4"/>';
+  /* 벽 시계 */
+  s += '<circle cx="548" cy="96" r="36" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="5"/>';
+  s += '<circle cx="548" cy="96" r="29" fill="none" stroke="#DCE7F1" stroke-width="2"/>';
+  s += '<path d="M 548 96 L 548 72 M 548 96 L 568 104" stroke="#3C5A78" stroke-width="4.4" stroke-linecap="round"/>';
+  s += '<circle cx="548" cy="96" r="4" fill="#3C5A78"/>';
+  /* 교실 창문 */
+  s += '<rect x="472" y="150" width="144" height="114" rx="10" fill="#FFF8EC" stroke="#A9C6DD" stroke-width="6"/>';
+  s += '<rect x="480" y="158" width="128" height="98" rx="8" fill="url(#sp-school-sky)"/>';
+  s += '<g clip-path="url(#sp-school-clip)"><circle cx="574" cy="180" r="12" fill="#FFD45C"/><g fill="#FFFFFF" opacity=".95"><ellipse cx="514" cy="196" rx="20" ry="8"/><ellipse cx="528" cy="190" rx="13" ry="9"/><ellipse cx="544" cy="197" rx="15" ry="7"/></g></g>';
+  s += '<rect x="540" y="158" width="8" height="98" fill="#FFF8EC"/><rect x="480" y="203" width="128" height="7" fill="#FFF8EC"/>';
+  s += '<rect x="462" y="258" width="164" height="12" rx="5" fill="#E7D2B0" stroke="#A9C6DD" stroke-width="2"/>';
+  /* 복도 바닥 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-school-floor)"/>';
+  var ys = [326, 354, 384, 410];
+  for (var i = 0; i < ys.length; i++) s += '<line x1="0" y1="' + ys[i] + '" x2="640" y2="' + ys[i] + '" stroke="rgba(70,100,125,.16)" stroke-width="1.8"/>';
+  var joints = [[120,300,120,326],[320,300,320,326],[520,300,520,326],[60,326,60,354],[230,326,230,354],[420,326,420,354],[600,326,600,354],[150,354,150,384],[340,354,340,384],[520,354,520,384],[70,384,70,410],[270,384,270,410],[470,384,470,410]];
+  for (var j = 0; j < joints.length; j++) s += '<line x1="' + joints[j][0] + '" y1="' + joints[j][1] + '" x2="' + joints[j][2] + '" y2="' + joints[j][3] + '" stroke="rgba(70,100,125,.14)" stroke-width="1.5"/>';
+  s += '<rect x="0" y="296" width="640" height="13" fill="#FFFFFF"/><line x1="0" y1="296" x2="640" y2="296" stroke="#BCCBD6" stroke-width="2"/>';
+  return s;
+}
+
+/* 피아노학원 — 음표 포인트 벽 + 아치 창문 + 무대 느낌 바닥 */
+function spaceBgPiano(){
+  var s = '<defs>' + spaceGrad('sp-piano-wall', '#F6EDFB', '#EBDCF4') + spaceGrad('sp-piano-floor', '#D9B07A', '#BE8A55') + spaceGrad('sp-piano-sky', '#BFE7FC', '#EEF9FF') +
+    '<clipPath id="sp-piano-clip"><path d="M 262 220 L 262 106 Q 262 46 320 46 Q 378 46 378 106 L 378 220 Z"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-piano-wall)"/>';
+  /* 음표 포인트 */
+  var notes = [[42,84,'♪',34],[104,152,'♫',28],[140,74,'♩',24],[38,232,'♫',26],[606,96,'♪',34],[566,162,'♫',28],[608,236,'♩',24],[448,74,'♪',26],[206,86,'♫',22],[482,246,'♪',24]];
+  for (var i = 0; i < notes.length; i++) s += '<text x="' + notes[i][0] + '" y="' + notes[i][1] + '" font-size="' + notes[i][3] + '" fill="#C3A6DE" opacity=".72">' + notes[i][2] + '</text>';
+  /* 아치 창문 */
+  s += '<path d="M 250 232 L 250 104 Q 250 34 320 34 Q 390 34 390 104 L 390 232 Z" fill="#FFF8EC" stroke="#D9B36A" stroke-width="7"/>';
+  s += '<path d="M 262 220 L 262 106 Q 262 46 320 46 Q 378 46 378 106 L 378 220 Z" fill="url(#sp-piano-sky)"/>';
+  s += '<g clip-path="url(#sp-piano-clip)"><circle cx="348" cy="92" r="14" fill="#FFD45C"/><g fill="#FFFFFF" opacity=".95"><ellipse cx="296" cy="120" rx="22" ry="9"/><ellipse cx="310" cy="112" rx="14" ry="10"/><ellipse cx="328" cy="121" rx="16" ry="8"/></g></g>';
+  s += '<rect x="316" y="46" width="8" height="174" fill="#FFF8EC"/><rect x="262" y="128" width="116" height="8" fill="#FFF8EC"/>';
+  s += '<rect x="238" y="232" width="164" height="14" rx="6" fill="#E7D2B0" stroke="#D9B36A" stroke-width="2.5"/>';
+  /* 무대 느낌 바닥 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-piano-floor)"/>';
+  var ys = [326, 352, 380, 408];
+  for (var k = 0; k < ys.length; k++) s += '<line x1="0" y1="' + ys[k] + '" x2="640" y2="' + ys[k] + '" stroke="rgba(90,55,25,.18)" stroke-width="1.8"/>';
+  var joints = [[84,300,84,326],[250,300,250,326],[420,300,420,326],[580,300,580,326],[40,326,40,352],[190,326,190,352],[350,326,350,352],[500,326,500,352],[610,326,610,352],[110,352,110,380],[280,352,280,380],[450,352,450,380],[590,352,590,380],[60,380,60,408],[230,380,230,408],[400,380,400,408],[550,380,550,408]];
+  for (var j = 0; j < joints.length; j++) s += '<line x1="' + joints[j][0] + '" y1="' + joints[j][1] + '" x2="' + joints[j][2] + '" y2="' + joints[j][3] + '" stroke="rgba(90,55,25,.16)" stroke-width="1.5"/>';
+  /* 무대 스포트라이트 + 앞막 */
+  s += '<ellipse cx="320" cy="356" rx="210" ry="38" fill="#FFF4D6" opacity=".38"/>';
+  s += '<path d="M 0 394 Q 320 432 640 394 L 640 420 L 0 420 Z" fill="#9C6A3A" opacity=".45"/>';
+  s += '<rect x="0" y="296" width="640" height="13" fill="#F0DCB8"/><line x1="0" y1="296" x2="640" y2="296" stroke="#D9B36A" stroke-width="2"/>';
+  s += '<path d="M 0 298 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0 q 32 18 64 0" fill="none" stroke="#D96A8A" stroke-width="4" opacity=".6"/>';
+  return s;
+}
+
+/* 수영장 — 야외 하늘 + 타일 풀장(맑은 파란 물) + 풀사이드 데크 */
+function spaceBgPool(){
+  var s = '<defs>' + spaceGrad('sp-pool-sky', '#8FD3F8', '#E1F6FF') + spaceGrad('sp-pool-deck', '#F5ECDA', '#E7D9BD') + spaceGrad('sp-pool-water', '#63C9EF', '#2F97CB') + '</defs>';
+  s += '<rect x="0" y="0" width="640" height="300" fill="url(#sp-pool-sky)"/>';
+  s += '<circle cx="552" cy="66" r="52" fill="#FFF0A8" opacity=".45"/><circle cx="552" cy="66" r="34" fill="#FFE27A" stroke="#F2C14E" stroke-width="4"/>';
+  s += spaceCloudsSVG();
+  /* 풀사이드 데크 */
+  s += '<rect x="0" y="282" width="640" height="138" fill="url(#sp-pool-deck)"/>';
+  s += '<line x1="0" y1="282" x2="640" y2="282" stroke="#D9C9A8" stroke-width="2"/>';
+  for (var x = 40; x < 640; x += 64) s += '<line x1="' + x + '" y1="282" x2="' + x + '" y2="308" stroke="#DFD0B2" stroke-width="1.8" opacity=".8"/>';
+  /* 타일 풀장 */
+  s += '<rect x="24" y="306" width="592" height="112" rx="32" fill="#FFFFFF" stroke="#D9C9A8" stroke-width="3"/>';
+  s += '<rect x="32" y="314" width="576" height="96" rx="26" fill="url(#sp-pool-water)"/>';
+  s += '<path d="M 60 342 q 18 -9 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".62"/>';
+  s += '<path d="M 78 374 q 18 -9 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0 t 36 0" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".48"/>';
+  s += '<path d="M 120 398 q 16 -7 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0 t 32 0" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".36"/>';
+  s += '<circle cx="150" cy="360" r="4" fill="#FFFFFF" opacity=".7"/><circle cx="480" cy="350" r="3.4" fill="#FFFFFF" opacity=".65"/><circle cx="560" cy="392" r="4" fill="#FFFFFF" opacity=".6"/>';
+  /* 풀장 사다리 */
+  s += '<path d="M 580 318 v 30 M 600 318 v 30 M 578 328 h 24 M 578 340 h 24" fill="none" stroke="#DCE7F1" stroke-width="5" stroke-linecap="round"/>';
+  return s;
+}
+
+/* 각 공간 배경은 <defs>…</defs> + 본체를 함께 돌려줘요 */
+function spaceBgParts(key){
+  var full = '';
+  if (key === 'living') full = spaceBgLiving();
+  else if (key === 'kitchen') full = spaceBgKitchen();
+  else if (key === 'study') full = spaceBgStudy();
+  else if (key === 'yard') full = spaceBgYard();
+  else if (key === 'school') full = spaceBgSchool();
+  else if (key === 'piano') full = spaceBgPiano();
+  else if (key === 'pool') full = spaceBgPool();
+  var defs = '', bg = full;
+  var m = /^<defs>([\s\S]*?)<\/defs>/.exec(full);
+  if (m) { defs = m[1]; bg = full.slice(m[0].length); }
+  return { defs: defs, bg: bg };
+}
+
 
 /* 기존 기본 그림 — room-native 좌표 그대로 두고, 기준점(ax,ay)과 방 안 기본 위치(def)만 정의 */
 var BUILTIN_ART_META = {
@@ -3923,7 +4929,7 @@ function fmtNum(n){ return Math.round(n * 10) / 10; }
 
 /* 방에 놓인 아이템 하나의 그림 정보(meta) — 기본그림 / 도감그림 / 이모지 구분 */
 function roomMetaFor(it){
-  if (!it || it.cat === 'wall' || itemIsWorn(it)) return null;
+  if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsWorn(it)) return null;
   if (isBuiltinRoomArt(it.art)) {
     var b = BUILTIN_ART_META[it.art];
     return { kind:'builtin', art:it.art, name:b.name, zone:b.zone, w:b.w, h:b.h, ax:b.ax, ay:b.ay,
@@ -4025,16 +5031,19 @@ function homeAnchor(meta, it, occupied, emojiCount, dupCount){
 
 /* 방에 놓인 모든 사물의 현재 좌표 목록 (y 오름차순 = 뒤 → 앞) */
 function roomObjects(){
+  var spId = currentSpaceId();
+  var placed = spacePlacedList(spId);
+  var posMap = spacePosMap(spId);
   var list = [], occupied = [{ x1: 268, y1: 206, x2: 396, y2: 386, w: 1.15 }];
   var emojiCount = { furn: 0, pet: 0, acc: 0 };
   var dupCount = {};
-  for (var i = 0; i < state.placed.length; i++) {
-    var id = state.placed[i];
+  for (var i = 0; i < placed.length; i++) {
+    var id = placed[i];
     var it = SHOP_MAP[id];
     if (!it) continue;
     var meta = roomMetaFor(it);
     if (!meta) continue;
-    var pos = state.positions && state.positions[id];
+    var pos = posMap[id];
     var p;
     if (pos && isFinite(pos.x) && isFinite(pos.y)) p = clampAnchor(meta, Number(pos.x), Number(pos.y));
     else p = homeAnchor(meta, it, occupied, emojiCount, dupCount);
@@ -4045,12 +5054,14 @@ function roomObjects(){
   return list;
 }
 
-function hasMovedPositions(){
-  if (!state.positions) return false;
-  for (var i = 0; i < state.placed.length; i++) {
-    var id = state.placed[i], it = SHOP_MAP[id];
+function hasMovedPositions(spId){
+  spId = spId || currentSpaceId();
+  var pos = (state.spacePositions && state.spacePositions[spId]) || {};
+  var list = (state.spacePlaced && state.spacePlaced[spId]) || [];
+  for (var i = 0; i < list.length; i++) {
+    var id = list[i], it = SHOP_MAP[id];
     if (!it || it.cat === 'wall' || itemIsWorn(it)) continue;
-    if (state.positions[id] && isFinite(state.positions[id].x) && isFinite(state.positions[id].y)) return true;
+    if (pos[id] && isFinite(pos[id].x) && isFinite(pos[id].y)) return true;
   }
   return false;
 }
@@ -4072,23 +5083,33 @@ function normalizePositions(pos, shopItems){
 }
 
 function buildRoomSVG(){
-  var wp = wallpaperKey();
-  var w = WALLPAPERS[wp];
-  var s = '<svg class="room-svg" viewBox="0 0 640 420" role="img" aria-label="꼬마 서우와 강아지 사탕이의 방">';
-  s += '<defs>';
-  s += '<linearGradient id="wall-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.wallA + '"/><stop offset="1" stop-color="' + w.wallB + '"/></linearGradient>';
-  s += '<linearGradient id="floor-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.floorA + '"/><stop offset="1" stop-color="' + w.floorB + '"/></linearGradient>';
-  s += '<linearGradient id="sky-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.skyA + '"/><stop offset="1" stop-color="' + w.skyB + '"/></linearGradient>';
-  s += '<clipPath id="clip-' + wp + '"><rect x="434" y="42" width="148" height="112" rx="10"/></clipPath>';
-  s += '</defs>';
-  /* 배경 — 벽 · 벽무늬 · 창문 · 바닥 (끌 수 없음). 초기 방에는 가랜드·커튼이 없어요 */
-  s += '<g class="room-bg">';
-  s += '<rect x="0" y="0" width="640" height="312" fill="url(#wall-' + wp + ')"/>';
-  s += wallArtSVG(wp);
-  s += windowSVG(wp);
-  s += floorSVG(wp);
-  s += '<g fill="#FFF4C2"><circle class="tw" cx="306" cy="82" r="2.6" style="animation-delay:.2s"/><circle class="tw" cx="396" cy="60" r="2.2" style="animation-delay:1.1s"/><circle class="tw" cx="614" cy="206" r="2.6" style="animation-delay:.7s"/><circle class="tw" cx="352" cy="206" r="2.2" style="animation-delay:1.7s"/><circle class="tw" cx="18" cy="244" r="2.4" style="animation-delay:2.1s"/></g>';
-  s += '</g>';
+  var spItem = activeSpaceItem();
+  var spKey = spaceKeyOf(spItem);
+  var spName = spItem ? (spItem.emoji + ' ' + spItem.name) : '🏡 서우 방';
+  var s = '<svg class="room-svg" data-space="' + esc(spKey) + '" viewBox="0 0 640 420" role="img" aria-label="' + esc(spName) + ' — 꼬마 서우와 강아지 사탕이">';
+  if (spKey === 'room') {
+    var wp = wallpaperKey();
+    var w = WALLPAPERS[wp];
+    s += '<defs>';
+    s += '<linearGradient id="wall-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.wallA + '"/><stop offset="1" stop-color="' + w.wallB + '"/></linearGradient>';
+    s += '<linearGradient id="floor-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.floorA + '"/><stop offset="1" stop-color="' + w.floorB + '"/></linearGradient>';
+    s += '<linearGradient id="sky-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.skyA + '"/><stop offset="1" stop-color="' + w.skyB + '"/></linearGradient>';
+    s += '<clipPath id="clip-' + wp + '"><rect x="434" y="42" width="148" height="112" rx="10"/></clipPath>';
+    s += '</defs>';
+    /* 배경 — 벽 · 벽무늬 · 창문 · 바닥 (끌 수 없음). 초기 방에는 가랜드·커튼이 없어요 */
+    s += '<g class="room-bg">';
+    s += '<rect x="0" y="0" width="640" height="312" fill="url(#wall-' + wp + ')"/>';
+    s += wallArtSVG(wp);
+    s += windowSVG(wp);
+    s += floorSVG(wp);
+    s += '<g fill="#FFF4C2"><circle class="tw" cx="306" cy="82" r="2.6" style="animation-delay:.2s"/><circle class="tw" cx="396" cy="60" r="2.2" style="animation-delay:1.1s"/><circle class="tw" cx="614" cy="206" r="2.6" style="animation-delay:.7s"/><circle class="tw" cx="352" cy="206" r="2.2" style="animation-delay:1.7s"/><circle class="tw" cx="18" cy="244" r="2.4" style="animation-delay:2.1s"/></g>';
+    s += '</g>';
+  } else {
+    /* 추가 공간 — 거실·주방·서재·마당·학교·피아노학원·수영장 전용 배경 */
+    var parts = spaceBgParts(spKey);
+    s += '<defs>' + parts.defs + '</defs>';
+    s += '<g class="room-bg space-bg space-bg-' + spKey + '">' + parts.bg + '</g>';
+  }
   /* 사물 — y 기준으로 서우 뒤/앞 레이어에 나눠 그려요 */
   var objs = roomObjects();
   var behind = '', front = '';
@@ -4102,6 +5123,28 @@ function buildRoomSVG(){
   s += '<g class="room-layer room-layer-front">' + front + '</g>';
   s += '</svg>';
   return s;
+}
+
+/* 지금 보고 있는 공간 아이템(서우 방/거실/…) — 없으면 null */
+function activeSpaceItem(){
+  var id = currentSpaceId();
+  var it = SHOP_MAP[id];
+  if (it && it.cat === 'space') return it;
+  it = SHOP_MAP[BASE_SPACE_ID];
+  return (it && it.cat === 'space') ? it : null;
+}
+
+/* 방 캔버스 바로 아래 공간 전환 버튼 바 — 처음엔 🏡 서우 방 하나, 별을 모아 새 공간을 열 때마다 자동으로 늘어나요 */
+function spaceTabsHTML(){
+  var cur = currentSpaceId();
+  var spaces = ownedSpaceItems();
+  if (!spaces.length) return '';
+  var h = '<div class="room-spaces" role="tablist" aria-label="공간 전환">';
+  spaces.forEach(function(it){
+    h += '<button type="button" role="tab" aria-selected="' + (it.id === cur) + '" class="room-space-tab' + (it.id === cur ? ' active' : '') + '" data-act="spacego" data-space="' + esc(it.id) + '">' + esc(it.emoji) + ' ' + esc(it.name) + '</button>';
+  });
+  h += '</div>';
+  return h;
 }
 
 /* =========================================================================
@@ -4205,8 +5248,8 @@ function onPointerUp(e){
   try { d.svg.releasePointerCapture(d.pointerId); } catch (err) {}
   if (d.moved) {
     var p = clampAnchor(d.meta, d.curX, d.curY);
-    if (!state.positions) state.positions = {};
-    state.positions[d.id] = { x: Math.round(p.x), y: Math.round(p.y) };
+    var posMap = spacePosMap(currentSpaceId());
+    posMap[d.id] = { x: Math.round(p.x), y: Math.round(p.y) };
     if (!state.roomHintSeen) state.roomHintSeen = true;
     saveState();
     render();
@@ -5389,19 +6432,24 @@ function itemVisualHTML(it){
 function shopItemHTML(it, unlocked){
   var owned = ownsItem(it.id);
   var isWall = it.cat === 'wall';
+  var isSpace = it.cat === 'space';
   var wornKind = itemIsWorn(it);
-  var placed = isWall ? state.wallpaper === it.id : state.placed.indexOf(it.id) >= 0;
-  var cls = 'item' + (owned ? ' owned' : '') + (placed ? ' placed' : '');
+  var curSp = currentSpaceId();
+  var placed = isWall ? state.wallpaper === it.id : (isSpace ? curSp === it.id : spacePlacedList(curSp).indexOf(it.id) >= 0);
+  var cls = 'item' + (owned ? ' owned' : '') + (placed ? ' placed' : '') + (isSpace ? ' space-item' : '');
   var btnLabel = '', btnCls = 'item-btn', attr = '', disabled = false;
   if (!unlocked) {
     disabled = true; btnCls += ' locked';
-    btnLabel = owned ? '🔒 코어 완료 후 꾸미기' : '🔒 구매 🌟 ' + it.price;
+    btnLabel = owned ? (isSpace ? (placed ? '지금 이 공간 ✓' : '🔒 코어 완료 후 이동') : '🔒 코어 완료 후 꾸미기') : '🔒 구매 🌟 ' + it.price;
   } else if (!owned) {
     if (state.acorns < it.price) { disabled = true; btnCls += ' locked'; btnLabel = '🌟 부족 · ' + it.price + '개 필요'; }
     else { btnLabel = '구매 🌟 ' + it.price; attr = ' data-act="buy"'; }
   } else if (isWall) {
     if (state.wallpaper === it.id) { disabled = true; btnLabel = '지금 벽지 ✓'; }
     else { btnLabel = '이 벽지로 바꾸기'; btnCls += ' alt'; attr = ' data-act="use"'; }
+  } else if (isSpace) {
+    if (placed) { disabled = true; btnLabel = '지금 이 공간 ✓'; }
+    else { btnLabel = '이 공간으로 이동'; btnCls += ' alt'; attr = ' data-act="use"'; }
   } else {
     if (placed) {
       btnLabel = wornKind ? '벗기기' : (it.cat === 'pet' ? '쉬게 하기' : '치우기');
@@ -5422,12 +6470,16 @@ function roomPanelHTML(info){
   var unlocked = core.allDone;
   var day = getDay(info.tk, false);
   var chestOpened = !!(day && day.chest);
+  var curSpIt = activeSpaceItem();
+  var curSpKey = spaceKeyOf(curSpIt);
+  var roomTitle = curSpKey === 'room' ? '🏡 서우와 사탕이의 방' : (curSpIt ? (esc(curSpIt.emoji) + ' ' + esc(curSpIt.name)) : '🏡 서우 방');
   var s = '<aside class="kid-right room-card" aria-label="서우의 방과 꾸미기 상점">';
-  s += '<div class="room-head"><div class="room-title">🏡 서우와 사탕이의 방</div><div class="room-status ' + (unlocked ? 'open' : 'locked') + '">' +
+  s += '<div class="room-head"><div class="room-title">' + roomTitle + '</div><div class="room-status ' + (unlocked ? 'open' : 'locked') + '">' +
     (unlocked ? '✨ 오늘 꾸미기 열림!' : '🔒 오늘 코어 ' + core.doneCount + '/' + core.total) + '</div></div>';
   s += '<div class="room-stage">' + buildRoomSVG();
   if (unlocked) s += '<span class="room-unlocked-tag">✨ 상점 열림</span>';
   s += '</div>';
+  s += spaceTabsHTML();
   if (!state.roomHintSeen) s += '<div class="room-hint"><span>👆 사물을 끌어서 옮겨 봐!</span><button type="button" class="room-hint-x" data-act="room-hint-close" aria-label="안내 닫기">✕</button></div>';
   if (!unlocked) s += '<div class="room-lock"><span>🔒 오늘 코어 ' + core.total + '개를 모두 하면 상점과 방 꾸미기가 열려요! (<b>' + core.doneCount + '/' + core.total + '</b>)</span></div>';
   s += '<div class="room-foot"><span>내 ' + CUR_NAME + ' <b>🌟 ' + state.acorns + '</b></span><span>' +
@@ -6297,7 +7349,7 @@ function momShopHTML(){
     h += '</div></div>';
   });
   if (!SHOP_ITEMS.length) h += '<div class="empty-state">상점 아이템이 없어요.<br><b>＋ 새 아이템</b>으로 추가해 보세요.</div>';
-  h += '<div class="form-hint" style="margin-top:14px">💡 벽지 아이템은 4가지 기본 방 배색(하늘빛·봄숲·밤하늘·딸기방) 중에서 고를 수 있어요. 새 가구·소품·친구는 그림 도감 그림 그대로 방에 놓이고, 서우 모드에서 끌어서 옮긴 위치는 기기에 저장돼요.</div>';
+  h += '<div class="form-hint" style="margin-top:14px">💡 벽지 아이템은 4가지 기본 방 배색(하늘빛·봄숲·밤하늘·딸기방) 중에서 고를 수 있어요. 새 가구·가전·음식·소품·친구는 그림 도감 그림 그대로 방에 놓이고, 서우 모드에서 끌어서 옮긴 위치는 기기에 저장돼요. 🏗️ 리모델링·확장 아이템은 별을 모아 여는 새 공간(서우 방·거실·주방·서재·마당·학교·피아노학원·수영장)이고, 서우 모드 방 아래 공간 버튼으로 오가며 공간마다 따로 꾸밀 수 있어요.</div>';
   h += '</div>';
   return h;
 }
@@ -6646,7 +7698,7 @@ function shopFormHTML(){
     '<div class="shop-art-filters">' + groupChips + '</div>' +
     '<input id="shf-artq" class="shop-art-search" type="text" value="' + esc(f.artQ || '') + '" placeholder="🔍 그림 이름으로 찾기 (예: 의자, 화분)" autocomplete="off">' +
     '<div class="art-grid" id="shf-art-grid">' + tiles + '</div>' +
-    '<div class="shop-art-foot"><span>바닥에 놓는 그림은 바닥에, 벽에 거는 그림은 벽에 자연스럽게 놓여요. 그림을 안 고르면 예전처럼 이모지로 놓여요.</span></div>' +
+    '<div class="shop-art-foot"><span>바닥에 놓는 그림은 바닥에, 벽에 거는 그림은 벽에 자연스럽게 놓여요. 그림을 안 고르면 예전처럼 이모지로 놓여요. 🔌 가전 · 🍰 음식 · 🏗️ 리모델링·확장(공간 미니 그림)도 여기서 고를 수 있어요.</span></div>' +
   '</div>';
 
   return '<div class="modal-backdrop" data-act="backdrop"><div class="modal wide" role="dialog" aria-modal="true" aria-label="' + (isEdit ? '상점 아이템 수정' : '새 상점 아이템') + '">' +
@@ -6887,10 +7939,15 @@ function saveShopForm(){
   var art = '';
   if (cat === 'wall') {
     art = WALLPAPERS[wp] ? wp : 'wp_basic';
+  } else if (cat === 'space') {
+    var sa = f.art || '';
+    art = validRoomArtFor('space', sa) || (f.mode === 'edit' && SHOP_MAP[f.id] && SHOP_MAP[f.id].cat === 'space' && SHOP_MAP[f.id].art ? SHOP_MAP[f.id].art : 'sp_room');
+    if (isCatalogArt(art) && ART_MAP[art].emoji) emoji = ART_MAP[art].emoji;
   } else {
     var a = f.art || '';
     if (a && !WALLPAPERS[a] && (SHOP_ARTS.indexOf(a) >= 0 || ART_MAP[a])) art = a;
     if (isCatalogArt(art) && ART_MAP[art].emoji) emoji = ART_MAP[art].emoji;
+    art = validRoomArtFor(cat, art);
   }
   var d = { name: name, cat: cat, emoji: emoji, price: price, desc: (elDesc ? elDesc.value : (f.desc || '')).trim(), art: art };
   if (f.mode === 'new') {
@@ -7017,7 +8074,9 @@ function onClick(e){
       var bres = buyItem(el.getAttribute('data-item'));
       if (bres.ok) {
         saveState(); pendingFx = { type:'buy' }; ui.acornBump = true;
-        showToast(bres.item.cat === 'wall' ? ('🛍️ ' + bres.item.name + ' 구매 완료! 벽지를 바로 바꿨어요.') : ('🛍️ ' + bres.item.name + ' 구매 완료! 방에 바로 놓았어요.'));
+        if (bres.item.cat === 'wall') showToast('🛍️ ' + bres.item.name + ' 구매 완료! 벽지를 바로 바꿨어요.');
+        else if (bres.item.cat === 'space') showToast('🏗️ ‘' + bres.item.emoji + ' ' + bres.item.name + '’ 공간이 열렸어요! 방 아래 공간 버튼에서 언제든 오갈 수 있어요 · 🌟');
+        else showToast('🛍️ ' + bres.item.name + ' 구매 완료! 지금 공간에 바로 놓았어요.');
       } else if (bres.reason === 'poor') {
         showToast(CUR_NAME + '가 조금 부족해요 🌟 미션을 하나 더 끝내 볼까요?');
       }
@@ -7030,7 +8089,15 @@ function onClick(e){
       if (ures.ok) {
         saveState();
         if (ures.kind === 'wall') showToast('🖼️ 벽지를 ' + ures.item.name + '으로 바꿨어요!');
-        else showToast((ures.placed ? '✨ ' : '🧺 ') + ures.item.name + (ures.placed ? ' 방에 놓았어요!' : ' 치웠어요!'));
+        else if (ures.kind === 'space') showToast(ures.item.emoji + ' ‘' + ures.item.name + '’ 공간으로 이동했어요!');
+        else showToast((ures.placed ? '✨ ' : '🧺 ') + ures.item.name + (ures.placed ? ' 지금 공간에 놓았어요!' : ' 치웠어요!'));
+      }
+      break;
+    }
+
+    case 'spacego': {
+      if (setActiveSpace(el.getAttribute('data-space'))) {
+        saveState();
       }
       break;
     }
@@ -7208,9 +8275,9 @@ function onClick(e){
       if (ui.shopForm && ui.shopForm.builtin) ui.shopForm.art = ui.shopForm.builtin;
       break;
     case 'room-reset':
-      state.positions = {};
+      state.spacePositions[currentSpaceId()] = {};
       saveState();
-      showToast('↩ 방 사물들을 제자리로 돌려놨어요');
+      showToast('↩ 이 공간의 사물들을 제자리로 돌려놨어요');
       break;
     case 'room-hint-close':
       state.roomHintSeen = true;
@@ -7883,6 +8950,10 @@ if (typeof window !== 'undefined') {
     getBuiltinMeta: function(){ return BUILTIN_ART_META; }, getWornMeta: function(){ return WORN_ART_META; },
     roomMetaFor: roomMetaFor, roomObjects: roomObjects, clampAnchor: clampAnchor, roomObjTransform: roomObjTransform,
     homeAnchor: homeAnchor, hasMovedPositions: hasMovedPositions, normalizePositions: normalizePositions,
+    BASE_SPACE_ID: BASE_SPACE_ID, SPACE_ORDER: SPACE_ORDER.slice(),
+    isSpaceItem: isSpaceItem, currentSpaceId: currentSpaceId, spacePlacedList: spacePlacedList, spacePosMap: spacePosMap,
+    ownedSpaceItems: ownedSpaceItems, setActiveSpace: setActiveSpace, activeSpaceItem: activeSpaceItem, spaceKeyOf: spaceKeyOf,
+    spaceBgParts: spaceBgParts, spaceTabsHTML: spaceTabsHTML, shopItemHTML: shopItemHTML, renderTopbar: renderTopbar,
     itemIsWorn: itemIsWorn, itemIsWornArt: itemIsWornArt, isCatalogArt: isCatalogArt, isBuiltinRoomArt: isBuiltinRoomArt,
     validRoomArtFor: validRoomArtFor, catalogThumbSVG: catalogThumbSVG, builtinArtThumbSVG: builtinArtThumbSVG,
     selectedArtName: selectedArtName, itemVisualHTML: itemVisualHTML, buildRoomSVG: buildRoomSVG,
