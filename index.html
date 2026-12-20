@@ -935,6 +935,11 @@ html.child-mode .mode-switch{display:none!important}
 .m100-cell.on .m100-num{display:none}
 .m100-cell.on::after{content:"✓";font-size:18px;font-weight:900;color:#1F6AA0;line-height:1}
 .m100-cell:active{transform:translateY(2px)}
+/* 순차 체크: 다음 차례 칸(n+1)은 은은하게 강조, 건너뛸 수 없는 뒤 칸은 차분하게 */
+.m100-cell.next{border-color:#4B9FD8;border-style:dashed;background:#EEF7FF;color:#1F5B86;box-shadow:0 0 0 3px rgba(75,159,216,.14)}
+.m100-cell.next:hover{background:#E2F2FE;border-color:#2F86C9}
+.m100-cell.later{background:#F3F6F9;border-color:#E2EAF1;border-style:dashed;color:#B1C0CD}
+.m100-cell.later:hover{background:#F3F6F9;border-color:#E2EAF1}
 /* 용돈기입장 */
 .money-card{margin-top:12px;padding:14px 14px 12px;border-radius:22px;border:1.5px solid var(--line);background:#fff;box-shadow:var(--shadow-sm)}
 .money-quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -1185,6 +1190,11 @@ html.child-mode .mode-switch{display:none!important}
 .stamp-cell.on .stamp-num{display:none}
 .stamp-cell.on::after{content:"✓";font-size:19px;font-weight:900;color:#1E5B3E;line-height:1}
 .stamp-cell:active{transform:translateY(2px)}
+/* 순차 체크: 다음 차례 칸(N+1)은 은은하게 강조, 건너뛸 수 없는 뒤 칸은 차분하게 */
+.stamp-cell.next{border-color:#5FA984;border-style:dashed;background:#EBF8F1;color:#2F7D58;box-shadow:0 0 0 3px rgba(95,169,132,.15)}
+.stamp-cell.next:hover{background:#DFF3E8;border-color:#3E8A63}
+.stamp-cell.later{background:#F4F9F6;border-color:#DFECE5;border-style:dashed;color:#AFC7BA}
+.stamp-cell.later:hover{background:#F4F9F6;border-color:#DFECE5}
 .stamp-pager{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 .stamp-page-btn{min-width:42px;min-height:42px;padding:0 12px;border-radius:12px;border:1.5px solid #BFDFD0;background:#fff;font-weight:900;font-size:13.5px;color:#3F6A55}
 .stamp-page-btn:hover{border-color:#8FC4A6;background:#F2FAF6}
@@ -1541,7 +1551,7 @@ var SHOP_CATS = [
   { id:'furn', name:'가구',           emoji:'🛋️' },
   { id:'appl', name:'가전',           emoji:'🔌' },
   { id:'food', name:'음식',           emoji:'🍰' },
-  { id:'acc',  name:'서우 소품',       emoji:'🎀' },
+  { id:'acc',  name:'소품',           emoji:'🎀' },
   { id:'pet',  name:'반려동물 친구',   emoji:'🐶' },
   { id:'space',name:'리모델링·확장',   emoji:'🏗️' }
 ];
@@ -1606,7 +1616,7 @@ var DEFAULT_SHOP_ITEMS = [
   { id:'f_sandwich',        cat:'food', name:'샌드위치',       price:2, emoji:'🥪', desc:'햄·치즈 샌드위치', art:'f_sandwich' },
   { id:'f_strawberry_milk', cat:'food', name:'딸기우유',       price:1, emoji:'🥛', desc:'분홍빛 딸기우유 한 병', art:'f_strawberry_milk' },
   { id:'f_cookies',         cat:'food', name:'쿠키 접시',      price:2, emoji:'🍪', desc:'구워 낸 초콜릿칩 쿠키', art:'f_cookies' },
-  /* --- 서우 소품 --- */
+  /* --- 소품 --- */
   { id:'acc_ribbon',   cat:'acc',  name:'빨간 리본',           price:2, emoji:'🎀', desc:'서우의 발랄한 리본', art:'acc_ribbon' },
   { id:'acc_glasses',  cat:'acc',  name:'동그란 안경',         price:3, emoji:'👓', desc:'똘망똘망 반장 안경', art:'acc_glasses' },
   { id:'acc_crown',    cat:'acc',  name:'반짝 왕관',           price:5, emoji:'👑', desc:'오늘의 주인공 왕관', art:'acc_crown' },
@@ -2033,7 +2043,11 @@ function normalizeMissions100(m){
     count = (isFinite(count) && count >= 1) ? Math.min(60, count) : 30;
     var done = Array.isArray(k.done) ? k.done.slice(0, count).map(function(x){ return !!x; }) : [];
     while (done.length < count) done.push(false);
-    var full = done.every(function(x){ return x; });
+    /* 순차 체크 규칙: 예전 저장본에 듬성듬성 찍힌 칸이 있어도 총 개수만큼 1번부터 차례대로 정리 */
+    var doneN = 0;
+    for (var di = 0; di < done.length; di++) if (done[di]) doneN++;
+    for (var dj = 0; dj < count; dj++) done[dj] = dj < doneN;
+    var full = doneN >= count;
     var completedCount = parseInt(k.completedCount, 10);
     completedCount = (isFinite(completedCount) && completedCount >= 0) ? Math.min(9999, completedCount) : 0;
     var o = { id:id, name:String(k.name || '미션').slice(0,24), emoji:String(k.emoji || '⭐').slice(0,4), count:count, done:done, completedCount:completedCount, paid: !!k.paid && full };
@@ -2998,6 +3012,13 @@ function m100DoneCount(k){
   for (var i = 0; i < k.done.length; i++) if (k.done[i]) n++;
   return n;
 }
+/* 1번부터 연속으로 체크된 개수 — 체크는 n+1번, 취소는 n번 칸만 가능 */
+function m100SeqCount(k){
+  var n = 0; if (!k || !k.done) return 0;
+  var lim = (typeof k.count === 'number' && k.count > 0) ? Math.min(k.count, k.done.length) : k.done.length;
+  while (n < lim && k.done[n]) n++;
+  return n;
+}
 function m100RoundReward(k){
   var reward = (state.missions100 && state.missions100.reward) || 100;
   return reward * ((k && k.count) || 0);
@@ -3042,10 +3063,19 @@ function toggleMission100(kindId, num){
   num = parseInt(num, 10);
   var idx = num - 1;
   if (!(idx >= 0 && idx < k.count)) return null;
-  var on = !k.done[idx];
-  k.done[idx] = on;
-  var dn = m100DoneCount(k);
-  return { done: on, kind: k, num: num, count: k.count, filled: dn, full: dn >= k.count, roundReward: m100RoundReward(k) };
+  var seq = m100SeqCount(k);
+  if (k.done[idx]) {
+    /* 취소는 가장 마지막으로 체크된 칸(seq번)만 가능 */
+    if (idx !== seq - 1) return { blocked: true, action: 'cancel', kind: k, num: num, count: k.count, filled: seq };
+    k.done[idx] = false;
+    var dnC = m100DoneCount(k);
+    return { done: false, kind: k, num: num, count: k.count, filled: dnC, full: dnC >= k.count, roundReward: m100RoundReward(k) };
+  }
+  /* 체크는 다음 차례 칸(seq + 1번)만 가능 */
+  if (idx !== seq) return { blocked: true, action: 'check', kind: k, num: num, count: k.count, filled: seq };
+  k.done[idx] = true;
+  var dnD = m100DoneCount(k);
+  return { done: true, kind: k, num: num, count: k.count, filled: dnD, full: dnD >= k.count, roundReward: m100RoundReward(k) };
 }
 function setMission100Reward(v){
   var n = parseInt(v, 10);
@@ -5457,10 +5487,11 @@ function sortedLibrary(kind){
 var STAMP_PAGE_SIZE = 30;
 function normalizeReadingStamps(arr){
   if (!Array.isArray(arr)) return [];
-  var out = [], last = -1;
-  var lim = Math.min(arr.length, 6000);
-  for (var i = 0; i < lim; i++) { out.push(!!arr[i]); if (arr[i]) last = i; }
-  out.length = last + 1;
+  var lim = Math.min(arr.length, 6000), count = 0;
+  for (var i = 0; i < lim; i++) if (arr[i]) count++;
+  /* 순차 체크 규칙: 예전 저장본에 듬성듬성 찍힌 도장이 있어도 총 권수만큼 1번부터 차례대로 정리 */
+  var out = [];
+  for (var j = 0; j < count; j++) out.push(true);
   return out;
 }
 function readingStampCount(){
@@ -5500,21 +5531,33 @@ function toggleReadingStamp(num){
   if (!(num >= 1) || num > 6000) return null;
   if (!Array.isArray(state.readingStamps)) state.readingStamps = [];
   var a = state.readingStamps;
-  while (a.length < num) a.push(false);
-  a[num - 1] = !a[num - 1];
-  while (a.length && !a[a.length - 1]) a.pop();
+  var total = readingStampCount(); /* 순차 규칙: 1번부터 total번까지 찍혀 있어요 */
+  if (num <= total) {
+    /* 취소는 가장 마지막 번호(total번)만 가능 */
+    if (num !== total) return { blocked: true, action: 'cancel', num: num, total: total };
+    a.length = 0;
+    for (var i = 0; i < total - 1; i++) a.push(true);
+    state.libStampPage = normalizeStampPage(state.libStampPage, state.readingStamps);
+    return { num: num, done: false, total: readingStampCount() };
+  }
+  /* 체크는 다음 번호(total + 1번)만 가능 */
+  if (num !== total + 1) return { blocked: true, action: 'check', num: num, total: total };
+  a.length = 0;
+  for (var j = 0; j < total; j++) a.push(true);
+  a.push(true);
   state.libStampPage = normalizeStampPage(state.libStampPage, state.readingStamps);
-  return { num: num, done: !!a[num - 1], total: readingStampCount() };
+  return { num: num, done: true, total: readingStampCount() };
 }
 /* 다음 빈 칸에 도장 찍기 — 새 책을 등록할 때 자동으로 한 칸 채울 때 써요 */
 function addReadingStamp(){
   if (!Array.isArray(state.readingStamps)) state.readingStamps = [];
-  var a = state.readingStamps, idx = 0;
-  while (idx < 6000 && a[idx]) idx++;
-  if (idx >= 6000) return 0;
-  var num = idx + 1;
-  while (a.length < num) a.push(false);
-  a[num - 1] = true;
+  var total = readingStampCount();
+  if (total >= 6000) return 0;
+  var a = state.readingStamps;
+  var num = total + 1; /* 순차 규칙: 항상 다음 번호(N + 1)에 찍혀요 */
+  a.length = 0;
+  for (var i = 0; i < total; i++) a.push(true);
+  a.push(true);
   state.libStampPage = Math.min(readingStampTotalPages(state.readingStamps), Math.floor((num - 1) / STAMP_PAGE_SIZE) + 1);
   return num;
 }
@@ -6101,7 +6144,10 @@ function kidStampBoardHTML(){
   var cells = '';
   for (var i = start; i <= end; i++) {
     var on = readingStampIsOn(i);
-    cells += '<button type="button" class="stamp-cell' + (on ? ' on' : '') + '" data-act="stamp-toggle" data-num="' + i + '" aria-pressed="' + on + '" aria-label="' + i + '번째 권 도장' + (on ? ' 찍힘' : '') + '" title="' + i + '번째 권"><span class="stamp-num">' + i + '</span></button>';
+    var stNext = !on && i === total + 1;
+    var stLater = !on && i > total + 1;
+    var stTitle = i + '번째 권' + (on ? (i === total ? ' · 누르면 도장 취소' : ' · 마지막 번호부터 취소할 수 있어요') : (stNext ? ' · 지금 찍을 수 있어요' : ' · 앞 번호부터 차례대로'));
+    cells += '<button type="button" class="stamp-cell' + (on ? ' on' : '') + (stNext ? ' next' : '') + (stLater ? ' later' : '') + '" data-act="stamp-toggle" data-num="' + i + '" aria-pressed="' + on + '" aria-label="' + i + '번째 권 도장' + (on ? ' 찍힘' : '') + (stNext ? ' (다음 차례)' : '') + '" title="' + stTitle + '"><span class="stamp-num">' + i + '</span></button>';
   }
   var pager = '';
   for (var p = 1; p <= pages; p++) {
@@ -6109,7 +6155,7 @@ function kidStampBoardHTML(){
   }
   return '<section class="stamp-card" aria-label="독서 도장판">' +
     '<div class="stamp-head"><div class="stamp-head-l"><div class="stamp-ico">📚</div><div><div class="stamp-title">독서 도장판</div>' +
-      '<div class="stamp-sub">책을 한 권 읽을 때마다 칸을 눌러 도장을 찍어요. 30칸을 다 채우면 다음 판이 열려요!</div></div></div>' +
+      '<div class="stamp-sub">책을 한 권 읽을 때마다 칸을 눌러 도장을 찍어요. 1번부터 차례대로 찍히고, 취소는 마지막 번호부터 할 수 있어요. 30칸을 다 채우면 다음 판이 열려요!</div></div></div>' +
       '<div class="stamp-total">그동안 읽은 총 권수 <b>' + total + '</b>권</div></div>' +
     '<div class="stamp-meta"><span>' + start + '번 ~ ' + end + '번 · 이번 판 <b>' + pageCount + '</b>/30</span><span>' + page + ' / ' + pages + '판</span></div>' +
     '<div class="stamp-grid">' + cells + '</div>' +
@@ -6213,7 +6259,7 @@ function libFormHTML(){
         '<div class="form-field"><label class="form-label" for="lf-publisher">출판사</label><input id="lf-publisher" class="text-input" type="text" value="' + esc(f.publisher) + '" placeholder="예: 문학수첩" autocomplete="off"></div>' +
         '<div class="form-field"><label class="form-label" for="lf-category">분류 <small>표지 색에 쓰여요</small></label><select id="lf-category" class="select-input">' + catOpts + '</select></div>' +
         extraFields +
-        ((!isMom && !isEdit) ? '<div class="form-field full"><label class="check-row lf-stamp-row"><input id="lf-stamp" type="checkbox"' + (f.stampAlso !== false ? ' checked' : '') + '><span>📚 독서 도장판에도 +1권 찍기<span><small>등록하면 독서 도장판의 다음 빈 칸에 도장이 자동으로 찍혀요. 원치 않으면 체크를 끄세요.</small></span></span></label></div>' : '') +
+        ((!isMom && !isEdit) ? '<div class="form-field full"><label class="check-row lf-stamp-row"><input id="lf-stamp" type="checkbox"' + (f.stampAlso !== false ? ' checked' : '') + '><span>📚 독서 도장판에도 +1권 찍기<span><small>등록하면 독서 도장판의 다음 번호 칸(N+1번)에 도장이 차례대로 찍혀요. 원치 않으면 체크를 끄세요.</small></span></span></label></div>' : '') +
       '</div>' +
       '<div class="form-hint">💡 표지 이미지가 없으면 분류 색으로 예쁜 기본 표지를 자동으로 그려요. ISBN 조회로 표지를 찾지 못했을 때는 표지 사진을 올리면 돼요.</div>' +
       '<div class="modal-form-actions"><button type="button" class="mini-btn teal" data-act="libform-save">' + (isEdit ? '수정 저장' : (isMom ? '서재에 추가' : '서재에 등록')) + '</button>' +
@@ -6508,12 +6554,12 @@ function kidMission100HTML(){
   var baseAmt = (mm.reward || 100) * (baseKind.count || 30);
   var h = '<div class="k100-wrap">';
   h += '<div class="k100-hero"><div class="k100-hero-ico">🪙</div><div class="k100-hero-body"><div class="k100-hero-title">100원 미션</div>' +
-    '<div class="k100-hero-sub">한 칸을 끝내면 도장을 쾅! <b>' + baseKind.count + '칸을 다 채우고 엄마가 확인하면 ' + fmtWon(baseAmt) + '원</b>이 용돈기입장에 들어가요. 칸을 다시 누르면 도장을 취소할 수 있어요.</div>' +
+    '<div class="k100-hero-sub">한 칸을 끝내면 도장을 쾅! <b>1번부터 차례대로</b> 찍고 취소는 마지막 칸부터 할 수 있어요. <b>' + baseKind.count + '칸을 다 채우고 엄마가 확인하면 ' + fmtWon(baseAmt) + '원</b>이 용돈기입장에 들어가요.</div>' +
     '<div class="k100-chips"><span class="k100-chip">완료 <b>' + stt.done + '</b>/' + stt.total + '칸</span>' + (stt.ready ? '<span class="k100-chip ready">🎉 엄마 확인 대기 <b>' + stt.ready + '</b>개</span>' : '') + '<span class="k100-chip gold">지급 완료 <b>' + fmtWon(stt.earned) + '</b>원</span><span class="k100-chip">미션 <b>' + stt.kinds + '</b>가지</span></div></div>' +
     '<button type="button" class="k100-link" data-act="kidtab" data-tab="money">💰 용돈기입장 보기 →</button></div>';
   h += '<div class="k100-list">';
   mm.kinds.forEach(function(k){
-    var dn = m100DoneCount(k);
+    var dn = m100SeqCount(k);
     var full = dn >= k.count;
     var amt = m100RoundReward(k);
     var badge;
@@ -6523,7 +6569,10 @@ function kidMission100HTML(){
     h += '<section class="card m100-card' + (k.paid ? ' paid' : '') + (full && !k.paid ? ' full' : '') + '" data-mkind="' + esc(k.id) + '"><div class="m100-head"><div class="m100-title"><span>' + esc(k.emoji) + '</span> ' + esc(k.name) + '</div>' + badge + '</div><div class="m100-grid">';
     for (var n = 1; n <= k.count; n++) {
       var on = !!k.done[n - 1];
-      h += '<button type="button" class="m100-cell' + (on ? ' on' : '') + (k.paid ? ' locked' : '') + '" data-act="m100-toggle" data-kind="' + esc(k.id) + '" data-num="' + n + '" aria-pressed="' + on + '" aria-label="' + esc(k.name) + ' ' + n + '번' + (on ? ' 완료' : '') + '" title="' + esc(k.name) + ' ' + n + '번"' + (k.paid ? ' disabled' : '') + '><span class="m100-num">' + n + '</span></button>';
+      var mNext = !k.paid && !on && n === dn + 1;
+      var mLater = !k.paid && !on && n > dn + 1;
+      var mTitle = esc(k.name) + ' ' + n + '번' + (on ? (n === dn ? ' · 누르면 도장 취소' : ' · 마지막 칸부터 취소할 수 있어요') : (mNext ? ' · 지금 찍을 수 있어요' : (mLater ? ' · 앞 번호부터 차례대로 찍어야 해요' : '')));
+      h += '<button type="button" class="m100-cell' + (on ? ' on' : '') + (mNext ? ' next' : '') + (mLater ? ' later' : '') + (k.paid ? ' locked' : '') + '" data-act="m100-toggle" data-kind="' + esc(k.id) + '" data-num="' + n + '" aria-pressed="' + on + '" aria-label="' + esc(k.name) + ' ' + n + '번' + (on ? ' 완료' : '') + (mNext ? ' (다음 차례)' : '') + '" title="' + mTitle + '"' + (k.paid ? ' disabled' : '') + '><span class="m100-num">' + n + '</span></button>';
     }
     h += '</div>';
     if (k.paid) h += '<div class="m100-paid-banner">✅ ' + fmtWon(amt) + '원 지급 완료! 엄마가 <b>[새 판 시작]</b>을 누르면 다음 ' + k.count + '칸이 열려요.</div>';
@@ -8358,6 +8407,10 @@ function onClick(e){
 
     case 'm100-toggle': {
       var mtRes = toggleMission100(el.getAttribute('data-kind'), Number(el.getAttribute('data-num')));
+      if (mtRes && mtRes.blocked) {
+        showToast(mtRes.action === 'cancel' ? '가장 마지막 칸부터 취소할 수 있어요!' : '앞 번호부터 차례대로 찍어 주세요!');
+        break;
+      }
       if (mtRes) {
         saveState();
         if (mtRes.full) showToast('🎉 ' + m100ShortName(mtRes.kind) + ' ' + mtRes.count + '칸 완성! 엄마가 확인하면 ' + fmtWon(mtRes.roundReward) + '원이 용돈기입장에 들어가요!');
@@ -8521,6 +8574,10 @@ function onClick(e){
     }
     case 'stamp-toggle': {
       var stRes = toggleReadingStamp(Number(el.getAttribute('data-num')));
+      if (stRes && stRes.blocked) {
+        showToast(stRes.action === 'cancel' ? '가장 마지막 번호부터 취소할 수 있어요!' : '앞 번호부터 차례대로 찍어 주세요!');
+        break;
+      }
       if (stRes) {
         saveState();
         showToast(stRes.done ? '📚 독서 도장 ' + stRes.num + '번째 칸에 도장! 그동안 읽은 총 ' + stRes.total + '권' : '↩ ' + stRes.num + '번째 도장을 지웠어요');
@@ -8962,7 +9019,7 @@ if (typeof window !== 'undefined') {
     getDragState: function(){ return dragState; },
     weekRoutineTitles: weekRoutineTitles, applyRoutineBatch: applyRoutineBatch, editorSelectedDays: editorSelectedDays,
     editorSelectedTitles: editorSelectedTitles, dayListLabel: dayListLabel, findRoutineByTitle: findRoutineByTitle,
-    toggleMission100: toggleMission100, m100Stats: m100Stats, m100DoneCount: m100DoneCount, findM100Kind: findM100Kind,
+    toggleMission100: toggleMission100, m100SeqCount: m100SeqCount, m100Stats: m100Stats, m100DoneCount: m100DoneCount, findM100Kind: findM100Kind,
     m100RoundReward: m100RoundReward, m100RoundNo: m100RoundNo, claimMission100: claimMission100, startNextM100Round: startNextM100Round,
     setMission100Reward: setMission100Reward, updateMissionKind: updateMissionKind, addMission100Kind: addMission100Kind, deleteMission100Kind: deleteMission100Kind,
     moneyRows: moneyRows, addMoneyRecord: addMoneyRecord, updateMoneyRecord: updateMoneyRecord, deleteMoneyRecord: deleteMoneyRecord, addMoneyQuick: addMoneyQuick,
