@@ -2536,6 +2536,13 @@ function normalizeShopItems(arr, fresh){
     var art = (it.art && (SHOP_ARTS.indexOf(it.art) >= 0 || ART_MAP[it.art])) ? String(it.art) : '';
     if (cat !== 'wall' && WALLPAPERS[art]) art = '';
     if (cat === 'wall') art = WALLPAPERS[art] ? art : 'wp_basic';
+    /* v10 치유: 예전 버전 앱이 새 카테고리(👗 서우 옷·🎄 시즌상품)를 모르고 'furn'으로 바꾸거나 그림을 지워 저장한 기본 아이템을 되돌려요 */
+    var freshDef = null;
+    for (var fi = 0; fi < (fresh || []).length; fi++) if (fresh[fi] && fresh[fi].id === id) { freshDef = fresh[fi]; break; }
+    if (freshDef && (freshDef.cat === 'cloth' || freshDef.cat === 'season')) {
+      if (cat === 'furn' || !SHOP_CAT_MAP[it.cat]) cat = freshDef.cat;
+      if (!art && freshDef.art) art = freshDef.art;
+    }
     out.push({
       id: id, cat: cat,
       name: String(it.name || '아이템').slice(0, 40),
