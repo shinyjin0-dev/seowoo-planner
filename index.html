@@ -1100,6 +1100,11 @@ html.child-mode .mode-switch{display:none!important}
 .rf-step-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rf-step-head .rf-tools{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
 .rf-hint{font-size:11px;font-weight:700;color:var(--muted);line-height:1.45}
+.rf-emoji-prev{font-size:12px;font-weight:900;color:#1F5B86;background:#EAF5FE;border:1.5px solid #C6E0F2;border-radius:999px;padding:2px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rf-emoji-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.rf-emoji-chip{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:16px;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.rf-emoji-chip:hover{background:#F2F8FD}
+.rf-emoji-chip.on{background:#E3F1FC;border-color:#5AA6DB;box-shadow:0 2px 0 #B6D2E6}
 .rf-days,.rf-blocks{display:flex;gap:6px;flex-wrap:wrap}
 .rf-day{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:900;font-size:13.5px;color:#5E7389;padding:0}
 .rf-day.on{background:linear-gradient(135deg,#D0E9FC,#A2D3F5);border-color:#5AA6DB;color:#174E76;box-shadow:0 3px 8px rgba(90,150,200,.22)}
@@ -1356,6 +1361,9 @@ html.child-mode .mode-switch{display:none!important}
 .cal-rec-title{font-weight:900;font-size:12.5px;color:#2B3A48;display:flex;align-items:center;gap:4px;flex-wrap:wrap;line-height:1.3}
 .cal-rec-sub{font-size:11px;font-weight:700;color:var(--ink2);line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
 .cal-rec-star{font-size:11.5px;font-weight:900;color:#87671A;background:#FFF6DE;border-radius:999px;padding:2px 7px;white-space:nowrap;flex:0 0 auto}
+.cal-rec-del{flex:0 0 auto;width:32px;height:32px;border-radius:10px;border:1.5px solid #F1CFC9;background:#FFF6F4;color:#C24C3B;font-size:14px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
+.cal-rec-del:hover{background:#FFE9E4;border-color:#E8B5AC}
+.cal-rec-del:active{transform:translateY(1px)}
 @media (max-width:560px){
   .kid-top-tools{gap:6px}
   .cal-jump-btn{padding:7px 11px;font-size:11.5px;min-height:36px}
@@ -1364,6 +1372,8 @@ html.child-mode .mode-switch{display:none!important}
   .cal-day,.cal-blank{min-height:48px}
   .cal-circle{width:31px;height:31px;font-size:12.5px}
   .cal-month-label{font-size:14px;min-width:92px}
+  .cal-rec{gap:6px;padding:7px 8px}
+  .cal-rec-del{width:34px;height:34px}
 }
 
 /* =========================================================================
@@ -4232,7 +4242,7 @@ function missionView(m, dayRec){
 }
 
 /* 필수 코어 — done(서우 체크) 중 confirmed(엄마 확인·픽스)가 기준이에요.
-   확인되면 보너스 상자·꾸미기 상점·서우 방이 열림 */
+   확인되면 보너스 상자(+5🌟)가 열림 (상점·방 꾸미기는 별만 있으면 언제든 가능) */
 function coreStatus(dateKeyStr, wd, preview){
   var day = preview ? null : getDay(dateKeyStr, false);
   var done = (day && day.done) || {};
@@ -4251,7 +4261,7 @@ function coreStatus(dateKeyStr, wd, preview){
 }
 
 /* 서우가 미션을 누르면 — 엄마 확인 전 '⏳ 확인 대기'로 체크만 해요(Mission pending).
-   반짝별·교재 진도·완북·코어 잠금 해제는 엄마가 [✅ 확인]을 눌러 confirmed가 될 때 확정돼요.
+   반짝별·교재 진도·완북·보너스 상자 열림은 엄마가 [✅ 확인]을 눌러 confirmed가 될 때 확정돼요.
    대기 중인 체크는 다시 누르면 취소, 엄마가 확인한 미션은 잠겨서 취소되지 않아요. */
 function completeMission(dateKeyStr, wd, key){
   var m = null, ms = missionsFor(wd);
@@ -4272,7 +4282,7 @@ function completeMission(dateKeyStr, wd, key){
   return { pending:true, mission:m, reward:m.reward, core: coreStatus(dateKeyStr, wd) };
 }
 
-/* 엄마 [✅ 확인] — 이 시점에 반짝별 지급 + 교재 진도 + 완북 + 코어 잠금 해제가 확정(픽스)돼요 */
+/* 엄마 [✅ 확인] — 이 시점에 반짝별 지급 + 교재 진도 + 완북 + 보너스 상자 열림이 확정(픽스)돼요 */
 function confirmMission(dateKeyStr, wd, key){
   var m = null, ms = missionsFor(wd);
   for (var i = 0; i < ms.length; i++) if (ms[i].key === key) m = ms[i];
@@ -8573,6 +8583,73 @@ function dayMissionInfo(dateKeyStr){
   out.partial = out.count > 0 && !out.complete;
   return out;
 }
+/* 달력 기록 1건 정보 — 현재 주간 루틴에 같은 key의 미션이 있으면 m, 없으면 옛(고아) 기록 */
+function calRecInfo(dateStr, key){
+  var d = parseYMD(dateStr);
+  var wd = d ? d.getDay() : -1;
+  var m = null;
+  if (wd >= 0) {
+    var ms = missionsFor(wd);
+    for (var i = 0; i < ms.length; i++) if (ms[i].key === key) { m = ms[i]; break; }
+  }
+  var day = (state.days && state.days[dateStr]) || null;
+  var ap = (day && day.applied && day.applied[key]) || null;
+  var confirmed = !!(day && day.confirmed && day.confirmed[key]);
+  var bookTitle = ap ? (ap.title || (ap.bookId && BOOK_MAP[ap.bookId] ? BOOK_MAP[ap.bookId].title : '') || '') : '';
+  var title = m ? m.title : (ap ? (bookTitle || ap.label || '미션') : '미션');
+  return { date: dateStr, key: key, wd: wd, m: m, ap: ap, confirmed: confirmed,
+    orphan: !m, title: title, emoji: m ? (m.emoji || '✨') : '📘',
+    reward: (m && confirmed) ? (typeof m.reward === 'number' ? m.reward : 0) : 0,
+    bookTitle: bookTitle, label: ap ? (ap.label || '') : '' };
+}
+/* 미션 달력 기록 1건 삭제 — 확인 완료된 미션이면 반짝별·교재 진도 칸을 되돌리고, 옛 기록은 기록만 지워요 */
+function deleteDayRecord(dateStr, key){
+  var day = state.days && state.days[dateStr];
+  if (!day || !key) return { ok:false };
+  var done = day.done || {};
+  if (!done[key]) return { ok:false };
+  var info = calRecInfo(dateStr, key);
+  var m = info.m, ap = info.ap;
+  var wasConf = !!(day.confirmed && day.confirmed[key]);
+  var reward = (m && wasConf) ? (typeof m.reward === 'number' ? m.reward : 0) : 0;
+  if (reward) state.acorns = Math.max(0, state.acorns - reward);
+  var progress = null;
+  if (m && ap && ap.bookId && state.progress[ap.bookId] && state.progress[ap.bookId][ap.idx]) {
+    state.progress[ap.bookId][ap.idx] = false;
+    updateCompletion(ap.bookId);
+    var bt = ap.title || (BOOK_MAP[ap.bookId] ? BOOK_MAP[ap.bookId].title : '');
+    progress = { bookId: ap.bookId, idx: ap.idx, title: bt || '교재', label: ap.label || ((ap.idx + 1) + '번째 칸') };
+  }
+  delete day.done[key];
+  if (day.confirmed) delete day.confirmed[key];
+  if (day.applied) delete day.applied[key];
+  if (!Object.keys(day.done).length) delete state.days[dateStr];
+  return { ok:true, date: dateStr, key: key, title: info.title, emoji: info.emoji, reward: reward, progress: progress, orphan: info.orphan };
+}
+function confirmCalRecHTML(){
+  var c = ui.confirmCalRec;
+  if (!c) return '';
+  var d = parseYMD(c.date);
+  if (!d) return '';
+  var info = calRecInfo(c.date, c.key);
+  var dateLabel = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAY_NAMES[d.getDay()] + ')';
+  var eff;
+  if (info.orphan) {
+    eff = '지금 주간 루틴에 없는 옛 기록이에요. 이 기록만 삭제되고 반짝별·교재 진도는 그대로예요.';
+  } else if (info.confirmed) {
+    eff = '확인 완료된 미션이에요. 삭제하면 🌟 +' + info.reward + '도 함께 되돌려요.';
+    if (info.ap && info.ap.bookId) {
+      eff += ' 교재 ‘' + esc(info.bookTitle || (BOOK_MAP[info.ap.bookId] ? BOOK_MAP[info.ap.bookId].title : '교재')) + '’ ' + esc(info.label) + ' 칸도 함께 해제돼요.';
+    }
+  } else {
+    eff = '아직 엄마 확인 전인 기록이에요. 이 기록만 삭제돼요.';
+  }
+  return '<div class="modal-backdrop" data-act="backdrop"><div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-label="미션 달력 기록 삭제">' +
+    '<div class="modal-head"><div><div class="modal-subj">📅 미션 달력 기록</div><div class="modal-title">이 기록을 삭제할까요?</div></div><button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><p class="confirm-text"><b>' + esc(dateLabel) + ' · ' + esc(info.emoji) + ' ' + esc(info.title) + '</b></p>' +
+    '<p class="confirm-text">' + eff + '</p>' +
+    '<div class="modal-actions"><button type="button" class="mini-btn danger" data-act="calrec-del-yes" data-date="' + esc(c.date) + '" data-reckey="' + esc(c.key) + '">기록 삭제</button><button type="button" class="mini-btn" data-act="closemodal">취소</button></div></div></div></div>';
+}
 function calShownMonth(){
   var now = new Date();
   var ym = ui.calMonth;
@@ -8624,7 +8701,8 @@ function calendarDetailHTML(dateStr, info){
         '<div class="cal-rec-body"><div class="cal-rec-title">' + esc(r.title) +
           (r.core ? ' <span class="tag core">⭐ 필수</span>' : (r.optional ? ' <span class="tag opt">선택</span>' : '')) + '</div>' +
           (r.label ? '<div class="cal-rec-sub">' + esc(r.label) + '</div>' : '') + '</div>' +
-        '<span class="cal-rec-star">' + (r.reward ? '+' + r.reward + '🌟' : '기록') + '</span></div>';
+        '<span class="cal-rec-star">' + (r.reward ? '+' + r.reward + '🌟' : '기록') + '</span>' +
+        (ui.mode === 'mom' ? '<button type="button" class="cal-rec-del" data-act="calrec-del" data-date="' + esc(dateStr) + '" data-reckey="' + esc(r.key) + '" aria-label="이 기록 삭제" title="기록 삭제">🗑</button>' : '') + '</div>';
     });
     h += '</div>';
   }
@@ -8640,7 +8718,9 @@ function missionCalendarHTML(info){
   var sel = calSelectedDate(info);
   var h = '<section class="card mission-cal-card" id="missionCal" aria-label="미션 달력">';
   h += '<div class="cal-head"><div><div class="card-title">📅 미션 달력</div>' +
-    '<div class="card-sub">날짜를 누르면 그날 완료한 미션 기록을 볼 수 있어요. 동그라미가 있는 날은 그날 미션을 모두 끝낸 날이에요!</div></div>' +
+    '<div class="card-sub">' + (ui.mode === 'mom'
+      ? '날짜를 누르면 그날 완료한 미션 기록을 볼 수 있어요. 기록 오른쪽 🗑를 누르면 그 기록을 삭제할 수 있어요.'
+      : '날짜를 누르면 그날 완료한 미션 기록을 볼 수 있어요. 동그라미가 있는 날은 그날 미션을 모두 끝낸 날이에요!') + '</div></div>' +
     '<div class="cal-nav"><button type="button" class="cal-nav-btn" data-act="cal-prev" aria-label="이전 달">‹</button>' +
     '<div class="cal-month-label">' + y + '년 ' + m + '월</div>' +
     '<button type="button" class="cal-nav-btn" data-act="cal-next" aria-label="다음 달">›</button></div></div>';
@@ -9291,6 +9371,7 @@ var ui = {
   subjectForm: null,
   routineForm: null,
   confirmDeleteRoutine: null,
+  confirmCalRec: null,
   confirmDeleteBook: null,
   shopForm: null,
   confirmDeleteShop: null,
@@ -9408,10 +9489,10 @@ function coreCardHTML(core, isPreview, chestOpened, info){
   var unlocked = core.allDone && !isPreview; /* allDone = 엄마 확인(픽스) 완료 기준 */
   var pend = core.pendingCount || 0;
   var subTxt;
-  if (unlocked) subTxt = '오늘 상점과 서우 방 꾸미기가 열렸어요! ✨';
+  if (unlocked) subTxt = '오늘 필수 코어 완료! 보너스 상자(+5🌟)를 열어 보세요! 🎁';
   else if (core.total === 0) subTxt = '오늘은 지정된 필수 코어가 없어요 — 자유롭게 진행!';
-  else if (pend > 0) subTxt = '⏳ 엄마 확인을 기다리는 코어 ' + pend + '개가 있어요! 확인되면 상자와 상점이 열려요!';
-  else subTxt = '이 ' + core.total + '개를 다 하고 엄마 확인을 받으면 보너스 상자(+5🌟)와 꾸미기 상점이 열려요!';
+  else if (pend > 0) subTxt = '⏳ 엄마 확인을 기다리는 코어 ' + pend + '개가 있어요! 확인되면 보너스 상자(+5🌟)가 열려요!';
+  else subTxt = '이 ' + core.total + '개를 다 하고 엄마 확인을 받으면 보너스 상자(+5🌟)가 열려요!';
   var h = '<section class="core-card' + (unlocked ? ' unlocked' : '') + '">';
   h += '<div class="core-head"><span class="core-title">' + (unlocked ? '🔓' : (pend > 0 ? '⏳' : '🔒')) + ' 오늘의 필수 코어</span>' +
     '<span class="core-sub">' + subTxt + '</span>' +
@@ -9508,10 +9589,8 @@ function shopItemHTML(it, unlocked){
       : (outfitKind ? state.outfit === it.id : (hairKind ? state.hair === it.id : spacePlacedList(curSp).indexOf(it.id) >= 0)));
   var cls = 'item' + (owned ? ' owned' : '') + (placed ? ' placed' : '') + (isSpace ? ' space-item' : '');
   var btnLabel = '', btnCls = 'item-btn', attr = '', disabled = false;
-  if (!unlocked) {
-    disabled = true; btnCls += ' locked';
-    btnLabel = owned ? (isSpace ? (placed ? '지금 이 공간 ✓' : '🔒 코어 완료 후 이동') : '🔒 코어 완료 후 꾸미기') : '🔒 구매 🌟 ' + it.price;
-  } else if (!owned) {
+  /* 상점·방 꾸미기는 잠금 없이 별(반짝별)이 있으면 언제든 구매·사용할 수 있어요 */
+  if (!owned) {
     if (state.acorns < it.price) { disabled = true; btnCls += ' locked'; btnLabel = '🌟 부족 · ' + it.price + '개 필요'; }
     else { btnLabel = '구매 🌟 ' + it.price; attr = ' data-act="buy"'; }
   } else if (isWall) {
@@ -9543,17 +9622,17 @@ function shopItemHTML(it, unlocked){
 
 function roomPanelHTML(info){
   var core = coreStatus(info.tk, info.tw);
-  var unlocked = core.allDone;
+  var coreDone = core.allDone; /* 보너스 상자 문구용 — 상점·방 꾸미기는 별만 있으면 언제든 열려 있어요 */
   var day = getDay(info.tk, false);
   var chestOpened = !!(day && day.chest);
   var curSpIt = activeSpaceItem();
   var curSpKey = spaceKeyOf(curSpIt);
   var roomTitle = curSpKey === 'room' ? '🏡 서우와 사탕이의 방' : (curSpIt ? (esc(curSpIt.emoji) + ' ' + esc(curSpIt.name)) : '🏡 서우 방');
   var s = '<aside class="kid-right room-card" aria-label="서우의 방과 꾸미기 상점">';
-  s += '<div class="room-head"><div class="room-title">' + roomTitle + '</div><div class="room-status ' + (unlocked ? 'open' : 'locked') + '">' +
-    (unlocked ? '✨ 오늘 꾸미기 열림!' : '🔒 오늘 코어 ' + core.doneCount + '/' + core.total) + '</div></div>';
+  s += '<div class="room-head"><div class="room-title">' + roomTitle + '</div><div class="room-status open">' +
+    '✨ 꾸미기 상점 열림</div></div>';
   s += '<div class="room-stage">' + buildRoomSVG() + skyChipHTML();
-  if (unlocked) s += '<span class="room-unlocked-tag">✨ 상점 열림</span>';
+  s += '<span class="room-unlocked-tag">✨ 상점 열림</span>';
   s += '</div>';
   s += spaceTabsHTML();
   var outfitIt = currentOutfitItem();
@@ -9563,9 +9642,8 @@ function roomPanelHTML(info){
   if (hairIt) s += '<div class="room-outfit room-hair" data-current-hair="' + esc(hairIt.id) + '"><span>💇‍♀️ <b>헤어스타일</b> <span class="ro-name">' + esc(hairIt.name) + '</span></span><button type="button" data-act="use" data-item="' + esc(hairIt.id) + '">↩ 기본 머리로</button></div>';
   else s += '<div class="room-outfit room-hair" data-current-hair=""><span>💇‍♀️ <b>헤어스타일</b> 기본 양갈래 머리</span><span style="margin-left:auto">상점 💇‍♀️ 헤어스타일에서 바꿔요</span></div>';
   if (!state.roomHintSeen) s += '<div class="room-hint"><span>👆 서우·친구·사물을 끌어서 옮겨 봐!</span><button type="button" class="room-hint-x" data-act="room-hint-close" aria-label="안내 닫기">✕</button></div>';
-  if (!unlocked) s += '<div class="room-lock"><span>🔒 오늘 코어 ' + core.total + '개를 모두 하면 상점과 방 꾸미기가 열려요! (<b>' + core.doneCount + '/' + core.total + '</b>)</span></div>';
   s += '<div class="room-foot"><span>내 ' + CUR_NAME + ' <b>🌟 ' + state.acorns + '</b></span><span>' +
-    (chestOpened ? '보너스 상자 오늘 열었어요 ✓' : (unlocked ? '보너스 상자를 열어 보세요! 🎁' : '코어 완료 → 상자 +5🌟')) + '</span></div>';
+    (chestOpened ? '보너스 상자 오늘 열었어요 ✓' : (coreDone ? '보너스 상자를 열어 보세요! 🎁' : '코어 완료 → 상자 +5🌟')) + '</span></div>';
   if (hasMovedPositions()) s += '<div class="room-tools"><button type="button" class="room-reset-btn" data-act="room-reset">↩ 배치 제자리로</button></div>';
   s += '<div class="shop"><div class="shop-head"><span>🛍️ 꾸미기 상점</span><span class="shop-acorn">🌟 ' + state.acorns + '</span></div>';
   s += '<div class="shop-cats">' + SHOP_CATS.map(function(c){
@@ -9573,7 +9651,7 @@ function roomPanelHTML(info){
   }).join('') + '</div>';
   var list = SHOP_ITEMS.filter(function(it){ return it.cat === ui.shopCat; });
   if (!list.length) s += '<div class="empty-state">이 카테고리에는 아직 아이템이 없어요.<br>엄마 모드 ⑧ 상점 편집에서 추가할 수 있어요.</div>';
-  else s += '<div class="shop-grid">' + list.map(function(it){ return shopItemHTML(it, unlocked); }).join('') + '</div>';
+  else s += '<div class="shop-grid">' + list.map(function(it){ return shopItemHTML(it, true); }).join('') + '</div>';
   s += '</div></aside>';
   return s;
 }
@@ -11047,6 +11125,7 @@ function momWeekHTML(todayWd){
     '<textarea id="week-note" class="textarea-input" aria-label="주간 루틴 메모">' + esc(state.weekNote || '') + '</textarea></div>';
   h += '</div>';
   h += momTodayMissionsHTML(todayWd);
+  h += missionCalendarHTML(nowInfo());
   return h;
 }
 
@@ -11315,7 +11394,7 @@ function renderMom(){
 function closeAllModals(){
   ui.openBook = null; ui.confirmReset = false;
   ui.bookForm = null; ui.subjectForm = null; ui.routineForm = null;
-  ui.confirmDeleteRoutine = null; ui.confirmDeleteBook = null;
+  ui.confirmDeleteRoutine = null; ui.confirmCalRec = null; ui.confirmDeleteBook = null;
   ui.shopForm = null; ui.confirmDeleteShop = null;
   ui.moneyForm = null;
   ui.m100Form = null; ui.m100ConfirmDel = null;
@@ -11341,6 +11420,7 @@ function modalKey(){
   if (ui.subjectForm) return 'subjectform:' + ui.subjectForm.mode + ':' + (ui.subjectForm.id || 'new');
   if (ui.routineForm) return 'routineform:' + (ui.routineForm.origTitle || 'new');
   if (ui.confirmDeleteRoutine) return 'delroutine:' + ui.confirmDeleteRoutine.wd + ':' + ui.confirmDeleteRoutine.id;
+  if (ui.confirmCalRec) return 'delcalrec:' + ui.confirmCalRec.date + ':' + ui.confirmCalRec.key;
   if (ui.confirmDeleteBook) return 'delbook:' + ui.confirmDeleteBook.id;
   if (ui.shopForm) return 'shopform:' + ui.shopForm.mode + ':' + (ui.shopForm.id || 'new');
   if (ui.confirmDeleteShop) return 'delshop:' + ui.confirmDeleteShop.id;
@@ -11550,6 +11630,24 @@ function subjectFormHTML(){
     '</div></div></div></div>';
 }
 
+/* ⑤ 이모지 빠른 선택 칩 — 폰에서 이모지 키보드를 오가지 않고 바로 고를 수 있어요 */
+var ROUTINE_EMOJI_PICKS = ['📖','✏️','🧮','🔤','🎬','📚','✨','🧪','🎨','🎵','🧩','📺','🪙','🏃','🧠','🌍'];
+function updateRoutineEmojiPreview(){
+  var f = ui.routineForm;
+  if (!f) return;
+  var emEl = document.getElementById('rf-emoji');
+  var tiEl = document.getElementById('rf-title');
+  var emoji = String((emEl ? emEl.value : (f.emoji == null ? '' : f.emoji)) || '').trim() || '✨';
+  var title = String((tiEl ? tiEl.value : (f.title || '')) || '').trim() || '이름';
+  var pv = document.getElementById('rf-emoji-prev');
+  if (pv) pv.textContent = emoji + ' ' + title;
+  var chips = document.querySelectorAll('.rf-emoji-chip');
+  for (var i = 0; i < chips.length; i++) {
+    var on = chips[i].getAttribute('data-emoji') === emoji;
+    chips[i].classList.toggle('on', on);
+    chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
 function routineFormHTML(){
   var f = ui.routineForm;
   if (!f) return '';
@@ -11589,6 +11687,13 @@ function routineFormHTML(){
   }).join('');
   var chosenDays = WEEK_ORDER.filter(function(d){ return !!f.days[d]; });
   var headTitle = f.origTitle ? ('‘' + f.origTitle + '’ 설정') : '새 주간 루틴 항목';
+  /* 이모지 입력칸은 f.emoji를 그대로 보여 줘요(빈 값이면 ✨로 되돌리지 않고 빈 칸으로 둬요) */
+  var curEmojiRaw = (f.emoji == null ? '' : String(f.emoji));
+  var emojiChips = ROUTINE_EMOJI_PICKS.map(function(em){
+    var on = curEmojiRaw.trim() === em;
+    return '<button type="button" class="rf-emoji-chip' + (on ? ' on' : '') + '" data-act="rf-emoji-pick" data-emoji="' + esc(em) + '" aria-pressed="' + on + '" aria-label="빠른 이모지 ' + esc(em) + '">' + esc(em) + '</button>';
+  }).join('');
+  var emojiPreview = (curEmojiRaw.trim() || '✨') + ' ' + (String(f.title || '').trim() || '이름');
   return '<div class="modal-backdrop" data-act="backdrop"><div class="modal wide" role="dialog" aria-modal="true" aria-label="주간 루틴 항목 설정">' +
     '<div class="modal-head"><div><div class="modal-subj">📅 주간 루틴</div><div class="modal-title">' + esc(headTitle) + '</div>' +
     '<div class="modal-note">①~⑨를 차례로 고르고 <b>[적용]</b>을 누르면 아래 표에 바로 반영돼요.</div></div>' +
@@ -11603,13 +11708,17 @@ function routineFormHTML(){
       '<div class="rf-step"><div class="form-label">③ 시간 블록</div><div class="rf-blocks">' + blkBtns + '</div></div>' +
       '<div class="rf-step"><label class="form-label" for="rf-title">④ 이름 <small>*</small></label><input id="rf-title" class="text-input" type="text" value="' + esc(f.title || '') + '" placeholder="예: 국어, 책읽기, 100원 미션" autocomplete="off"></div>' +
       '<div class="rf-two">' +
-        '<div class="rf-step"><label class="form-label" for="rf-emoji">⑤ 이모지</label><input id="rf-emoji" class="text-input" type="text" value="' + esc(f.emoji || '✨') + '" placeholder="📖" autocomplete="off"></div>' +
+        '<div class="rf-step"><div class="rf-step-head"><label class="form-label" for="rf-emoji">⑤ 이모지</label>' +
+          '<span class="rf-emoji-prev" id="rf-emoji-prev" aria-live="polite">' + esc(emojiPreview) + '</span></div>' +
+          '<input id="rf-emoji" class="text-input" type="text" value="' + esc(curEmojiRaw) + '" placeholder="📖" autocomplete="off">' +
+          '<div class="rf-emoji-chips" role="group" aria-label="빠른 이모지 선택">' + emojiChips + '</div>' +
+          '<div class="rf-hint">빠른 선택을 누르거나 직접 입력해요. 비워 두면 ✨로 저장돼요.</div></div>' +
         '<div class="rf-step"><label class="form-label" for="rf-reward">⑥ 보상 (반짝별)</label><input id="rf-reward" class="num-input" type="number" min="0" max="20" inputmode="numeric" value="' + esc(typeof f.reward === 'number' ? f.reward : (f.reward != null && f.reward !== '' ? f.reward : 1)) + '"></div>' +
       '</div>' +
       '<div class="rf-step"><label class="form-label" for="rf-desc">⑦ 설명 <small>미션 카드 아래 작은 글씨</small></label><input id="rf-desc" class="text-input" type="text" value="' + esc(f.desc || '') + '" placeholder="예: 15~20분 집중" autocomplete="off"></div>' +
       '<div class="rf-step"><label class="form-label" for="rf-book">⑧ 교재 연결 <small>완료하면 그 교재 진도 +1 · 다음 차시 표시</small></label><select id="rf-book" class="select-input">' + bookOpts + '</select></div>' +
       '<div class="rf-step"><div class="form-label">⑨ 종류</div><div class="rf-kinds">' +
-        '<label class="check-row"><input id="rf-core" type="checkbox"' + (f.core && !f.optional ? ' checked' : '') + '><span>⭐ 필수<span><small>필수 코어 · 오늘 이것까지 해야 상자·꾸미기 열림</small></span></span></label>' +
+        '<label class="check-row"><input id="rf-core" type="checkbox"' + (f.core && !f.optional ? ' checked' : '') + '><span>⭐ 필수<span><small>필수 코어 · 오늘 이것까지 하면 보너스 상자(+5🌟) 열림</small></span></span></label>' +
         '<label class="check-row"><input id="rf-optional" type="checkbox"' + (f.optional ? ' checked' : '') + '><span>선택<span><small>선택 미션 · 보너스로 따로 표시</small></span></span></label>' +
       '</div></div>' +
     '</div>' +
@@ -11800,6 +11909,7 @@ function renderModal(){
   if (ui.subjectForm) return subjectFormHTML();
   if (ui.routineForm) return routineFormHTML();
   if (ui.confirmDeleteRoutine) return confirmDeleteRoutineHTML();
+  if (ui.confirmCalRec) return confirmCalRecHTML();
   if (ui.confirmDeleteBook) return confirmDeleteBookHTML();
   if (ui.shopForm) return shopFormHTML();
   if (ui.confirmDeleteShop) return confirmDeleteShopHTML();
@@ -12093,6 +12203,25 @@ function onClick(e){
       }
       break;
     }
+    case 'calrec-del': {
+      var crdDate = el.getAttribute('data-date'), crdKey = el.getAttribute('data-reckey');
+      if (crdDate && crdKey) ui.confirmCalRec = { date: crdDate, key: crdKey };
+      break;
+    }
+    case 'calrec-del-yes': {
+      var crDate = el.getAttribute('data-date'), crKey = el.getAttribute('data-reckey');
+      var crRes = deleteDayRecord(crDate, crKey);
+      ui.confirmCalRec = null;
+      if (crRes && crRes.ok) {
+        saveState();
+        var crd = parseYMD(crRes.date);
+        var crMsg = '🗑 ' + (crd ? (crd.getMonth() + 1) + '월 ' + crd.getDate() + '일' : crRes.date) + ' ‘' + crRes.title + '’ 기록을 삭제했어요';
+        if (crRes.reward) crMsg += ' · 🌟 -' + crRes.reward;
+        if (crRes.progress) crMsg += ' · ' + crRes.progress.title + ' ' + crRes.progress.label + ' 칸 해제';
+        showToast(crMsg);
+      }
+      break;
+    }
 
     case 'preview': {
       var dd = el.getAttribute('data-day');
@@ -12146,7 +12275,7 @@ function onClick(e){
       if (amRes) {
         saveState(); ui.acornBump = true; pendingFx = { type:'mission', key:amKey, wd:amWd, reward:amRes.reward, unlocked:amRes.unlockedNow };
         if (amRes.completedNow) showToast('✅ ‘' + amRes.mission.title + '’ 확인 완료! 🎉 ‘' + amRes.completedNow.title + '’ 완북 · 🌟 +' + amRes.reward);
-        else if (amRes.unlockedNow) showToast('✅ ‘' + amRes.mission.title + '’ 확인 완료! 🎉 필수 코어 확인 완료 — 보너스 상자와 서우 방 꾸미기가 열렸어요!');
+        else if (amRes.unlockedNow) showToast('✅ ‘' + amRes.mission.title + '’ 확인 완료! 🎉 필수 코어 확인 완료 — 보너스 상자를 열 수 있어요!');
         else showToast('✅ ‘' + amRes.mission.title + '’ 확인 완료(픽스)! ' + CUR_NAME + ' +' + amRes.reward + '🌟' + (amRes.applied ? ' · ' + amRes.applied.title + ' ' + amRes.applied.label + ' 진도 확정' : ''));
       }
       break;
@@ -12222,7 +12351,7 @@ function onClick(e){
         saveState(); ui.acornBump = true;
         var aaMsg = '✅ 대기 항목 ' + aaRes.count + '건을 모두 확인(픽스)했어요';
         if (aaRes.reward) aaMsg += ' · ' + CUR_NAME + ' +' + aaRes.reward + '🌟';
-        if (aaRes.unlockedNow) aaMsg += ' · 🎉 코어 확인 완료로 상자·방 꾸미기 열림!';
+        if (aaRes.unlockedNow) aaMsg += ' · 🎉 코어 확인 완료로 보너스 상자 열림!';
         if (aaRes.completedNow.length) aaMsg += ' · 🎉 ' + aaRes.completedNow[0].title + ' 완북!';
         showToast(aaMsg);
       }
@@ -12233,7 +12362,7 @@ function onClick(e){
       var res3 = openChest(info.tk, info.tw);
       if (res3) {
         saveState(); ui.acornBump = true; pendingFx = { type:'chest' };
-        showToast('🎁 보너스 상자 열림! ' + CUR_NAME + ' +5🌟 · 이제 상점에서 꾸며 보세요!');
+        showToast('🎁 보너스 상자 열림! ' + CUR_NAME + ' +5🌟!');
       } else {
         showToast('필수 코어를 모두 하고 엄마 [✅ 확인]을 받으면 상자가 열려요!');
       }
@@ -12245,7 +12374,6 @@ function onClick(e){
       break;
 
     case 'buy': {
-      if (!coreStatus(info.tk, info.tw).allDone) { showToast('오늘 필수 코어를 다 하고 엄마 확인을 받으면 상점이 열려요!'); break; }
       var bres = buyItem(el.getAttribute('data-item'));
       if (bres.ok) {
         saveState(); pendingFx = { type:'buy' }; ui.acornBump = true;
@@ -12261,7 +12389,6 @@ function onClick(e){
     }
 
     case 'use': {
-      if (!coreStatus(info.tk, info.tw).allDone) { showToast('오늘 필수 코어를 다 하고 엄마 확인을 받으면 방을 꾸밀 수 있어요!'); break; }
       var ures = useItem(el.getAttribute('data-item'));
       if (ures.ok) {
         saveState();
@@ -12737,6 +12864,14 @@ function onClick(e){
       syncRoutineFormFromDOM();
       var rfbv = el.getAttribute('data-block');
       if (rfbv === 'm' || rfbv === 'a' || rfbv === 'e') rfb.block = rfbv;
+      break;
+    }
+    case 'rf-emoji-pick': {
+      var rfp = ui.routineForm; if (!rfp) break;
+      syncRoutineFormFromDOM();
+      var rfpEm = el.getAttribute('data-emoji') || '';
+      if (rfpEm) rfp.emoji = rfpEm;
+      render();
       break;
     }
     case 'routine-day': {
@@ -13260,8 +13395,8 @@ function onInput(e){
     return;
   }
   if (ui.routineForm && t.id.indexOf('rf-') === 0) {
-    if (t.id === 'rf-title') ui.routineForm.title = t.value;
-    else if (t.id === 'rf-emoji') ui.routineForm.emoji = t.value;
+    if (t.id === 'rf-title') { ui.routineForm.title = t.value; updateRoutineEmojiPreview(); }
+    else if (t.id === 'rf-emoji') { ui.routineForm.emoji = t.value; updateRoutineEmojiPreview(); }
     else if (t.id === 'rf-reward') ui.routineForm.reward = t.value;
     else if (t.id === 'rf-desc') ui.routineForm.desc = t.value;
     return;
@@ -13304,6 +13439,8 @@ function onToggle(e){
 
 function onKeyDown(e){
   if (isLocked()) return;
+  /* 한글·이모지 IME 조합 중 Enter는 조합 확정용 키예요 — 폼 저장으로 가로채지 않아요 */
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.key === 'Escape') {
     if (modalKey()) { closeAllModals(); render(); }
     return;
@@ -13554,6 +13691,7 @@ if (typeof window !== 'undefined') {
     STAMP_PAGE_SIZE: STAMP_PAGE_SIZE,
     dayMissionInfo: dayMissionInfo, calShownMonth: calShownMonth, shiftCalMonth: shiftCalMonth, calSelectedDate: calSelectedDate,
     calendarDetailHTML: calendarDetailHTML, missionCalendarHTML: missionCalendarHTML,
+    calRecInfo: calRecInfo, deleteDayRecord: deleteDayRecord, confirmCalRecHTML: confirmCalRecHTML,
     LIB_CATS: LIB_CATS, LIB_CAT_MAP: LIB_CAT_MAP, LIB_STATUS: LIB_STATUS,
     isLocked: isLocked, lockNow: lockNow, unlockNow: unlockNow, lockDigit: lockDigit, lockBackspace: lockBackspace, lockSubmit: lockSubmit, LOCK_KEY: LOCK_KEY,
     isChildLocked: function(){ return CHILD_LOCKED; }, setMode: setMode,
