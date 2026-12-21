@@ -7879,7 +7879,7 @@ var ui = {
   mode: 'kid',
   kidTab: 'today',
   previewDay: null,
-  momTab: 'calc',
+  momTab: 'week',   /* 엄마 모드 기본 탭 = 첫 번째 탭(① 주간 루틴 편성표) */
   subject: 'math',
   openBook: null,
   shopCat: 'wall',
@@ -9750,20 +9750,20 @@ function renderMom(){
   else if (tab === 'mailbox') inner = mailboxHTML('mom');
   else if (tab === 'giftbox') inner = giftBoxHTML('mom');
   else if (tab === 'school') inner = schoolHTML('mom');
-  else inner = momCalcHTML();
+  else inner = momWeekHTML(info.tw);
 
   var tabs = [
-    { id:'calc',  label:'① <span class="mt-hide">목표 분량 </span>역산기' },
+    { id:'week',  label:'① 주간 루틴<span class="mt-hide"> 편성표</span>' },
     { id:'map',   label:'② <span class="mt-hide">거시 </span>로드맵·진도표' },
-    { id:'done',  label:'③ 완북' },
-    { id:'week',  label:'④ 주간 루틴<span class="mt-hide"> 편성표</span>' },
-    { id:'books', label:'⑤ 교재 목록 편집' },
-    { id:'shop',  label:'⑥ 상점 편집' },
+    { id:'calc',  label:'③ <span class="mt-hide">목표 분량 </span>역산기' },
+    { id:'books', label:'④ 교재 목록 편집' },
+    { id:'done',  label:'⑤ 완북' },
+    { id:'library', label:'⑥ <span class="mt-hide">📚 </span>서재' },
     { id:'m100',  label:'⑦ <span class="mt-hide">100원 미션·</span>용돈 설정' },
-    { id:'library', label:'⑧ <span class="mt-hide">📚 </span>서재' },
-    { id:'mailbox', label:'💌 우체통' },
-    { id:'giftbox', label:'🎁 선물함' },
-    { id:'school', label:'🏫 학교' }
+    { id:'school', label:'⑧ 🏫 학교' },
+    { id:'shop',  label:'⑨ 상점 편집' },
+    { id:'mailbox', label:'⑩ 💌 우체통' },
+    { id:'giftbox', label:'⑪ 🎁 선물함' }
   ];
 
   var h = '<div class="mom-wrap">';
@@ -11427,7 +11427,7 @@ function onClick(e){
       schoolItemsArr().forEach(function(si){ schoolItemRemovePages(si); });
       state = createDefaultState(); syncData(); saveState();
       closeAllModals();
-      ui.mode = CHILD_LOCKED ? 'kid' : 'mom'; ui.momTab = 'calc'; ui.subject = 'math'; ui.shopCat = 'wall';
+      ui.mode = CHILD_LOCKED ? 'kid' : 'mom'; ui.momTab = 'week'; ui.subject = 'math'; ui.shopCat = 'wall';
       ui.calc = { bookId: null, date: DEFAULT_GOAL_DATE, days: [1,3,5] };
       ui.previewDay = null; ui.kidTab = 'today';
       ui.libView = 'grid'; ui.momLibView = 'grid';
