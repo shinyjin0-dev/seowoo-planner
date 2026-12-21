@@ -222,6 +222,11 @@ ul{margin:0;padding:0;list-style:none}
 .room-lock b{color:#A05F2B}
 .room-unlocked-tag{position:absolute;right:9px;top:9px;padding:5px 10px;border-radius:999px;background:rgba(255,253,248,.9);color:#3F6B42;font-weight:900;font-size:11px;box-shadow:0 3px 8px rgba(60,40,20,.15)}
 .room-sky-chip{position:absolute;left:9px;top:9px;max-width:62%;padding:4px 9px;border-radius:999px;background:rgba(255,253,248,.86);color:#3F556B;font-weight:900;font-size:10.5px;line-height:1.25;box-shadow:0 3px 8px rgba(60,40,20,.15);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 💡 v11 방 불 켜기/끄기 칩 + 꺼진 조명 */
+.room-lights-chip{position:absolute;left:9px;top:38px;z-index:5;display:inline-flex;align-items:center;gap:4px;min-height:27px;padding:3px 10px;border-radius:999px;border:2px solid #F3C75B;background:rgba(255,253,248,.94);color:#7A5A1C;font-family:var(--font);font-weight:900;font-size:11px;line-height:1;box-shadow:0 3px 8px rgba(60,40,20,.18);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.room-lights-chip.off{border-color:#7E97C9;background:rgba(30,42,82,.92);color:#EAF1FF}
+.room-lights-chip:active{transform:translateY(1px)}
+.room-svg .obj-art.room-lamp-off{filter:brightness(.8) saturate(.72)}
 .room-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:0 3px;font-size:11.5px;font-weight:700;color:var(--ink2)}
 .room-outfit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding:7px 10px;border-radius:13px;background:#FFF6E9;border:1.5px solid var(--line);font-size:11.5px;font-weight:800;color:var(--ink2)}
 .room-outfit b{color:#7A5A3C}
@@ -2447,6 +2452,9 @@ function createDefaultState(now){
     roomSeat: null,        /* 🪑 가구에 앉기·눕기 — null 또는 { space:공간ID, itemId:아이템 id } */
     seowooPose: 'stand',   /* 🧍 서우 바닥 자세 — 'stand' | 'sit' | 'lie' */
     seowooBack: false,     /* 🔄 뒤돌기 — true 면 뒷모습 */
+    charStates: {},        /* 🎭 v11 방 캐릭터 자세 — { 아이템id: { pose:'stand'|'sit'|'lie', back:bool } } */
+    spaceLights: {},       /* 💡 v11 공간별 방 불 — { 공간id: false } 면 꺼짐 (없으면 켜짐) */
+    lampOff: {},           /* 💡 v11 조명 아이템별 끄기 — { 아이템id: true } 면 꺼짐 (없으면 켜짐) */
     owned: ['wp_basic', BASE_SPACE_ID],
     activeSpace: BASE_SPACE_ID,
     spacePlaced: { space_room: [] },
@@ -3638,6 +3646,11 @@ function normalizeState(s){
   /* v13: 🪑 가구 앉기·눕기 + 서우 바닥 자세(서기·앉기·눕기)·뒤돌기 — 예전 저장본(roomSeat 없음)은 기본값으로 */
   if (s.seowooPose !== 'sit' && s.seowooPose !== 'lie') s.seowooPose = 'stand';
   s.seowooBack = !!s.seowooBack;
+  /* v11: 🎭 캐릭터별 자세 — 없으면 빈 객체, 이상한 값은 서기로 */
+  s.charStates = normalizeCharStates(s.charStates);
+  /* v11: 💡 방 불(공간별) · 조명 켜기/끄기(아이템별) — 없으면 빈 객체 */
+  s.spaceLights = normalizeSpaceLights(s.spaceLights);
+  s.lampOff = normalizeLampOff(s.lampOff);
   if (!s.roomSeat || typeof s.roomSeat !== 'object' || Array.isArray(s.roomSeat)
       || typeof s.roomSeat.space !== 'string' || typeof s.roomSeat.itemId !== 'string') {
     s.roomSeat = null;
@@ -3975,6 +3988,14 @@ function sanitizeShopState(){
   if (state.roomSeat && (!state.roomSeat.space || !state.spacePlaced[state.roomSeat.space] || state.spacePlaced[state.roomSeat.space].indexOf(state.roomSeat.itemId) < 0
       || !map[state.roomSeat.itemId] || state.owned.indexOf(state.roomSeat.itemId) < 0 || !roomSeatMetaFor(map[state.roomSeat.itemId]))) state.roomSeat = null;
   if (state.seowooPose !== 'sit' && state.seowooPose !== 'lie') state.seowooPose = 'stand';
+  /* v11: 🎭 사라진 캐릭터의 자세 상태 정리 */
+  if (!state.charStates || typeof state.charStates !== 'object' || Array.isArray(state.charStates)) state.charStates = {};
+  Object.keys(state.charStates).forEach(function(id){ var cit = map[id]; if (!cit || !charArtOfItem(cit)) delete state.charStates[id]; });
+  /* v11: 💡 사라진 공간·조명의 불 상태 정리 */
+  if (!state.spaceLights || typeof state.spaceLights !== 'object' || Array.isArray(state.spaceLights)) state.spaceLights = {};
+  Object.keys(state.spaceLights).forEach(function(k){ if (!map[k] || map[k].cat !== 'space') delete state.spaceLights[k]; });
+  if (!state.lampOff || typeof state.lampOff !== 'object' || Array.isArray(state.lampOff)) state.lampOff = {};
+  Object.keys(state.lampOff).forEach(function(id){ var lit = map[id]; if (!lit || !lampMetaFor(lit)) delete state.lampOff[id]; });
   if ('placed' in state || 'positions' in state) { try { delete state.placed; delete state.positions; } catch (e) { state.placed = undefined; state.positions = undefined; } }
 }
 
@@ -5372,190 +5393,304 @@ function seowooFaceSVG(cls){
    아래 옷 그림(OUTFIT_CLOTHES)이 몸 위에 그대로 그려져요. --- */
 var OUTFIT_CLOTHES = {
   /* 분홍 리본 원피스 */
-  outfit_pink_dress: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_pink_dress">' +
-      /* 퍼프 소매 */
-      '<ellipse cx="33" cy="109" rx="13" ry="10" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4"/>' +
-      '<ellipse cx="87" cy="109" rx="13" ry="10" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4"/>' +
-      /* 상체 */
-      '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4" stroke-linejoin="round"/>' +
-      /* 치마 */
-      '<path d="M 40 120 Q 60 127 80 120 L 93 145 Q 60 155 27 145 Z" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4" stroke-linejoin="round"/>' +
+  outfit_pink_dress: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_pink_dress">';
+    /* 퍼프 소매 */
+    s += '<ellipse cx="33" cy="109" rx="13" ry="10" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4"/>';
+    s += '<ellipse cx="87" cy="109" rx="13" ry="10" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4"/>';
+    /* 상체 */
+    s += '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4" stroke-linejoin="round"/>';
+    if (sit) {
+      /* 치마 — 앉은 무릎 위를 덮으며 둥글게 펼쳐짐 */
+      s += '<path d="M 40 119 Q 60 125 80 119 L 92 139 Q 60 149 28 139 Z" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4" stroke-linejoin="round"/>';
       /* 하얀 레이스 밑단 */
-      '<path d="M 29 143 Q 60 152 91 143" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 5"/>' +
-      /* 하얀 깃 */
-      '<path d="M 48 101 Q 54 110 60 103 Q 66 110 72 101 L 67 99 Q 60 104 53 99 Z" fill="#FFFFFF" stroke="#C96A82" stroke-width="1.8" stroke-linejoin="round"/>' +
-      /* 허리 리본 */
-      '<path d="M 60 122 L 51 116 L 51 128 Z M 60 122 L 69 116 L 69 128 Z" fill="#E4574F" stroke="#B93B35" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<path d="M 58 125 L 54 135 M 62 125 L 66 135" stroke="#E4574F" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<circle cx="60" cy="122" r="4" fill="#F27A70" stroke="#B93B35" stroke-width="1.6"/>' +
+      s += '<path d="M 30 138 Q 60 148 90 138" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 5"/>';
       /* 물방울 무늬 */
-      '<circle cx="40" cy="134" r="1.7" fill="#FFE3EA"/><circle cx="52" cy="141" r="1.7" fill="#FFE3EA"/><circle cx="68" cy="141" r="1.7" fill="#FFE3EA"/><circle cx="80" cy="134" r="1.7" fill="#FFE3EA"/>' +
-      '</g>';
+      s += '<circle cx="44" cy="133" r="1.7" fill="#FFE3EA"/><circle cx="60" cy="138" r="1.7" fill="#FFE3EA"/><circle cx="76" cy="133" r="1.7" fill="#FFE3EA"/>';
+    } else {
+      /* 치마 */
+      s += '<path d="M 40 120 Q 60 127 80 120 L 93 145 Q 60 155 27 145 Z" fill="#F7A6B8" stroke="#C96A82" stroke-width="2.4" stroke-linejoin="round"/>';
+      /* 하얀 레이스 밑단 */
+      s += '<path d="M 29 143 Q 60 152 91 143" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 5"/>';
+      /* 물방울 무늬 */
+      s += '<circle cx="40" cy="134" r="1.7" fill="#FFE3EA"/><circle cx="52" cy="141" r="1.7" fill="#FFE3EA"/><circle cx="68" cy="141" r="1.7" fill="#FFE3EA"/><circle cx="80" cy="134" r="1.7" fill="#FFE3EA"/>';
+    }
+    /* 하얀 깃 */
+    s += '<path d="M 48 101 Q 54 110 60 103 Q 66 110 72 101 L 67 99 Q 60 104 53 99 Z" fill="#FFFFFF" stroke="#C96A82" stroke-width="1.8" stroke-linejoin="round"/>';
+    /* 허리 리본 */
+    s += '<path d="M 60 122 L 51 116 L 51 128 Z M 60 122 L 69 116 L 69 128 Z" fill="#E4574F" stroke="#B93B35" stroke-width="1.6" stroke-linejoin="round"/>';
+    s += '<path d="M 58 125 L 54 135 M 62 125 L 66 135" stroke="#E4574F" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<circle cx="60" cy="122" r="4" fill="#F27A70" stroke="#B93B35" stroke-width="1.6"/>';
+    s += '</g>';
+    return s;
   },
   /* 노랑 체크 원피스 */
-  outfit_yellow_check: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_yellow_check">' +
-      /* 짧은 소매 */
-      '<path d="M 42 101 Q 31 104 26 115 L 41 118 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M 78 101 Q 89 104 94 115 L 79 118 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>' +
-      /* 상체 */
-      '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>' +
-      /* 치마 */
-      '<path d="M 40 120 Q 60 126 80 120 L 92 144 Q 60 154 28 144 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>' +
+  outfit_yellow_check: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_yellow_check">';
+    /* 짧은 소매 */
+    s += '<path d="M 42 101 Q 31 104 26 115 L 41 118 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<path d="M 78 101 Q 89 104 94 115 L 79 118 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>';
+    /* 상체 */
+    s += '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>';
+    if (sit) {
+      /* 치마 — 앉은 무릎 위를 덮으며 둥글게 펼쳐짐 */
+      s += '<path d="M 40 119 Q 60 125 80 119 L 91 139 Q 60 149 29 139 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>';
       /* 체크무늬 */
-      '<g fill="#FFFFFF" opacity=".6">' +
+      s += '<g fill="#FFFFFF" opacity=".6">' +
+        '<rect x="45" y="107" width="7" height="6" rx="1"/><rect x="58" y="107" width="7" height="6" rx="1"/><rect x="71" y="111" width="7" height="6" rx="1"/>' +
+        '<rect x="47" y="116" width="7" height="5" rx="1"/><rect x="61" y="117" width="7" height="5" rx="1"/>' +
+        '<rect x="36" y="129" width="9" height="7" rx="1"/><rect x="50" y="133" width="9" height="7" rx="1"/><rect x="64" y="133" width="9" height="7" rx="1"/><rect x="77" y="129" width="9" height="7" rx="1"/>' +
+        '</g>';
+    } else {
+      /* 치마 */
+      s += '<path d="M 40 120 Q 60 126 80 120 L 92 144 Q 60 154 28 144 Z" fill="#FFE27A" stroke="#C99A2E" stroke-width="2.4" stroke-linejoin="round"/>';
+      /* 체크무늬 */
+      s += '<g fill="#FFFFFF" opacity=".6">' +
         '<rect x="44" y="107" width="7" height="6" rx="1"/><rect x="58" y="107" width="7" height="6" rx="1"/><rect x="71" y="111" width="7" height="6" rx="1"/>' +
         '<rect x="46" y="116" width="7" height="5" rx="1"/><rect x="60" y="117" width="7" height="5" rx="1"/>' +
         '<rect x="35" y="127" width="8" height="7" rx="1"/><rect x="51" y="130" width="8" height="7" rx="1"/><rect x="68" y="127" width="8" height="7" rx="1"/><rect x="81" y="130" width="8" height="7" rx="1"/>' +
         '<rect x="44" y="139" width="8" height="6" rx="1"/><rect x="61" y="140" width="8" height="6" rx="1"/><rect x="75" y="139" width="8" height="6" rx="1"/>' +
-      '</g>' +
-      /* 하얀 깃 + 단추 */
-      '<path d="M 47 101 Q 53 109 60 103 Q 67 109 73 101 L 68 99 Q 60 104 52 99 Z" fill="#FFFFFF" stroke="#C99A2E" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<circle cx="60" cy="113" r="2.4" fill="#FFFFFF" stroke="#C99A2E" stroke-width="1.4"/><circle cx="60" cy="120" r="2.4" fill="#FFFFFF" stroke="#C99A2E" stroke-width="1.4"/>' +
-      '</g>';
+        '</g>';
+    }
+    /* 하얀 깃 + 단추 */
+    s += '<path d="M 47 101 Q 53 109 60 103 Q 67 109 73 101 L 68 99 Q 60 104 52 99 Z" fill="#FFFFFF" stroke="#C99A2E" stroke-width="1.8" stroke-linejoin="round"/>';
+    s += '<circle cx="60" cy="113" r="2.4" fill="#FFFFFF" stroke="#C99A2E" stroke-width="1.4"/><circle cx="60" cy="120" r="2.4" fill="#FFFFFF" stroke="#C99A2E" stroke-width="1.4"/>';
+    s += '</g>';
+    return s;
   },
   /* 하늘 멜빵바지 */
-  outfit_blue_overalls: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_blue_overalls">' +
-      /* 하얀 티 */
-      '<path d="M 43 101 L 50 100 Q 60 105 70 100 L 77 101 L 83 127 Q 60 135 37 127 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<ellipse cx="33" cy="109" rx="11" ry="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>' +
-      '<ellipse cx="87" cy="109" rx="11" ry="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>' +
+  outfit_blue_overalls: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_blue_overalls">';
+    /* 하얀 티 */
+    s += '<path d="M 43 101 L 50 100 Q 60 105 70 100 L 77 101 L 83 127 Q 60 135 37 127 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<ellipse cx="33" cy="109" rx="11" ry="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>';
+    s += '<ellipse cx="87" cy="109" rx="11" ry="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>';
+    if (sit) {
+      /* 멜빵 반바지 — 앉은 엉덩이에 맞춰 둥글게 */
+      s += '<path d="M 40 121 L 80 121 L 84 134 Q 71 140 62 135.5 L 60 133 L 58 135.5 Q 49 140 36 134 Z" fill="#8FC7EB" stroke="#4E89B8" stroke-width="2.4" stroke-linejoin="round"/>';
+    } else {
       /* 멜빵 반바지 */
-      '<path d="M 40 122 L 80 122 L 83 142 L 62 142 L 60 132 L 58 142 L 37 142 Z" fill="#8FC7EB" stroke="#4E89B8" stroke-width="2.4" stroke-linejoin="round"/>' +
-      /* 앞가슴 멜빵 */
-      '<path d="M 47 106 L 73 106 L 75 124 L 45 124 Z" fill="#8FC7EB" stroke="#4E89B8" stroke-width="2.4" stroke-linejoin="round"/>' +
-      /* 어깨 끈 + 노란 단추 */
-      '<path d="M 49 106 L 46 98 M 71 106 L 74 98" stroke="#4E89B8" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<circle cx="49" cy="107" r="3" fill="#FFD45E" stroke="#C99A2E" stroke-width="1.4"/><circle cx="71" cy="107" r="3" fill="#FFD45E" stroke="#C99A2E" stroke-width="1.4"/>' +
-      /* 주머니 */
-      '<path d="M 53 114 L 67 114 L 67 121 Q 60 125 53 121 Z" fill="#B7DDF4" stroke="#4E89B8" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<circle cx="60" cy="117" r="1.8" fill="#FFD45E"/>' +
-      '</g>';
+      s += '<path d="M 40 122 L 80 122 L 83 142 L 62 142 L 60 132 L 58 142 L 37 142 Z" fill="#8FC7EB" stroke="#4E89B8" stroke-width="2.4" stroke-linejoin="round"/>';
+    }
+    /* 앞가슴 멜빵 */
+    s += '<path d="M 47 106 L 73 106 L 75 124 L 45 124 Z" fill="#8FC7EB" stroke="#4E89B8" stroke-width="2.4" stroke-linejoin="round"/>';
+    /* 어깨 끈 + 노란 단추 */
+    s += '<path d="M 49 106 L 46 98 M 71 106 L 74 98" stroke="#4E89B8" stroke-width="3.4" stroke-linecap="round"/>';
+    s += '<circle cx="49" cy="107" r="3" fill="#FFD45E" stroke="#C99A2E" stroke-width="1.4"/><circle cx="71" cy="107" r="3" fill="#FFD45E" stroke="#C99A2E" stroke-width="1.4"/>';
+    /* 주머니 */
+    s += '<path d="M 53 114 L 67 114 L 67 121 Q 60 125 53 121 Z" fill="#B7DDF4" stroke="#4E89B8" stroke-width="1.8" stroke-linejoin="round"/>';
+    s += '<circle cx="60" cy="117" r="1.8" fill="#FFD45E"/>';
+    if (sit) s += seowooSitKneesSVG();
+    s += '</g>';
+    return s;
   },
   /* 토끼 잠옷 세트 */
-  outfit_rabbit_pajamas: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_rabbit_pajamas">' +
-      /* 잠옷 상의 */
-      '<path d="M 42 100 L 50 99 Q 60 105 70 99 L 78 100 L 84 127 Q 60 135 36 127 Z" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4" stroke-linejoin="round"/>' +
-      /* 긴 소매 */
-      '<rect x="24" y="102" width="28" height="14" rx="7" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4"/>' +
-      '<rect x="68" y="102" width="28" height="14" rx="7" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4"/>' +
-      '<path d="M 27 107 v 4 M 30 107 v 4 M 90 107 v 4 M 93 107 v 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>' +
+  outfit_rabbit_pajamas: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_rabbit_pajamas">';
+    /* 잠옷 상의 */
+    s += '<path d="M 42 100 L 50 99 Q 60 105 70 99 L 78 100 L 84 127 Q 60 135 36 127 Z" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4" stroke-linejoin="round"/>';
+    /* 긴 소매 */
+    s += '<rect x="24" y="102" width="28" height="14" rx="7" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4"/>';
+    s += '<rect x="68" y="102" width="28" height="14" rx="7" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4"/>';
+    s += '<path d="M 27 107 v 4 M 30 107 v 4 M 90 107 v 4 M 93 107 v 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>';
+    if (sit) {
+      /* 잠옷 바지 — 앉은 다리를 따라 짧고 둥글게 */
+      s += '<path d="M 38 124 L 82 124 L 81 140 Q 71 147 62 141 L 60 135 L 58 141 Q 47 147 38 140 Z" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4" stroke-linejoin="round"/>';
+      /* 무릎 (잠옷 바지 위로 둥글게) */
+      s += '<ellipse cx="50" cy="139" rx="11" ry="9" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4"/>';
+      s += '<ellipse cx="70" cy="139" rx="11" ry="9" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4"/>';
+    } else {
       /* 잠옷 바지 */
-      '<path d="M 38 125 L 82 125 L 82 149 L 63 149 L 60 136 L 57 149 L 38 149 Z" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M 38 145 h 19 M 63 145 h 19" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>' +
-      /* 가슴 토끼 그림 */
-      '<ellipse cx="60" cy="114" rx="7" ry="6" fill="#FFFFFF" stroke="#7C93C4" stroke-width="1.6"/>' +
-      '<ellipse cx="57" cy="107" rx="2.2" ry="4.6" fill="#FFFFFF" stroke="#7C93C4" stroke-width="1.4"/>' +
-      '<ellipse cx="63" cy="107" rx="2.2" ry="4.6" fill="#FFFFFF" stroke="#7C93C4" stroke-width="1.4"/>' +
-      '<circle cx="57.6" cy="113.4" r="1" fill="#3B2618"/><circle cx="62.4" cy="113.4" r="1" fill="#3B2618"/>' +
-      '<circle cx="60" cy="122" r="2" fill="#F58AA4"/><circle cx="60" cy="128" r="2" fill="#F58AA4"/>' +
+      s += '<path d="M 38 125 L 82 125 L 82 149 L 63 149 L 60 136 L 57 149 L 38 149 Z" fill="#CBD9F7" stroke="#7C93C4" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 38 145 h 19 M 63 145 h 19" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>';
+    }
+    /* 가슴 토끼 그림 */
+    s += '<ellipse cx="60" cy="114" rx="7" ry="6" fill="#FFFFFF" stroke="#7C93C4" stroke-width="1.6"/>';
+    s += '<ellipse cx="57" cy="107" rx="2.2" ry="4.6" fill="#FFFFFF" stroke="#7C93C4" stroke-width="1.4"/>';
+    s += '<ellipse cx="63" cy="107" rx="2.2" ry="4.6" fill="#FFFFFF" stroke="#7C93C4" stroke-width="1.4"/>';
+    s += '<circle cx="57.6" cy="113.4" r="1" fill="#3B2618"/><circle cx="62.4" cy="113.4" r="1" fill="#3B2618"/>';
+    s += '<circle cx="60" cy="122" r="2" fill="#F58AA4"/><circle cx="60" cy="128" r="2" fill="#F58AA4"/>';
+    if (sit) {
+      /* 토끼 슬리퍼 — 앉은 발 앞에 나란히 */
+      s += '<path d="M 40 151 Q 40 145.6 50 145.6 Q 60 145.6 60 151 Q 60 156.4 50 156.4 Q 40 156.4 40 151 Z" fill="#FFFFFF" stroke="#7C93C4" stroke-width="2"/>';
+      s += '<path d="M 60 151 Q 60 145.6 70 145.6 Q 80 145.6 80 151 Q 80 156.4 70 156.4 Q 60 156.4 60 151 Z" fill="#FFFFFF" stroke="#7C93C4" stroke-width="2"/>';
+      s += '<circle cx="46.6" cy="151" r="1.4" fill="#3B2618"/><circle cx="53.4" cy="151" r="1.4" fill="#3B2618"/>';
+      s += '<circle cx="66.6" cy="151" r="1.4" fill="#3B2618"/><circle cx="73.4" cy="151" r="1.4" fill="#3B2618"/>';
+    } else {
       /* 토끼 슬리퍼 */
-      '<path d="M 41 152 Q 41 147 50 147 Q 59 147 59 152 Q 59 157 50 157 Q 41 157 41 152 Z" fill="#FFFFFF" stroke="#7C93C4" stroke-width="2"/>' +
-      '<path d="M 61 152 Q 61 147 70 147 Q 79 147 79 152 Q 79 157 70 157 Q 61 157 61 152 Z" fill="#FFFFFF" stroke="#7C93C4" stroke-width="2"/>' +
-      '<circle cx="47" cy="152" r="1.4" fill="#3B2618"/><circle cx="53" cy="152" r="1.4" fill="#3B2618"/>' +
-      '<circle cx="67" cy="152" r="1.4" fill="#3B2618"/><circle cx="73" cy="152" r="1.4" fill="#3B2618"/>' +
-      '</g>';
+      s += '<path d="M 41 152 Q 41 147 50 147 Q 59 147 59 152 Q 59 157 50 157 Q 41 157 41 152 Z" fill="#FFFFFF" stroke="#7C93C4" stroke-width="2"/>';
+      s += '<path d="M 61 152 Q 61 147 70 147 Q 79 147 79 152 Q 79 157 70 157 Q 61 157 61 152 Z" fill="#FFFFFF" stroke="#7C93C4" stroke-width="2"/>';
+      s += '<circle cx="47" cy="152" r="1.4" fill="#3B2618"/><circle cx="53" cy="152" r="1.4" fill="#3B2618"/>';
+      s += '<circle cx="67" cy="152" r="1.4" fill="#3B2618"/><circle cx="73" cy="152" r="1.4" fill="#3B2618"/>';
+    }
+    s += '</g>';
+    return s;
   },
   /* 단정한 학교 교복 */
-  outfit_school_uniform: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_school_uniform">' +
-      /* 하얀 블라우스 소매 */
-      '<rect x="28" y="104" width="22" height="13" rx="6.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>' +
-      '<rect x="70" y="104" width="22" height="13" rx="6.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>' +
-      /* 네이비 교복 상체 */
-      '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#3F5E8C" stroke="#263F66" stroke-width="2.4" stroke-linejoin="round"/>' +
+  outfit_school_uniform: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_school_uniform">';
+    /* 하얀 블라우스 소매 */
+    s += '<rect x="28" y="104" width="22" height="13" rx="6.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>';
+    s += '<rect x="70" y="104" width="22" height="13" rx="6.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>';
+    /* 네이비 교복 상체 */
+    s += '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#3F5E8C" stroke="#263F66" stroke-width="2.4" stroke-linejoin="round"/>';
+    if (sit) {
+      /* 주름 치마 — 앉은 무릎 위를 덮으며 둥글게 펼쳐짐 */
+      s += '<path d="M 40 119 Q 60 125 80 119 L 92 139 Q 60 149 28 139 Z" fill="#3F5E8C" stroke="#263F66" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 51 122 L 42 141 M 60 122 L 60 145 M 69 122 L 78 141" stroke="#5E82B8" stroke-width="2" stroke-linecap="round" opacity=".9"/>';
+    } else {
       /* 주름 치마 */
-      '<path d="M 40 120 L 80 120 L 91 144 Q 60 152 29 144 Z" fill="#3F5E8C" stroke="#263F66" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M 50 123 L 44 146 M 60 123 L 60 148 M 70 123 L 76 146" stroke="#5E82B8" stroke-width="2" stroke-linecap="round" opacity=".9"/>' +
-      /* 하얀 칼라 + 빨간 나비 리본 */
-      '<path d="M 48 100 L 60 109 L 72 100 L 66 98 L 60 103 L 54 98 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<path d="M 60 111 L 51 106 L 51 116 Z M 60 111 L 69 106 L 69 116 Z" fill="#E4574F" stroke="#B93B35" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<circle cx="60" cy="111" r="3.4" fill="#F27A70" stroke="#B93B35" stroke-width="1.4"/>' +
-      '<circle cx="51" cy="121" r="2" fill="#FFD45E"/><circle cx="69" cy="121" r="2" fill="#FFD45E"/>' +
+      s += '<path d="M 40 120 L 80 120 L 91 144 Q 60 152 29 144 Z" fill="#3F5E8C" stroke="#263F66" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 50 123 L 44 146 M 60 123 L 60 148 M 70 123 L 76 146" stroke="#5E82B8" stroke-width="2" stroke-linecap="round" opacity=".9"/>';
+    }
+    /* 하얀 칼라 + 빨간 나비 리본 */
+    s += '<path d="M 48 100 L 60 109 L 72 100 L 66 98 L 60 103 L 54 98 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8" stroke-linejoin="round"/>';
+    s += '<path d="M 60 111 L 51 106 L 51 116 Z M 60 111 L 69 106 L 69 116 Z" fill="#E4574F" stroke="#B93B35" stroke-width="1.6" stroke-linejoin="round"/>';
+    s += '<circle cx="60" cy="111" r="3.4" fill="#F27A70" stroke="#B93B35" stroke-width="1.4"/>';
+    s += '<circle cx="51" cy="121" r="2" fill="#FFD45E"/><circle cx="69" cy="121" r="2" fill="#FFD45E"/>';
+    if (sit) {
+      /* 단정한 구두 — 앉은 발 앞에 */
+      s += '<ellipse cx="50" cy="152.4" rx="9.5" ry="4.8" fill="#3B2F2A" stroke="#1F1714" stroke-width="2"/>';
+      s += '<ellipse cx="70" cy="152.4" rx="9.5" ry="4.8" fill="#3B2F2A" stroke="#1F1714" stroke-width="2"/>';
+    } else {
       /* 단정한 구두 */
-      '<ellipse cx="50" cy="155" rx="9.5" ry="5" fill="#3B2F2A" stroke="#1F1714" stroke-width="2"/>' +
-      '<ellipse cx="70" cy="155" rx="9.5" ry="5" fill="#3B2F2A" stroke="#1F1714" stroke-width="2"/>' +
-      '</g>';
+      s += '<ellipse cx="50" cy="155" rx="9.5" ry="5" fill="#3B2F2A" stroke="#1F1714" stroke-width="2"/>';
+      s += '<ellipse cx="70" cy="155" rx="9.5" ry="5" fill="#3B2F2A" stroke="#1F1714" stroke-width="2"/>';
+    }
+    s += '</g>';
+    return s;
   },
   /* 발랄 체육복 */
-  outfit_sportswear: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_sportswear">' +
-      /* 하늘색 트랙 상의 */
-      '<path d="M 42 100 L 50 99 Q 60 105 70 99 L 78 100 L 85 128 Q 60 136 35 128 Z" fill="#7FC4E8" stroke="#3F86B8" stroke-width="2.4" stroke-linejoin="round"/>' +
-      /* 소매 + 하얀 줄무늬 */
-      '<rect x="23" y="102" width="29" height="14" rx="7" fill="#7FC4E8" stroke="#3F86B8" stroke-width="2.4"/>' +
-      '<rect x="68" y="102" width="29" height="14" rx="7" fill="#7FC4E8" stroke="#3F86B8" stroke-width="2.4"/>' +
-      '<path d="M 27 104 L 32 104 M 27 108 L 32 108 M 27 112 L 32 112 M 88 104 L 93 104 M 88 108 L 93 108 M 88 112 L 93 112" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>' +
-      /* 지퍼 + 깃 */
-      '<path d="M 60 105 L 60 133" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M 48 100 L 60 106 L 72 100" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+  outfit_sportswear: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_sportswear">';
+    /* 하늘색 트랙 상의 */
+    s += '<path d="M 42 100 L 50 99 Q 60 105 70 99 L 78 100 L 85 128 Q 60 136 35 128 Z" fill="#7FC4E8" stroke="#3F86B8" stroke-width="2.4" stroke-linejoin="round"/>';
+    /* 소매 + 하얀 줄무늬 */
+    s += '<rect x="23" y="102" width="29" height="14" rx="7" fill="#7FC4E8" stroke="#3F86B8" stroke-width="2.4"/>';
+    s += '<rect x="68" y="102" width="29" height="14" rx="7" fill="#7FC4E8" stroke="#3F86B8" stroke-width="2.4"/>';
+    s += '<path d="M 27 104 L 32 104 M 27 108 L 32 108 M 27 112 L 32 112 M 88 104 L 93 104 M 88 108 L 93 108 M 88 112 L 93 112" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>';
+    /* 지퍼 + 깃 */
+    s += '<path d="M 60 105 L 60 133" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>';
+    s += '<path d="M 48 100 L 60 106 L 72 100" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (sit) {
+      /* 체육복 바지 — 앉은 다리를 따라 짧고 둥글게 */
+      s += '<path d="M 38 124 L 82 124 L 81 140 Q 71 147 62 141 L 60 135 L 58 141 Q 47 147 38 140 Z" fill="#4E6FA8" stroke="#34507F" stroke-width="2.4" stroke-linejoin="round"/>';
+      /* 무릎 (체육복 바지) */
+      s += '<ellipse cx="50" cy="139" rx="11" ry="9" fill="#4E6FA8" stroke="#34507F" stroke-width="2.4"/>';
+      s += '<ellipse cx="70" cy="139" rx="11" ry="9" fill="#4E6FA8" stroke="#34507F" stroke-width="2.4"/>';
+      /* 옆줄 */
+      s += '<path d="M 43 133 L 43 142 M 77 133 L 77 142" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>';
+    } else {
       /* 체육복 바지 + 옆줄 */
-      '<path d="M 37 126 L 83 126 L 81 149 L 63 149 L 60 136 L 57 149 L 39 149 Z" fill="#4E6FA8" stroke="#34507F" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M 42 130 L 42 148 M 78 130 L 78 148" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>' +
+      s += '<path d="M 37 126 L 83 126 L 81 149 L 63 149 L 60 136 L 57 149 L 39 149 Z" fill="#4E6FA8" stroke="#34507F" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 42 130 L 42 148 M 78 130 L 78 148" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>';
+    }
+    if (sit) {
+      /* 하얀 운동화 — 앉은 발 앞에 */
+      s += '<ellipse cx="50" cy="152.4" rx="9.5" ry="4.8" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.2"/>';
+      s += '<ellipse cx="70" cy="152.4" rx="9.5" ry="4.8" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.2"/>';
+      s += '<path d="M 46.4 151.2 q 3.6 -2.6 7.2 0 M 66.4 151.2 q 3.6 -2.6 7.2 0" fill="none" stroke="#E4574F" stroke-width="1.8" stroke-linecap="round"/>';
+    } else {
       /* 하얀 운동화 */
-      '<ellipse cx="50" cy="155" rx="10" ry="5.4" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.2"/>' +
-      '<ellipse cx="70" cy="155" rx="10" ry="5.4" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.2"/>' +
-      '<path d="M 46 153 q 4 -3 8 0 M 66 153 q 4 -3 8 0" fill="none" stroke="#E4574F" stroke-width="1.8" stroke-linecap="round"/>' +
-      '</g>';
+      s += '<ellipse cx="50" cy="155" rx="10" ry="5.4" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.2"/>';
+      s += '<ellipse cx="70" cy="155" rx="10" ry="5.4" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.2"/>';
+      s += '<path d="M 46 153 q 4 -3 8 0 M 66 153 q 4 -3 8 0" fill="none" stroke="#E4574F" stroke-width="1.8" stroke-linecap="round"/>';
+    }
+    s += '</g>';
+    return s;
   },
   /* 따뜻한 겨울 코트 */
-  outfit_winter_coat: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_winter_coat">' +
-      /* 소매 + 하얀 털 소매 끝 */
-      '<rect x="22" y="101" width="30" height="15" rx="7.5" fill="#D96A6A" stroke="#9B3E3E" stroke-width="2.4"/>' +
-      '<rect x="68" y="101" width="30" height="15" rx="7.5" fill="#D96A6A" stroke="#9B3E3E" stroke-width="2.4"/>' +
-      '<rect x="24" y="106" width="8" height="10" rx="4" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>' +
-      '<rect x="88" y="106" width="8" height="10" rx="4" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>' +
+  outfit_winter_coat: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_winter_coat">';
+    /* 소매 + 하얀 털 소매 끝 */
+    s += '<rect x="22" y="101" width="30" height="15" rx="7.5" fill="#D96A6A" stroke="#9B3E3E" stroke-width="2.4"/>';
+    s += '<rect x="68" y="101" width="30" height="15" rx="7.5" fill="#D96A6A" stroke="#9B3E3E" stroke-width="2.4"/>';
+    s += '<rect x="24" y="106" width="8" height="10" rx="4" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>';
+    s += '<rect x="88" y="106" width="8" height="10" rx="4" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>';
+    if (sit) {
+      /* 코트 — 앉은 무릎 위를 덮으며 둥글게 퍼짐 */
+      s += '<path d="M 40 100 L 50 99 Q 60 106 70 99 L 80 100 L 91 140 Q 60 151 29 140 Z" fill="#D96A6A" stroke="#9B3E3E" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 31 139 Q 60 149 89 139" fill="none" stroke="#FFF3DC" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 6"/>';
+    } else {
       /* 코트 */
-      '<path d="M 40 100 L 50 99 Q 60 106 70 99 L 80 100 L 89 143 Q 60 152 31 143 Z" fill="#D96A6A" stroke="#9B3E3E" stroke-width="2.4" stroke-linejoin="round"/>' +
+      s += '<path d="M 40 100 L 50 99 Q 60 106 70 99 L 80 100 L 89 143 Q 60 152 31 143 Z" fill="#D96A6A" stroke="#9B3E3E" stroke-width="2.4" stroke-linejoin="round"/>';
       /* 하얀 털 밑단 */
-      '<path d="M 31 140 Q 60 149 89 140" fill="none" stroke="#FFF3DC" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 6"/>' +
-      /* 털 카라 */
-      '<ellipse cx="45" cy="102" rx="9" ry="5.5" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>' +
-      '<ellipse cx="75" cy="102" rx="9" ry="5.5" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>' +
-      /* 앞여밈 + 단추 */
-      '<path d="M 60 104 L 60 144" stroke="#9B3E3E" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<circle cx="53" cy="113" r="2.8" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.2"/><circle cx="53" cy="125" r="2.8" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.2"/><circle cx="53" cy="137" r="2.8" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.2"/>' +
-      /* 벨트 */
-      '<path d="M 39 122 Q 60 128 81 122" fill="none" stroke="#6B3A3A" stroke-width="3.2" stroke-linecap="round"/>' +
+      s += '<path d="M 31 140 Q 60 149 89 140" fill="none" stroke="#FFF3DC" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 6"/>';
+    }
+    /* 털 카라 */
+    s += '<ellipse cx="45" cy="102" rx="9" ry="5.5" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>';
+    s += '<ellipse cx="75" cy="102" rx="9" ry="5.5" fill="#FFF3DC" stroke="#D4BE9E" stroke-width="1.8"/>';
+    /* 앞여밈 + 단추 */
+    s += '<path d="M 60 104 L 60 144" stroke="#9B3E3E" stroke-width="2.2" stroke-linecap="round"/>';
+    s += '<circle cx="53" cy="113" r="2.8" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.2"/><circle cx="53" cy="125" r="2.8" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.2"/>' + (sit ? '' : '<circle cx="53" cy="137" r="2.8" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.2"/>');
+    /* 벨트 */
+    s += '<path d="M 39 122 Q 60 128 81 122" fill="none" stroke="#6B3A3A" stroke-width="3.2" stroke-linecap="round"/>';
+    if (sit) {
+      /* 따뜻한 부츠 — 앉은 발 앞에 */
+      s += '<rect x="43" y="146" width="15" height="8" rx="4" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+      s += '<rect x="62" y="146" width="15" height="8" rx="4" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+      s += '<ellipse cx="50.5" cy="154" rx="10" ry="4.8" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+      s += '<ellipse cx="69.5" cy="154" rx="10" ry="4.8" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+    } else {
       /* 따뜻한 부츠 */
-      '<rect x="44" y="144" width="15" height="12" rx="4" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>' +
-      '<rect x="61" y="144" width="15" height="12" rx="4" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>' +
-      '<ellipse cx="51" cy="156" rx="10" ry="5" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>' +
-      '<ellipse cx="70" cy="156" rx="10" ry="5" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>' +
-      '</g>';
+      s += '<rect x="44" y="144" width="15" height="12" rx="4" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+      s += '<rect x="61" y="144" width="15" height="12" rx="4" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+      s += '<ellipse cx="51" cy="156" rx="10" ry="5" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+      s += '<ellipse cx="70" cy="156" rx="10" ry="5" fill="#8A5A34" stroke="#5E3A1E" stroke-width="2.2"/>';
+    }
+    s += '</g>';
+    return s;
   },
   /* 산타 원피스 */
-  outfit_santa_dress: function(){
-    return '<g class="seowoo-outfit" data-outfit="outfit_santa_dress">' +
-      /* 빨간 퍼프 소매 + 하얀 털 소매 끝 */
-      '<ellipse cx="33" cy="109" rx="13" ry="10" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4"/>' +
-      '<ellipse cx="87" cy="109" rx="13" ry="10" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4"/>' +
-      '<ellipse cx="28" cy="116" rx="7" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>' +
-      '<ellipse cx="92" cy="116" rx="7" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>' +
-      /* 상체 */
-      '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4" stroke-linejoin="round"/>' +
+  outfit_santa_dress: function(pose){
+    var sit = (pose === 'sit'), s = '';
+    s += '<g class="seowoo-outfit" data-outfit="outfit_santa_dress">';
+    /* 빨간 퍼프 소매 + 하얀 털 소매 끝 */
+    s += '<ellipse cx="33" cy="109" rx="13" ry="10" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4"/>';
+    s += '<ellipse cx="87" cy="109" rx="13" ry="10" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4"/>';
+    s += '<ellipse cx="28" cy="116" rx="7" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>';
+    s += '<ellipse cx="92" cy="116" rx="7" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>';
+    /* 상체 */
+    s += '<path d="M 44 101 L 52 100 Q 60 106 68 100 L 76 101 L 80 122 L 40 122 Z" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4" stroke-linejoin="round"/>';
+    if (sit) {
+      /* 치마 — 앉은 무릎 위를 덮으며 둥글게 펼쳐짐 */
+      s += '<path d="M 40 119 Q 60 126 80 119 L 92 139 Q 60 149 28 139 Z" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 30 138 Q 60 148 90 138" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/>';
+      s += '<circle cx="44" cy="133" r="1.8" fill="#FFFFFF"/><circle cx="60" cy="138" r="1.8" fill="#FFFFFF"/><circle cx="76" cy="133" r="1.8" fill="#FFFFFF"/>';
+    } else {
       /* 치마 */
-      '<path d="M 40 120 Q 60 126 80 120 L 93 145 Q 60 155 27 145 Z" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4" stroke-linejoin="round"/>' +
+      s += '<path d="M 40 120 Q 60 126 80 120 L 93 145 Q 60 155 27 145 Z" fill="#D93B3B" stroke="#9B2424" stroke-width="2.4" stroke-linejoin="round"/>';
       /* 하얀 털 밑단 */
-      '<path d="M 29 144 Q 60 154 91 144" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="1 8"/>' +
-      /* 하얀 털 깃 */
-      '<path d="M 42 100 Q 60 112 78 100 Q 74 97 70 99 Q 60 106 50 99 Q 46 97 42 100 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8" stroke-linejoin="round"/>' +
-      /* 검정 벨트 + 금색 버클 */
-      '<rect x="40" y="119" width="40" height="7" rx="3.5" fill="#3B2A2A"/>' +
-      '<rect x="55" y="118" width="10" height="9" rx="2" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.4"/>' +
+      s += '<path d="M 29 144 Q 60 154 91 144" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="1 8"/>';
       /* 하얀 눈송이 포인트 */
-      '<circle cx="42" cy="134" r="1.8" fill="#FFFFFF"/><circle cx="56" cy="140" r="1.8" fill="#FFFFFF"/><circle cx="72" cy="138" r="1.8" fill="#FFFFFF"/><circle cx="83" cy="132" r="1.8" fill="#FFFFFF"/>' +
+      s += '<circle cx="42" cy="134" r="1.8" fill="#FFFFFF"/><circle cx="56" cy="140" r="1.8" fill="#FFFFFF"/><circle cx="72" cy="138" r="1.8" fill="#FFFFFF"/><circle cx="83" cy="132" r="1.8" fill="#FFFFFF"/>';
+    }
+    /* 하얀 털 깃 */
+    s += '<path d="M 42 100 Q 60 112 78 100 Q 74 97 70 99 Q 60 106 50 99 Q 46 97 42 100 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8" stroke-linejoin="round"/>';
+    /* 검정 벨트 + 금색 버클 */
+    s += '<rect x="40" y="119" width="40" height="7" rx="3.5" fill="#3B2A2A"/>';
+    s += '<rect x="55" y="118" width="10" height="9" rx="2" fill="#FFD45E" stroke="#B98A2E" stroke-width="1.4"/>';
+    if (sit) {
+      /* 산타 부츠 — 앉은 발 앞에 */
+      s += '<ellipse cx="50" cy="152.4" rx="9.5" ry="4.8" fill="#3B2A2A" stroke="#1F1714" stroke-width="2"/>';
+      s += '<ellipse cx="70" cy="152.4" rx="9.5" ry="4.8" fill="#3B2A2A" stroke="#1F1714" stroke-width="2"/>';
+    } else {
       /* 산타 부츠 */
-      '<ellipse cx="50" cy="155" rx="9.5" ry="5" fill="#3B2A2A" stroke="#1F1714" stroke-width="2"/>' +
-      '<ellipse cx="70" cy="155" rx="9.5" ry="5" fill="#3B2A2A" stroke="#1F1714" stroke-width="2"/>' +
-      '</g>';
+      s += '<ellipse cx="50" cy="155" rx="9.5" ry="5" fill="#3B2A2A" stroke="#1F1714" stroke-width="2"/>';
+      s += '<ellipse cx="70" cy="155" rx="9.5" ry="5" fill="#3B2A2A" stroke="#1F1714" stroke-width="2"/>';
+    }
+    s += '</g>';
+    return s;
   }
 };
-function outfitClothesSVG(art){ return (OUTFIT_CLOTHES[art] ? OUTFIT_CLOTHES[art]() : ''); }
+function outfitClothesSVG(art, pose){ return (OUTFIT_CLOTHES[art] ? OUTFIT_CLOTHES[art](pose) : ''); }
 
 /* =========================================================================
    💇‍♀️ 서우 헤어스타일 (6종 + 기본 머리) — 120×160 꼬마 서우 좌표계
@@ -5651,14 +5786,31 @@ function seowooHairFrontSVG(hair){
 
 /* 꼬마 서우 몸 그리기(가로 0..120 × 세로 0..160) — outfitArt 가 있으면 기본옷 대신 그 옷을 입혀요.
    opts.noAcc = true 면 액세서리·상점 상태를 읽지 않아요(그림 도감 썸네일 만들 때) */
-/* 🪑 앉은 다리 — 양옆으로 굽힌 무릎 + 가운데로 모은 맨발 (꼬마 서우 좌표계) */
-function seowooSitLegsSVG(){
+/* 🪑 앉은 다리 — 무릎을 앞으로 나란히 모아 앉은 모습 (꼬마 서우 좌표계)
+   v11: 양옆으로 벌어졌던 큰 무릎(날개처럼 보이던)을 없애고, 다리가 몸통 아래 가운데에
+   나란히 오도록 바꿨어요. 허벅지·종아리(41~57 / 63~79), 맨발(48 / 72, cy 151). */
+function seowooSitLegsSVG(pose){
   var sk = '#FDE6D4', ed = '#D7A986', s = '';
-  s += '<ellipse cx="31" cy="139" rx="17" ry="11" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
-  s += '<ellipse cx="89" cy="139" rx="17" ry="11" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
-  s += '<ellipse cx="51" cy="146" rx="11.5" ry="5.4" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
-  s += '<ellipse cx="69" cy="146" rx="11.5" ry="5.4" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
-  s += '<path d="M 43.5 148.5 q 2 1.8 4.4 0 M 76.5 148.5 q -2 1.8 -4.4 0" fill="none" stroke="' + ed + '" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>';
+  /* 종아리 (무릎 아래로 짧게 모임) */
+  s += '<rect x="43" y="134" width="13" height="17" rx="6.5" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  s += '<rect x="64" y="134" width="13" height="17" rx="6.5" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  /* 맨발 — 앞을 향해 나란히 */
+  s += '<ellipse cx="49.5" cy="151" rx="9.5" ry="4.8" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  s += '<ellipse cx="70.5" cy="151" rx="9.5" ry="4.8" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  s += '<path d="M 44 152.6 q 2.2 1.7 4.6 0 M 71.4 152.6 q 2.2 1.7 4.6 0" fill="none" stroke="' + ed + '" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>';
+  return s;
+}
+/* 🪑 앉은 무릎 — 허벅지·무릎 덩어리 (몸 아래 가운데, 옷 위에도 보여요) */
+function seowooSitKneesSVG(skinFill, skinEdge){
+  var f = skinFill || '#FDE6D4', e = skinEdge || '#D7A986', s = '';
+  s += '<ellipse cx="50" cy="141" rx="10.5" ry="8.6" fill="' + f + '" stroke="' + e + '" stroke-width="2.2"/>';
+  s += '<ellipse cx="70" cy="141" rx="10.5" ry="8.6" fill="' + f + '" stroke="' + e + '" stroke-width="2.2"/>';
+  return s;
+}
+/* 🪑 앉은 자세 공통 — 몸통 아래 둥근 무릎/무릎 위 허벅지(바지·치마에 가려지기 전 스킨) */
+function seowooSitLapSVG(){
+  var sk = '#FDE6D4', ed = '#D7A986', s = '';
+  s += '<path d="M 38 120 Q 60 114 82 120 L 84 136 Q 60 145 36 136 Z" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2" stroke-linejoin="round"/>';
   return s;
 }
 /* 🔄 뒤돌아본 머리 — 앞모습의 얼굴을 덮는 뒷머리 (헤어스타일별 장식 포함) */
@@ -5712,8 +5864,9 @@ function seowooBodySVG(outfitArt, opts){
   /* 뒤통수 머리 (헤어스타일별) */
   s += seowooHairBackSVG(hairArt);
   if (pose === 'sit') {
-    /* 🪑 앉은 다리 — 양옆으로 굽힌 무릎과 가운데로 모은 맨발 */
-    s += seowooSitLegsSVG();
+    /* 🪑 앉은 다리 — 몸 아래 가운데로 모은 허벅지(무릎)·종아리·맨발 (v11) */
+    s += seowooSitLapSVG();
+    s += seowooSitLegsSVG(pose);
   } else {
     /* 짧은 다리 */
     s += '<rect x="46" y="136" width="11" height="18" rx="5.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
@@ -5729,18 +5882,25 @@ function seowooBodySVG(outfitArt, opts){
   s += '<circle cx="98" cy="112" r="8.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<path d="M 18 111 q 3 4 7 1 M 102 111 q -3 4 -7 1" fill="none" stroke="#D7A986" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>';
   if (hasOutfit) {
-    /* 👗 옷을 입은 날 — 기본 나시·팬티 대신 그 옷을 몸 위에 그려요 */
-    s += outfitClothesSVG(outfitArt);
+    /* 👗 옷을 입은 날 — 기본 나시·팬티 대신 그 옷을 몸 위에 그려요 (v11: 앉은 자세도 clothes 가 pose 로 받아요) */
+    s += outfitClothesSVG(outfitArt, pose);
   } else {
     /* 기본옷 — 색깔 없는 깔끔한 하얀 나시+팬티 */
     s += '<g class="seowoo-default-outfit">';
-    /* 팬티 (하얀색 · 슬레이트 테두리) */
-    s += '<path d="M 38 127 L 82 127 L 80 139 Q 71 143 63 138 Q 60 136 57 138 Q 49 143 40 139 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.4" stroke-linejoin="round"/>';
-    s += '<path d="M 40 130 Q 60 135 80 130" fill="none" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>';
+    if (pose === 'sit') {
+      /* 앉은 팬티 — 둥글게 모인 엉덩이에 맞춰 */
+      s += '<path d="M 41 126 L 79 126 L 78 137 Q 70 142 62 138 Q 60 136.6 58 138 Q 50 142 42 137 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 43 130 Q 60 134.5 77 130" fill="none" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>';
+    } else {
+      /* 팬티 (하얀색 · 슬레이트 테두리) */
+      s += '<path d="M 38 127 L 82 127 L 80 139 Q 71 143 63 138 Q 60 136 57 138 Q 49 143 40 139 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.4" stroke-linejoin="round"/>';
+      s += '<path d="M 40 130 Q 60 135 80 130" fill="none" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>';
+    }
     /* 나시티 (하얀색 · 슬레이트 테두리) */
     s += '<path d="M 43 101 L 50 100 Q 60 105 70 100 L 77 101 L 83 128 Q 60 135 37 128 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.6" stroke-linejoin="round"/>';
     /* 가슴의 작은 하트 (하얀 포인트 · 슬레이트 선) */
     s += '<path d="M 51 114 C 48 111 45 109 46.5 106.6 C 48 104.6 50.5 105.8 51 107.6 C 51.5 105.8 54 104.6 55.5 106.6 C 57 109 54 111 51 114 Z" fill="#FFFFFF" stroke="#A5B4C4" stroke-width="1.6" stroke-linejoin="round"/>';
+    if (pose === 'sit') s += seowooSitKneesSVG();
     s += '</g>';
   }
   if (back) {
@@ -5804,8 +5964,13 @@ function seowooSVG(){
    - 방 배치(translate(436,314) 기준 그대로) · 상점 썸네일(viewBox 430 309 112 103) · 엄마 모드 상점 편집 · 그림 도감 모두 이 함수를 써요.
    - 발밑 그림자 없음. 흰 털/얼굴/몸통은 불투명(alpha=255), 바깥 흰 배경만 alpha=0. */
 var SATANG_IMG_DATA_URL = 'data:image/png;base64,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';
-function satangSVG(){
-  return '<g transform="translate(436,314)"><image href="' + SATANG_IMG_DATA_URL + '" x="0" y="1" width="100" height="89" preserveAspectRatio="xMidYMid meet"/></g>';
+function satangSVG(opts){
+  /* v11: opts = { pose:'stand'|'lie', back:true } — 눕기=돌려 눕기, 뒤돌기=좌우반전 */
+  opts = opts || {};
+  var inner = '<image href="' + SATANG_IMG_DATA_URL + '" x="0" y="1" width="100" height="89" preserveAspectRatio="xMidYMid meet"/>';
+  if (opts.back) inner = '<g transform="translate(100,0) scale(-1,1)">' + inner + '</g>';
+  if (opts.pose === 'lie') inner = '<g transform="translate(0 -6) rotate(-90 50 45)">' + inner + '</g>';
+  return '<g transform="translate(436,314)">' + inner + '</g>';
 }
 
 function emojiSticker(emoji, x, y, size){
@@ -7239,10 +7404,15 @@ HAIR_CATALOG_DEFS.forEach(function(h){
 
 /* ---------- 👨‍👩‍👧 캐릭터 그림 도감 (6종) — 꼬마 서우·사탕이와 같은 그림체의 가족·친구·선생님 ----------
    - group:'char'(캐릭터) · cat:'pet'(상점 캐릭터 카테고리) · zone:'floor' · 기준점은 아래 가운데(w/2, h) ---------- */
-function charFaceBits(cx, cy, eyeDx, eyeR, blushDx){
+function charFaceBits(cx, cy, eyeDx, eyeR, blushDx, closed){
   var s = '';
-  s += '<circle cx="' + (cx - eyeDx) + '" cy="' + cy + '" r="' + eyeR + '" fill="#3B2618"/><circle cx="' + (cx + eyeDx) + '" cy="' + cy + '" r="' + eyeR + '" fill="#3B2618"/>';
-  s += '<circle cx="' + (cx - eyeDx + 1.1) + '" cy="' + (cy - 1.1) + '" r="' + (eyeR * 0.32) + '" fill="#FFFFFF" opacity=".9"/><circle cx="' + (cx + eyeDx + 1.1) + '" cy="' + (cy - 1.1) + '" r="' + (eyeR * 0.32) + '" fill="#FFFFFF" opacity=".9"/>';
+  if (closed) {
+    /* 🛏️ 누운 자세 — 지그시 감은 눈 */
+    s += '<path d="M ' + (cx - eyeDx - eyeR * 1.1) + ' ' + (cy + eyeR * 0.15) + ' Q ' + (cx - eyeDx) + ' ' + (cy + eyeR * 1.5) + ' ' + (cx - eyeDx + eyeR * 1.1) + ' ' + (cy + eyeR * 0.15) + ' M ' + (cx + eyeDx - eyeR * 1.1) + ' ' + (cy + eyeR * 0.15) + ' Q ' + (cx + eyeDx) + ' ' + (cy + eyeR * 1.5) + ' ' + (cx + eyeDx + eyeR * 1.1) + ' ' + (cy + eyeR * 0.15) + '" fill="none" stroke="#3B2618" stroke-width="3" stroke-linecap="round"/>';
+  } else {
+    s += '<circle cx="' + (cx - eyeDx) + '" cy="' + cy + '" r="' + eyeR + '" fill="#3B2618"/><circle cx="' + (cx + eyeDx) + '" cy="' + cy + '" r="' + eyeR + '" fill="#3B2618"/>';
+    s += '<circle cx="' + (cx - eyeDx + 1.1) + '" cy="' + (cy - 1.1) + '" r="' + (eyeR * 0.32) + '" fill="#FFFFFF" opacity=".9"/><circle cx="' + (cx + eyeDx + 1.1) + '" cy="' + (cy - 1.1) + '" r="' + (eyeR * 0.32) + '" fill="#FFFFFF" opacity=".9"/>';
+  }
   s += '<path d="M ' + (cx - 5.2) + ' ' + (cy + 9) + ' Q ' + (cx - 2.6) + ' ' + (cy + 13.4) + ' ' + cx + ' ' + (cy + 10.4) + ' Q ' + (cx + 2.6) + ' ' + (cy + 13.4) + ' ' + (cx + 5.2) + ' ' + (cy + 9) + '" fill="none" stroke="#6E4030" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
   s += '<ellipse cx="' + (cx - blushDx) + '" cy="' + (cy + 5.5) + '" rx="5.2" ry="3.3" fill="#F6A3A0" opacity=".55"/><ellipse cx="' + (cx + blushDx) + '" cy="' + (cy + 5.5) + '" rx="5.2" ry="3.3" fill="#F6A3A0" opacity=".55"/>';
   return s;
@@ -7256,89 +7426,168 @@ function charGlassesBits(cx, cy, r, color){
 function charHeadSVG(){
   return '<path d="M 52 22 C 74 22 89 34 90 55 C 91 78 74 94 52 94 C 30 94 13 78 14 55 C 15 34 30 22 52 22 Z" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.6"/>';
 }
+/* 🎭 캐릭터 자세 옵션 — opts = { pose:'stand'|'sit'|'lie', back:true|false } */
+function charPoseOpts(opts){
+  opts = opts || {};
+  var pose = (opts.pose === 'sit' || opts.pose === 'lie') ? opts.pose : 'stand';
+  return { pose: pose, sit: pose === 'sit', lie: pose === 'lie', back: !!opts.back };
+}
+/* 🛏️ 눕기 — 서 있는 모습을 기준점(ax, ay)에서 -90° 돌려 가로로 눕히고 몸의 아래가 기준점(발밑)에 닿게 */
+function charLieWrapSVG(s, art){
+  var L = CHAR_POSE_LOCAL[art];
+  if (!L) return s;
+  var dx = L.ay - (L.y1 + L.y2) / 2;
+  var dy = -(L.ax - L.x1);
+  return '<g transform="translate(' + fmtNum(dx) + ' ' + fmtNum(dy) + ') rotate(-90 ' + L.ax + ' ' + L.ay + ')">' + s + '</g>';
+}
 
 /* 👩 엄마 — 긴 갈색 머리 · 핑크 블라우스 · 보라 스커트 · 노란 꽃 머리핀 */
-function charMomSVG(){
-  var s = ''; /* 발밑 그림자 없음 */
+function charMomSVG(opts){
+  var o = charPoseOpts(opts), s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 52 14 C 24 14 10 32 11 58 C 11 74 7 96 12 114 C 15 124 26 128 34 122 L 34 60 L 70 60 L 70 122 C 78 128 89 124 92 114 C 97 96 93 74 93 58 C 94 32 80 14 52 14 Z" fill="#7A4E31" stroke="#5A3520" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += '<rect x="39" y="126" width="10" height="20" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="20" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  s += '<ellipse cx="42" cy="147" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/>';
-  s += '<path d="M 30 118 L 74 118 L 82 138 Q 52 146 22 138 Z" fill="#8E7CC3" stroke="#5F4E93" stroke-width="2.6" stroke-linejoin="round"/>';
+  if (o.sit) {
+    /* 앉은 다리 — 치마 밑으로 구두만 살짝 */
+    s += '<ellipse cx="42" cy="145" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/><ellipse cx="62" cy="145" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/>';
+  } else {
+    s += '<rect x="39" y="126" width="10" height="20" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="20" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+    s += '<ellipse cx="42" cy="147" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/>';
+  }
+  if (o.sit) s += '<path d="M 31 115 L 73 115 L 85 134 Q 52 145 19 134 Z" fill="#8E7CC3" stroke="#5F4E93" stroke-width="2.6" stroke-linejoin="round"/>';
+  else s += '<path d="M 30 118 L 74 118 L 82 138 Q 52 146 22 138 Z" fill="#8E7CC3" stroke="#5F4E93" stroke-width="2.6" stroke-linejoin="round"/>';
   s += '<path d="M 42 121 L 38 140 M 62 121 L 66 140" fill="none" stroke="#7563B0" stroke-width="1.8" stroke-linecap="round"/>';
   s += '<rect x="19" y="97" width="14" height="26" rx="7" fill="#F59BB0" stroke="#C06A82" stroke-width="2.4"/><rect x="71" y="97" width="14" height="26" rx="7" fill="#F59BB0" stroke="#C06A82" stroke-width="2.4"/>';
   s += '<circle cx="26" cy="123" r="6.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><circle cx="78" cy="123" r="6.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<path d="M 35 92 L 69 92 L 74 121 L 30 121 Z" fill="#F59BB0" stroke="#C06A82" stroke-width="2.6" stroke-linejoin="round"/>';
   s += '<path d="M 52 94 L 42 91 L 47 101 Z" fill="#FFFFFF" stroke="#D7A986" stroke-width="1.8" stroke-linejoin="round"/><path d="M 52 94 L 62 91 L 57 101 Z" fill="#FFFFFF" stroke="#D7A986" stroke-width="1.8" stroke-linejoin="round"/>';
   s += '<circle cx="52" cy="108" r="2.2" fill="#FFFFFF"/><circle cx="52" cy="115" r="2.2" fill="#FFFFFF"/>';
-  s += charHeadSVG();
-  s += charFaceBits(52, 60, 15, 4, 25);
-  s += '<path d="M 13 56 C 12 28 30 15 52 15 C 74 15 92 28 91 56 C 86 43 79 36 70 34 C 65 42 58 44 52 37 C 46 44 39 44 34 35 C 25 37 18 44 13 56 Z" fill="#7A4E31" stroke="#5A3520" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += '<circle cx="79" cy="39" r="4.4" fill="#FFD45E" stroke="#D99A1F" stroke-width="2"/><circle cx="79" cy="39" r="1.7" fill="#F27A70"/>';
+  if (o.back) {
+    /* 🔄 뒤돌기 — 얼굴 자리를 덮는 긴 뒷머리 */
+    s += '<path d="M 52 15 C 27 15 12 32 12 58 C 12 82 24 96 38 99 L 66 99 C 80 96 92 82 92 58 C 92 32 77 15 52 15 Z" fill="#7A4E31" stroke="#5A3520" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += '<path d="M 52 17 L 52 98" stroke="#5A3520" stroke-width="2" opacity=".45"/>';
+    s += '<path d="M 29 48 Q 39 28 58 25" fill="none" stroke="#96613C" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>';
+  } else {
+    s += charHeadSVG();
+    s += charFaceBits(52, 60, 15, 4, 25, o.lie);
+    s += '<path d="M 13 56 C 12 28 30 15 52 15 C 74 15 92 28 91 56 C 86 43 79 36 70 34 C 65 42 58 44 52 37 C 46 44 39 44 34 35 C 25 37 18 44 13 56 Z" fill="#7A4E31" stroke="#5A3520" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += '<circle cx="79" cy="39" r="4.4" fill="#FFD45E" stroke="#D99A1F" stroke-width="2"/><circle cx="79" cy="39" r="1.7" fill="#F27A70"/>';
+  }
+  if (o.lie) s = charLieWrapSVG(s, 'char_mom');
   return s;
 }
 
 /* 👨 아빠 — 짧은 진갈색 머리 · 하늘색 셔츠 · 주황 넥타이 · 남색 바지 */
-function charDadSVG(){
-  var s = ''; /* 발밑 그림자 없음 */
+function charDadSVG(opts){
+  var o = charPoseOpts(opts), s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 16 52 C 15 26 32 14 52 14 C 72 14 89 26 88 52 Z" fill="#4A3628" stroke="#2E231B" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += '<rect x="36" y="118" width="15" height="28" rx="7" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/><rect x="53" y="118" width="15" height="28" rx="7" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/>';
-  s += '<ellipse cx="42" cy="147" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/>';
+  if (o.sit) {
+    /* 앉은 다리 — 무릎을 앞으로 굽힌 남색 바지 + 구두 */
+    s += '<rect x="35" y="113" width="17" height="27" rx="8.5" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/>';
+    s += '<rect x="52" y="113" width="17" height="27" rx="8.5" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/>';
+    s += '<ellipse cx="43.5" cy="144" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/><ellipse cx="60.5" cy="144" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/>';
+  } else {
+    s += '<rect x="36" y="118" width="15" height="28" rx="7" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/><rect x="53" y="118" width="15" height="28" rx="7" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/>';
+    s += '<ellipse cx="42" cy="147" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/>';
+  }
   s += '<rect x="17" y="94" width="15" height="26" rx="7.5" fill="#8FC7EB" stroke="#4E86B0" stroke-width="2.4"/><rect x="72" y="94" width="15" height="26" rx="7.5" fill="#8FC7EB" stroke="#4E86B0" stroke-width="2.4"/>';
   s += '<circle cx="24.5" cy="122" r="6.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><circle cx="79.5" cy="122" r="6.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<path d="M 32 88 L 72 88 L 77 122 L 27 122 Z" fill="#8FC7EB" stroke="#4E86B0" stroke-width="2.6" stroke-linejoin="round"/>';
   s += '<path d="M 42 88 L 52 99 L 62 88 Z" fill="#FFFFFF" stroke="#4E86B0" stroke-width="2.2" stroke-linejoin="round"/>';
   s += '<path d="M 52 96 L 57 102 L 52 118 L 47 102 Z" fill="#F5A23C" stroke="#C4721E" stroke-width="1.8" stroke-linejoin="round"/>';
   s += '<rect x="66" y="104" width="7" height="9" rx="2" fill="none" stroke="#4E86B0" stroke-width="1.8"/>';
-  s += charHeadSVG();
-  s += charFaceBits(52, 58, 15, 4, 25);
-  s += '<path d="M 14 54 C 13 28 31 15 52 15 C 73 15 91 28 90 54 C 87 42 80 35 71 33 L 65 41 L 57 31 L 50 40 L 42 31 L 35 40 L 29 34 C 22 37 17 45 14 54 Z" fill="#4A3628" stroke="#2E231B" stroke-width="2.8" stroke-linejoin="round"/>';
+  if (o.back) {
+    /* 🔄 뒤돌기 — 짧은 뒷머리 */
+    s += '<path d="M 52 12 C 28 12 15 26 15 50 C 15 69 21 82 31 90 L 73 90 C 83 82 89 69 89 50 C 89 26 76 12 52 12 Z" fill="#4A3628" stroke="#2E231B" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += '<path d="M 29 46 Q 38 27 56 22" fill="none" stroke="#6B503C" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>';
+    s += '<path d="M 26 78 Q 52 88 78 78" fill="none" stroke="#2E231B" stroke-width="2" stroke-linecap="round" opacity=".5"/>';
+  } else {
+    s += charHeadSVG();
+    s += charFaceBits(52, 58, 15, 4, 25, o.lie);
+    s += '<path d="M 14 54 C 13 28 31 15 52 15 C 73 15 91 28 90 54 C 87 42 80 35 71 33 L 65 41 L 57 31 L 50 40 L 42 31 L 35 40 L 29 34 C 22 37 17 45 14 54 Z" fill="#4A3628" stroke="#2E231B" stroke-width="2.8" stroke-linejoin="round"/>';
+  }
+  if (o.lie) s = charLieWrapSVG(s, 'char_dad');
   return s;
 }
 
 /* 👵 할머니 — 회색 머리 번 · 동그란 안경 · 라벤더 카디건 · 베이지 스커트 */
-function charGrandmaSVG(){
-  var s = ''; /* 발밑 그림자 없음 */
+function charGrandmaSVG(opts){
+  var o = charPoseOpts(opts), s = ''; /* 발밑 그림자 없음 */
   s += '<circle cx="52" cy="13" r="14" fill="#D9D3CF" stroke="#9B939A" stroke-width="2.8"/><path d="M 43 13 Q 52 6 61 13" fill="none" stroke="#B5AFB6" stroke-width="2.2" stroke-linecap="round"/>';
   s += '<path d="M 52 18 C 23 18 9 36 11 58 C 12 74 19 84 26 86 L 78 86 C 85 84 92 74 93 58 C 95 36 81 18 52 18 Z" fill="#D9D3CF" stroke="#9B939A" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += '<rect x="39" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  s += '<ellipse cx="42" cy="146" rx="10" ry="5" fill="#8A6B4F" stroke="#5E4A36" stroke-width="2.2"/><ellipse cx="62" cy="146" rx="10" ry="5" fill="#8A6B4F" stroke="#5E4A36" stroke-width="2.2"/>';
-  s += '<path d="M 32 116 L 72 116 L 83 140 Q 52 148 21 140 Z" fill="#E7C9A8" stroke="#B98F62" stroke-width="2.6" stroke-linejoin="round"/>';
+  if (o.sit) {
+    /* 앉은 다리 — 스커트 밑으로 단정한 구두 */
+    s += '<ellipse cx="42" cy="144" rx="10" ry="5" fill="#8A6B4F" stroke="#5E4A36" stroke-width="2.2"/><ellipse cx="62" cy="144" rx="10" ry="5" fill="#8A6B4F" stroke="#5E4A36" stroke-width="2.2"/>';
+  } else {
+    s += '<rect x="39" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+    s += '<ellipse cx="42" cy="146" rx="10" ry="5" fill="#8A6B4F" stroke="#5E4A36" stroke-width="2.2"/><ellipse cx="62" cy="146" rx="10" ry="5" fill="#8A6B4F" stroke="#5E4A36" stroke-width="2.2"/>';
+  }
+  if (o.sit) s += '<path d="M 32 114 L 72 114 L 84 133 Q 52 144 20 133 Z" fill="#E7C9A8" stroke="#B98F62" stroke-width="2.6" stroke-linejoin="round"/>';
+  else s += '<path d="M 32 116 L 72 116 L 83 140 Q 52 148 21 140 Z" fill="#E7C9A8" stroke="#B98F62" stroke-width="2.6" stroke-linejoin="round"/>';
   s += '<path d="M 42 120 L 38 140 M 62 120 L 66 140" fill="none" stroke="#C9A680" stroke-width="1.8" stroke-linecap="round"/>';
   s += '<path d="M 36 90 L 68 90 L 72 118 L 32 118 Z" fill="#FFF3E0" stroke="#C9A680" stroke-width="2.2" stroke-linejoin="round"/>';
   s += '<path d="M 36 90 L 26 96 L 22 116 L 34 121 L 41 94 Z" fill="#C7B0E8" stroke="#8E79BD" stroke-width="2.4" stroke-linejoin="round"/><path d="M 68 90 L 78 96 L 82 116 L 70 121 L 63 94 Z" fill="#C7B0E8" stroke="#8E79BD" stroke-width="2.4" stroke-linejoin="round"/>';
   s += '<rect x="16" y="96" width="15" height="25" rx="7.5" fill="#C7B0E8" stroke="#8E79BD" stroke-width="2.4"/><rect x="73" y="96" width="15" height="25" rx="7.5" fill="#C7B0E8" stroke="#8E79BD" stroke-width="2.4"/>';
   s += '<circle cx="23.5" cy="123" r="6.2" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><circle cx="80.5" cy="123" r="6.2" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  s += charHeadSVG();
-  s += charFaceBits(52, 60, 15, 4, 25);
-  s += '<path d="M 13 58 C 10 34 28 18 52 18 C 76 18 94 34 91 58 C 87 46 80 40 71 38 C 60 34 44 34 33 38 C 24 40 17 46 13 58 Z" fill="#D9D3CF" stroke="#9B939A" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += charGlassesBits(52, 60, 11.5, '#8A6B4F');
+  if (o.back) {
+    /* 🔄 뒤돌기 — 회색 뒷머리 (위의 번과 이어져요) */
+    s += '<path d="M 52 17 C 27 17 12 35 12 58 C 12 79 25 93 40 96 L 64 96 C 79 93 92 79 92 58 C 92 35 77 17 52 17 Z" fill="#D9D3CF" stroke="#9B939A" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += '<path d="M 28 48 Q 38 28 58 25" fill="none" stroke="#F0ECE9" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>';
+    s += '<path d="M 52 20 L 52 95" stroke="#B5AFB6" stroke-width="2" opacity=".6"/>';
+  } else {
+    s += charHeadSVG();
+    s += charFaceBits(52, 60, 15, 4, 25, o.lie);
+    s += '<path d="M 13 58 C 10 34 28 18 52 18 C 76 18 94 34 91 58 C 87 46 80 40 71 38 C 60 34 44 34 33 38 C 24 40 17 46 13 58 Z" fill="#D9D3CF" stroke="#9B939A" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += charGlassesBits(52, 60, 11.5, '#8A6B4F');
+  }
+  if (o.lie) s = charLieWrapSVG(s, 'char_grandma');
   return s;
 }
 
 /* 🧒 단짝 친구 — 짧은 갈색 머리 · 노란 후드티 · 청록 반바지 · 흰 운동화 */
-function charFriendSVG(){
-  var s = ''; /* 발밑 그림자 없음 */
+function charFriendSVG(opts){
+  var o = charPoseOpts(opts), s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 43 10 C 20 10 10 26 12 45 C 13 56 15 63 19 66 L 67 66 C 71 63 73 56 74 45 C 76 26 66 10 43 10 Z" fill="#A8643A" stroke="#7A4524" stroke-width="2.6" stroke-linejoin="round"/>';
-  s += '<rect x="31" y="94" width="9" height="17" rx="4.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/><rect x="46" y="94" width="9" height="17" rx="4.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/>';
-  s += '<ellipse cx="34.5" cy="114" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/><ellipse cx="51.5" cy="114" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/>';
-  s += '<path d="M 27 88 L 59 88 L 61 101 L 46 101 L 43 95 L 40 101 L 25 101 Z" fill="#7FC8C0" stroke="#3F8E86" stroke-width="2.4" stroke-linejoin="round"/>';
+  if (o.sit) {
+    /* 앉은 다리 — 반바지 밑으로 모인 무릎 + 흰 운동화 */
+    s += '<ellipse cx="34.5" cy="103" rx="8.5" ry="7" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/>';
+    s += '<ellipse cx="51.5" cy="103" rx="8.5" ry="7" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/>';
+    s += '<ellipse cx="34.5" cy="113.6" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/><ellipse cx="51.5" cy="113.6" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/>';
+  } else {
+    s += '<rect x="31" y="94" width="9" height="17" rx="4.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/><rect x="46" y="94" width="9" height="17" rx="4.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/>';
+    s += '<ellipse cx="34.5" cy="114" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/><ellipse cx="51.5" cy="114" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/>';
+  }
+  if (o.sit) s += '<path d="M 27 87 L 59 87 L 61 99 Q 51 104 43 100 L 43 96 L 43 100 Q 35 104 25 99 Z" fill="#7FC8C0" stroke="#3F8E86" stroke-width="2.4" stroke-linejoin="round"/>';
+  else s += '<path d="M 27 88 L 59 88 L 61 101 L 46 101 L 43 95 L 40 101 L 25 101 Z" fill="#7FC8C0" stroke="#3F8E86" stroke-width="2.4" stroke-linejoin="round"/>';
   s += '<rect x="12" y="68" width="12" height="22" rx="6" fill="#FFD86B" stroke="#C99B2E" stroke-width="2.2"/><rect x="62" y="68" width="12" height="22" rx="6" fill="#FFD86B" stroke="#C99B2E" stroke-width="2.2"/>';
   s += '<circle cx="18" cy="92" r="5.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/><circle cx="68" cy="92" r="5.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/>';
   s += '<path d="M 25 64 L 61 64 L 65 91 L 21 91 Z" fill="#FFD86B" stroke="#C99B2E" stroke-width="2.5" stroke-linejoin="round"/>';
   s += '<path d="M 34 80 L 52 80 L 50 88 L 36 88 Z" fill="#FFE38F" stroke="#C99B2E" stroke-width="1.8" stroke-linejoin="round"/>';
   s += '<path d="M 39 66 L 39 74 M 47 66 L 47 74" fill="none" stroke="#C99B2E" stroke-width="2" stroke-linecap="round"/>';
-  s += '<path d="M 43 16 C 61 16 73 27 73 44 C 73 60 60 72 43 72 C 26 72 13 60 13 44 C 13 27 25 16 43 16 Z" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.4"/>';
-  s += charFaceBits(43, 46, 13, 3.6, 21);
-  s += '<path d="M 13 44 C 12 24 26 11 43 11 C 61 11 75 24 74 44 C 70 34 64 28 58 26 L 52 35 L 45 25 L 38 34 L 31 26 C 24 29 17 34 13 44 Z" fill="#A8643A" stroke="#7A4524" stroke-width="2.6" stroke-linejoin="round"/>';
+  if (o.back) {
+    /* 🔄 뒤돌기 — 짧은 갈색 뒷머리 */
+    s += '<path d="M 43 12 C 22 12 12 28 12 46 C 12 60 20 70 30 74 L 56 74 C 66 70 74 60 74 46 C 74 28 64 12 43 12 Z" fill="#A8643A" stroke="#7A4524" stroke-width="2.6" stroke-linejoin="round"/>';
+    s += '<path d="M 26 44 Q 32 27 48 22" fill="none" stroke="#C98252" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>';
+  } else {
+    s += '<path d="M 43 16 C 61 16 73 27 73 44 C 73 60 60 72 43 72 C 26 72 13 60 13 44 C 13 27 25 16 43 16 Z" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.4"/>';
+    s += charFaceBits(43, 46, 13, 3.6, 21, o.lie);
+    s += '<path d="M 13 44 C 12 24 26 11 43 11 C 61 11 75 24 74 44 C 70 34 64 28 58 26 L 52 35 L 45 25 L 38 34 L 31 26 C 24 29 17 34 13 44 Z" fill="#A8643A" stroke="#7A4524" stroke-width="2.6" stroke-linejoin="round"/>';
+  }
+  if (o.lie) s = charLieWrapSVG(s, 'char_friend');
   return s;
 }
 
 /* 👨‍🏫 남자 선생님 — 단정한 갈색 머리 · 안경 · 갈색 블레이저 · 주황 넥타이 · 초록 책 */
-function charTeacherMSVG(){
-  var s = ''; /* 발밑 그림자 없음 */
+function charTeacherMSVG(opts){
+  var o = charPoseOpts(opts), s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 16 52 C 15 26 32 14 52 14 C 72 14 89 26 88 52 Z" fill="#4B3B30" stroke="#2A201A" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += '<rect x="36" y="116" width="15" height="30" rx="7" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/><rect x="53" y="116" width="15" height="30" rx="7" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/>';
-  s += '<ellipse cx="42" cy="147" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/>';
+  if (o.sit) {
+    /* 앉은 다리 — 무릎을 앞으로 굽힌 곤색 바지 + 구두 */
+    s += '<rect x="35" y="112" width="17" height="27" rx="8.5" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/>';
+    s += '<rect x="52" y="112" width="17" height="27" rx="8.5" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/>';
+    s += '<ellipse cx="43.5" cy="143" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/><ellipse cx="60.5" cy="143" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/>';
+  } else {
+    s += '<rect x="36" y="116" width="15" height="30" rx="7" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/><rect x="53" y="116" width="15" height="30" rx="7" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/>';
+    s += '<ellipse cx="42" cy="147" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/>';
+  }
   s += '<rect x="16" y="94" width="15" height="26" rx="7.5" fill="#9A7B5C" stroke="#6A523B" stroke-width="2.4"/><rect x="73" y="94" width="15" height="26" rx="7.5" fill="#9A7B5C" stroke="#6A523B" stroke-width="2.4"/>';
   s += '<circle cx="23.5" cy="122" r="6.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><circle cx="80.5" cy="122" r="6.4" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<path d="M 30 88 L 74 88 L 79 124 L 25 124 Z" fill="#9A7B5C" stroke="#6A523B" stroke-width="2.6" stroke-linejoin="round"/>';
@@ -7346,36 +7595,67 @@ function charTeacherMSVG(){
   s += '<path d="M 52 96 L 56 102 L 52 116 L 48 102 Z" fill="#E8963E" stroke="#B56A20" stroke-width="1.8" stroke-linejoin="round"/>';
   s += '<path d="M 42 88 L 35 103 M 62 88 L 69 103" fill="none" stroke="#6A523B" stroke-width="2.2" stroke-linecap="round"/>';
   s += '<circle cx="52" cy="116" r="2" fill="#6A523B"/>';
-  s += '<g transform="rotate(-10 82 124)"><rect x="71" y="115" width="25" height="18" rx="3.5" fill="#8CCB8A" stroke="#4F8577" stroke-width="2.2"/><rect x="76" y="119" width="15" height="4" rx="2" fill="#FFFFFF" opacity=".85"/><path d="M 74 117 L 74 131" stroke="#4F8577" stroke-width="2" stroke-linecap="round"/></g>';
-  s += charHeadSVG();
-  s += charFaceBits(52, 58, 15, 4, 25);
-  s += '<path d="M 14 54 C 13 27 31 14 52 14 C 73 14 91 27 90 54 C 86 40 78 33 68 32 C 56 30 40 32 30 38 C 23 42 17 47 14 54 Z" fill="#4B3B30" stroke="#2A201A" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += charGlassesBits(52, 58, 11, '#5B4636');
+  if (o.back) {
+    /* 🔄 뒤돌기 — 단정한 뒷머리 */
+    s += '<path d="M 52 12 C 28 12 15 26 15 50 C 15 69 21 82 31 90 L 73 90 C 83 82 89 69 89 50 C 89 26 76 12 52 12 Z" fill="#4B3B30" stroke="#2A201A" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += '<path d="M 29 46 Q 38 27 56 22" fill="none" stroke="#6E5A4A" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>';
+    s += '<path d="M 52 20 L 52 42" stroke="#2A201A" stroke-width="2" stroke-linecap="round" opacity=".5"/>';
+  } else {
+    s += '<g transform="rotate(-10 82 124)"><rect x="71" y="115" width="25" height="18" rx="3.5" fill="#8CCB8A" stroke="#4F8577" stroke-width="2.2"/><rect x="76" y="119" width="15" height="4" rx="2" fill="#FFFFFF" opacity=".85"/><path d="M 74 117 L 74 131" stroke="#4F8577" stroke-width="2" stroke-linecap="round"/></g>';
+    s += charHeadSVG();
+    s += charFaceBits(52, 58, 15, 4, 25, o.lie);
+    s += '<path d="M 14 54 C 13 27 31 14 52 14 C 73 14 91 27 90 54 C 86 40 78 33 68 32 C 56 30 40 32 30 38 C 23 42 17 47 14 54 Z" fill="#4B3B30" stroke="#2A201A" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += charGlassesBits(52, 58, 11, '#5B4636');
+  }
+  if (o.lie) s = charLieWrapSVG(s, 'char_teacher_m');
   return s;
 }
 
 /* 👩‍🏫 여자 선생님 — 포니테일 · 민트 카디건 · 네이비 스커트 · 빨간 책 */
-function charTeacherFSVG(){
-  var s = ''; /* 발밑 그림자 없음 */
+function charTeacherFSVG(opts){
+  var o = charPoseOpts(opts), s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 80 38 C 99 42 104 66 97 88 C 93 99 84 104 79 99 C 90 82 88 58 74 48 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
   s += '<circle cx="83" cy="44" r="5.2" fill="#FFD45E" stroke="#D99A1F" stroke-width="2"/>';
   s += '<path d="M 52 16 C 26 16 12 32 13 56 C 13 68 18 76 24 80 L 80 80 C 86 76 91 68 91 56 C 92 32 78 16 52 16 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
-  s += '<rect x="39" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  s += '<ellipse cx="42" cy="147" rx="10" ry="5" fill="#3D4351" stroke="#232733" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10" ry="5" fill="#3D4351" stroke="#232733" stroke-width="2.2"/>';
-  s += '<path d="M 32 116 L 72 116 L 83 140 Q 52 148 21 140 Z" fill="#5B6E8C" stroke="#38475E" stroke-width="2.6" stroke-linejoin="round"/>';
+  if (o.sit) {
+    /* 앉은 다리 — 스커트 밑으로 단정한 구두 */
+    s += '<ellipse cx="42" cy="144" rx="10" ry="5" fill="#3D4351" stroke="#232733" stroke-width="2.2"/><ellipse cx="62" cy="144" rx="10" ry="5" fill="#3D4351" stroke="#232733" stroke-width="2.2"/>';
+  } else {
+    s += '<rect x="39" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+    s += '<ellipse cx="42" cy="147" rx="10" ry="5" fill="#3D4351" stroke="#232733" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10" ry="5" fill="#3D4351" stroke="#232733" stroke-width="2.2"/>';
+  }
+  if (o.sit) s += '<path d="M 32 114 L 72 114 L 84 133 Q 52 144 20 133 Z" fill="#5B6E8C" stroke="#38475E" stroke-width="2.6" stroke-linejoin="round"/>';
+  else s += '<path d="M 32 116 L 72 116 L 83 140 Q 52 148 21 140 Z" fill="#5B6E8C" stroke="#38475E" stroke-width="2.6" stroke-linejoin="round"/>';
   s += '<path d="M 42 120 L 38 140 M 62 120 L 66 140" fill="none" stroke="#4A5B76" stroke-width="1.8" stroke-linecap="round"/>';
   s += '<path d="M 36 90 L 68 90 L 72 118 L 32 118 Z" fill="#FFF6E8" stroke="#C9A680" stroke-width="2.2" stroke-linejoin="round"/>';
   s += '<path d="M 36 90 L 26 96 L 22 116 L 34 121 L 41 94 Z" fill="#9AD4B5" stroke="#4F8577" stroke-width="2.4" stroke-linejoin="round"/><path d="M 68 90 L 78 96 L 82 116 L 70 121 L 63 94 Z" fill="#9AD4B5" stroke="#4F8577" stroke-width="2.4" stroke-linejoin="round"/>';
   s += '<rect x="16" y="96" width="15" height="25" rx="7.5" fill="#9AD4B5" stroke="#4F8577" stroke-width="2.4"/><rect x="73" y="96" width="15" height="25" rx="7.5" fill="#9AD4B5" stroke="#4F8577" stroke-width="2.4"/>';
   s += '<circle cx="23.5" cy="123" r="6.2" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><circle cx="80.5" cy="123" r="6.2" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  s += '<g transform="rotate(9 24 124)"><rect x="12" y="116" width="25" height="18" rx="3.5" fill="#F27A70" stroke="#B93B35" stroke-width="2.2"/><rect x="17" y="120" width="15" height="4" rx="2" fill="#FFFFFF" opacity=".85"/><path d="M 15 118 L 15 132" stroke="#B93B35" stroke-width="2" stroke-linecap="round"/></g>';
-  s += charHeadSVG();
-  s += charFaceBits(52, 60, 15, 4, 25);
-  s += '<path d="M 13 56 C 12 27 30 15 52 15 C 74 15 92 27 91 56 C 87 43 80 36 70 34 C 64 42 56 44 50 36 C 44 44 36 44 32 35 C 24 38 17 45 13 56 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
+  if (o.back) {
+    /* 🔄 뒤돌기 — 포니테일이 보이는 뒷머리 */
+    s += '<path d="M 52 16 C 27 16 13 33 13 57 C 13 80 26 94 42 96 L 62 96 C 78 94 91 80 91 57 C 91 33 77 16 52 16 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
+    s += '<path d="M 29 46 Q 38 27 56 22" fill="none" stroke="#7A5A40" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>';
+    s += '<path d="M 52 20 L 52 95" stroke="#3B2718" stroke-width="2" opacity=".4"/>';
+  } else {
+    s += '<g transform="rotate(9 24 124)"><rect x="12" y="116" width="25" height="18" rx="3.5" fill="#F27A70" stroke="#B93B35" stroke-width="2.2"/><rect x="17" y="120" width="15" height="4" rx="2" fill="#FFFFFF" opacity=".85"/><path d="M 15 118 L 15 132" stroke="#B93B35" stroke-width="2" stroke-linecap="round"/></g>';
+    s += charHeadSVG();
+    s += charFaceBits(52, 60, 15, 4, 25, o.lie);
+    s += '<path d="M 13 56 C 12 27 30 15 52 15 C 74 15 92 27 91 56 C 87 43 80 36 70 34 C 64 42 56 44 50 36 C 44 44 36 44 32 35 C 24 38 17 45 13 56 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
+  }
+  if (o.lie) s = charLieWrapSVG(s, 'char_teacher_f');
   return s;
 }
 /* 어른 캐릭터 5종은 서우(__seowoo 120×160)·단짝 친구(86×124)보다 약 17% 더 큰 125×187 (scale 1.19872 — 기준점은 발밑 가운데 그대로) */
 var CHAR_ADULT_SCALE = 1.19872;
+/* 🎭 자세 계산용 로컬 좌표 — 기준점(ax, ay)과 서 있을 때 몸 범위(x1~x2, y1~y2) */
+var CHAR_POSE_LOCAL = {
+  char_mom:       { ax: 52, ay: 156, x1: 11, x2: 93, y1: 14, y2: 152 },
+  char_dad:       { ax: 52, ay: 156, x1: 14, x2: 90, y1: 14, y2: 152 },
+  char_grandma:   { ax: 52, ay: 156, x1: 11, x2: 93, y1: -1, y2: 151 },
+  char_friend:    { ax: 43, ay: 124, x1: 12, x2: 74, y1: 10, y2: 119 },
+  char_teacher_m: { ax: 52, ay: 156, x1: 14, x2: 96, y1: 14, y2: 152 },
+  char_teacher_f: { ax: 52, ay: 156, x1: 13, x2: 91, y1: 13, y2: 152 }
+};
 var CHAR_CATALOG_DEFS = [
   { id:'char_mom',       name:'엄마',        emoji:'👩',     w:125, h:187, scale:CHAR_ADULT_SCALE, build:charMomSVG },
   { id:'char_dad',       name:'아빠',        emoji:'👨',     w:125, h:187, scale:CHAR_ADULT_SCALE, build:charDadSVG },
@@ -7384,6 +7664,8 @@ var CHAR_CATALOG_DEFS = [
   { id:'char_teacher_m', name:'남자 선생님', emoji:'👨‍🏫', w:125, h:187, scale:CHAR_ADULT_SCALE, build:charTeacherMSVG },
   { id:'char_teacher_f', name:'여자 선생님', emoji:'👩‍🏫', w:125, h:187, scale:CHAR_ADULT_SCALE, build:charTeacherFSVG }
 ];
+var CHAR_DEF_MAP = {};
+CHAR_CATALOG_DEFS.forEach(function(c){ CHAR_DEF_MAP[c.id] = c; });
 CHAR_CATALOG_DEFS.forEach(function(c){
   var svg = c.scale ? ('<g transform="scale(' + c.scale + ')">' + c.build() + '</g>') : c.build();
   ART_CATALOG.push({ id:c.id, name:c.name, group:'char', cat:'pet', zone:'floor', w:c.w, h:c.h, emoji:c.emoji, svg:svg });
@@ -7875,8 +8157,8 @@ function roomArtScale(art){ var s = ROOM_ART_SCALE[art]; return (typeof s === 'n
    - 오프셋은 ROOM_ART_SCALE 로 보정된 가구 기준이에요.
    ========================================================================= */
 var ROOM_SEAT_META = {
-  bed:             { pose:'lie', emoji:'🛏️', label:'눕기', dx: 56, dy: -31, rot: -90, scale: 0.82 },
-  g_chair:         { pose:'sit', emoji:'🪑', label:'앉기', dx:  0, dy: -34 },
+  bed:             { pose:'lie', emoji:'🛏️', label:'눕기', dx: 20, dy: -31, rot: -90, scale: 0.58 },
+  g_chair:         { pose:'sit', emoji:'🪑', label:'앉기', dx:  0, dy: -40, scale: 0.92 },
   g_stool:         { pose:'sit', emoji:'🪑', label:'앉기', dx:  0, dy: -33 },
   g_cushion_stool: { pose:'sit', emoji:'🟠', label:'앉기', dx:  0, dy: -27 },
   g_piano_stool:   { pose:'sit', emoji:'🎹', label:'앉기', dx:  0, dy: -22 },
@@ -7888,7 +8170,7 @@ var ROOM_SEAT_META = {
   g_swing:         { pose:'sit', emoji:'🛝', label:'앉기', dx:  0, dy: -24 },
   g_play_mat:      { pose:'sit', emoji:'🧩', label:'앉기', dx:  0, dy:  -6 },
   g_picnic_mat:    { pose:'sit', emoji:'🧺', label:'앉기', dx:  0, dy:  -4 },
-  g_sunbed:        { pose:'lie', emoji:'🏖️', label:'눕기', dx: 54, dy: -30, rot: -90, scale: 0.55 }
+  g_sunbed:        { pose:'lie', emoji:'🏖️', label:'눕기', dx: 50, dy: -24, rot: -90, scale: 0.42 }
 };
 var ROOM_EMOJI_SEAT_RE = /의자|소파|스툴|벤치|좌석/;
 var ROOM_EMOJI_LIE_RE = /침대|베드|매트|돗자리/;
@@ -7900,7 +8182,7 @@ function roomSeatMetaFor(it){
   /* 기본 그림·도감 그림이 아닌 이모지 아이템 — 이름으로 가볍게 허용 */
   if (!isBuiltinRoomArt(art) && !isCatalogArt(art)) {
     var nm = String(it.name || '');
-    if (ROOM_EMOJI_LIE_RE.test(nm)) return { pose:'lie', emoji:'🛏️', label:'눕기', dx: 0, dy: -10, rot: -90, scale: 0.58 };
+    if (ROOM_EMOJI_LIE_RE.test(nm)) return { pose:'lie', emoji:'🛏️', label:'눕기', dx: 24, dy: -2, rot: -90, scale: 0.3 };
     if (ROOM_EMOJI_SEAT_RE.test(nm)) return { pose:'sit', emoji:'🪑', label:'앉기', dx: 0, dy: 10 };
   }
   return null;
@@ -7908,6 +8190,151 @@ function roomSeatMetaFor(it){
 function clearRoomSeatForItem(itemId){
   if (state && state.roomSeat && state.roomSeat.itemId === itemId) state.roomSeat = null;
 }
+/* =========================================================================
+   🎭 v11 캐릭터 자세 — 방에 놓인 가족·친구·선생님·사탕이를 누르면 자세 메뉴(앉기·눕기·뒤돌기)
+   - state.charStates[아이템 id] = { pose:'stand'|'sit'|'lie', back:true|false }
+   - 그림은 ART_CATALOG 의 캐릭터 빌더(charMomSVG 등)가 pose·back 옵션으로 그려요.
+   ========================================================================= */
+function charArtOfItem(it){
+  if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsWorn(it) || itemIsOutfit(it) || itemIsHair(it)) return '';
+  var a = it.art || '';
+  return (CHAR_DEF_MAP[a] || a === 'pet_satang') ? a : '';
+}
+function charStateFor(it){
+  var blank = { pose: 'stand', back: false };
+  if (!it) return blank;
+  var v = (state && state.charStates) ? state.charStates[it.id] : null;
+  if (!v || typeof v !== 'object') return blank;
+  var pose = (v.pose === 'sit' || v.pose === 'lie') ? v.pose : 'stand';
+  if ((it.art || '') === 'pet_satang' && pose === 'sit') pose = 'stand'; /* 사탕이는 서기·눕기만 */
+  return { pose: pose, back: !!v.back };
+}
+function normalizeCharStates(cs){
+  var out = {};
+  if (!cs || typeof cs !== 'object' || Array.isArray(cs)) return out;
+  Object.keys(cs).forEach(function(id){
+    var v = cs[id];
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+    var pose = (v.pose === 'sit' || v.pose === 'lie') ? v.pose : 'stand';
+    if (pose === 'stand' && !v.back) return; /* 기본 자세는 저장하지 않아요 */
+    out[id] = { pose: pose, back: !!v.back };
+  });
+  return out;
+}
+function charCanSit(art){ return art !== 'pet_satang'; }
+/* 🎭 자세별 터치·테두리 상자(방 그림 좌표계, 기준점 기준). 눕기는 가로로 누운 자리를 덮어요 */
+function charPoseBoxFor(art, pose){
+  if (art === 'pet_satang') return (pose === 'lie') ? { l: -44, r: 45, t: -101, b: -1 } : null;
+  if (pose !== 'lie') return null;
+  var L = CHAR_POSE_LOCAL[art], d = CHAR_DEF_MAP[art];
+  if (!L || !d) return null;
+  var sc = d.scale || 1;
+  var hw = ((L.y2 - L.y1) / 2) * sc;
+  return { l: -hw, r: hw, t: -(L.x2 - L.x1) * sc, b: 0 };
+}
+/* 🎭 자세별 머리 위(방 y) — 플로팅 버튼을 띄울 높이 */
+function charPoseTopY(obj, cst){
+  var art = (obj.item && obj.item.art) || '', vs = roomArtScale(art);
+  cst = cst || charStateFor(obj.item);
+  if (cst.pose === 'lie') {
+    if (art === 'pet_satang') return obj.y - 101 * vs;
+    var L = CHAR_POSE_LOCAL[art], d = CHAR_DEF_MAP[art];
+    if (L && d) return obj.y - (L.x2 - L.x1) * (d.scale || 1) * vs;
+  }
+  if (cst.pose === 'sit') return obj.y - obj.meta.h * 0.86 * vs;
+  return obj.y + obj.meta.box.t * vs;
+}
+
+/* =========================================================================
+   💡 v11 방 불 켜기/끄기 + 조명 아이템 개별 켜기/끄기
+   - state.spaceLights[공간ID] === false → 그 공간 불 꺼짐 (값이 없으면 켜짐)
+   - state.lampOff[아이템ID] === true → 그 조명만 꺼짐 (값이 없으면 켜짐)
+   - 야외 공간(마당·수영장)은 불 켜기/끄기 칩을 숨겨요.
+   ========================================================================= */
+var LAMP_ART_META = {
+  g_stand_lamp: { lx: 0, ly: -114, r: 92 },   /* 스탠드 조명 — 갓 속 전구 */
+  g_moon_lamp:  { lx: 0, ly: -40,  r: 76 },   /* 무드등 — 달 모양 */
+  g_cafe_lamp:  { lx: 0, ly: -18,  r: 80 },   /* 카페 펜던트 조명 — 전구 */
+  g_chandelier: { lx: 0, ly: -48,  r: 104 }   /* 샹들리에 */
+};
+var ROOM_EMOJI_LAMP_RE = /조명|램프|무드등|샹들리에/;
+var OUTDOOR_SPACE_KEYS = { yard: 1, pool: 1 };
+function lampMetaFor(it){
+  if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsWorn(it) || itemIsOutfit(it) || itemIsHair(it)) return null;
+  var art = it.art || '';
+  if (LAMP_ART_META[art]) return LAMP_ART_META[art];
+  /* 도감 그림이 아닌 이모지 조명 — 이름으로 허용 */
+  if (!isBuiltinRoomArt(art) && !isCatalogArt(art)) {
+    if (ROOM_EMOJI_LAMP_RE.test(String(it.name || ''))) return { lx: 0, ly: -16, r: 64 };
+  }
+  return null;
+}
+function lampIsOn(itemId){ return !(state && state.lampOff && state.lampOff[itemId] === true); }
+function spaceIsIndoor(spId){
+  spId = spId || currentSpaceId();
+  var key = spaceKeyOf(SHOP_MAP[spId]);
+  return !OUTDOOR_SPACE_KEYS[key];
+}
+function spaceLightsOn(spId){
+  spId = spId || currentSpaceId();
+  return !(state && state.spaceLights && state.spaceLights[spId] === false);
+}
+function normalizeSpaceLights(sl){
+  var out = {};
+  if (!sl || typeof sl !== 'object' || Array.isArray(sl)) return out;
+  Object.keys(sl).forEach(function(k){ if (sl[k] === false) out[k] = false; });
+  return out;
+}
+function normalizeLampOff(lo){
+  var out = {};
+  if (!lo || typeof lo !== 'object' || Array.isArray(lo)) return out;
+  Object.keys(lo).forEach(function(k){ if (lo[k]) out[k] = true; });
+  return out;
+}
+/* 💡 방 무대 위 불 켜기/끄기 칩 — 실내 공간에만 보여요 */
+function lightsChipHTML(){
+  var spId = currentSpaceId();
+  if (!spaceIsIndoor(spId)) return '';
+  var on = spaceLightsOn(spId);
+  return '<button type="button" class="room-lights-chip' + (on ? '' : ' off') + '" data-act="lights-toggle" aria-pressed="' + on + '" title="방 불 켜기/끄기">' + (on ? '💡 불 켜짐' : '🌙 불 꺼짐') + '</button>';
+}
+/* 💡 방 불 꺼짐(어두운 베일 — 켜진 조명 둘레는 환하게 뚫림) + 켜진 조명 글로우 */
+function roomLampFxSVG(objs, spId){
+  var dark = spaceIsIndoor(spId) && !spaceLightsOn(spId);
+  var lamps = [];
+  (objs || []).forEach(function(o){
+    var lm = lampMetaFor(o.item); if (!lm) return;
+    var vs = roomArtScale(o.item.art || '');
+    lamps.push({ id: o.id, on: lampIsOn(o.id), x: o.x + lm.lx * vs, y: o.y + lm.ly * vs, r: lm.r * vs });
+  });
+  var onLamps = lamps.filter(function(l){ return l.on; });
+  if (!dark && !onLamps.length) return '';
+  var s = '<defs>' +
+    '<radialGradient id="room-lamp-glow-g" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#FFF6C8" stop-opacity=".95"/><stop offset=".35" stop-color="#FFE28E" stop-opacity=".6"/><stop offset=".7" stop-color="#FFD978" stop-opacity=".22"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/>' +
+    '</radialGradient>' +
+    '<radialGradient id="room-lamp-hole-g" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0" stop-color="#000000"/><stop offset=".32" stop-color="#000000"/><stop offset=".72" stop-color="#8A8A8A"/><stop offset="1" stop-color="#FFFFFF"/>' +
+    '</radialGradient>' +
+  '</defs>';
+  if (dark) {
+    s += '<g class="room-dark-veil" pointer-events="none">';
+    s += '<mask id="room-dark-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="420"><rect x="0" y="0" width="640" height="420" fill="#FFFFFF"/>';
+    onLamps.forEach(function(l){ s += '<circle cx="' + fmtNum(l.x) + '" cy="' + fmtNum(l.y) + '" r="' + fmtNum(l.r * 1.35) + '" fill="url(#room-lamp-hole-g)"/>'; });
+    s += '</mask>';
+    s += '<rect x="0" y="0" width="640" height="420" fill="#0A1430" opacity=".68" mask="url(#room-dark-mask)"/>';
+    s += '</g>';
+  }
+  if (onLamps.length) {
+    s += '<g class="room-lamp-glow" pointer-events="none">';
+    onLamps.forEach(function(l){
+      s += '<circle cx="' + fmtNum(l.x) + '" cy="' + fmtNum(l.y) + '" r="' + fmtNum(l.r * (dark ? 1.4 : 1.0)) + '" fill="url(#room-lamp-glow-g)" opacity="' + (dark ? '1' : '.7') + '"/>';
+    });
+    s += '</g>';
+  }
+  return s;
+}
+
 /* 지금 이 공간에서 가구에 앉아/누워 있는지 — { obj, sm } 또는 null */
 function activeRoomSeatInfo(spId){
   spId = spId || currentSpaceId();
@@ -8036,12 +8463,19 @@ function roomObjArtSVG(meta, item, o){
   /* ⚖️ 방 비율 보정 — 기준점(아래 가운데)을 중심으로 시각 그림만 scale */
   var vs = roomArtScale(meta.art);
   if (meta.kind === 'builtin') {
-    var bArt = BUILTIN_DRAW[meta.art]();
+    var bArt = (meta.art === 'pet_satang') ? satangSVG(charStateFor(item)) : BUILTIN_DRAW[meta.art]();
     if (vs === 1) return bArt;
     return '<g transform="translate(' + fmtNum(meta.ax) + ' ' + fmtNum(meta.ay) + ') scale(' + vs + ') translate(' + fmtNum(-meta.ax) + ' ' + fmtNum(-meta.ay) + ')">' + bArt + '</g>';
   }
   if (meta.kind === 'catalog') {
     var cArt = ART_MAP[meta.art].svg;
+    var cdef = CHAR_DEF_MAP[meta.art];
+    if (cdef) {
+      /* 🎭 캐릭터 — 지금 자세(서기·앉기·눕기·뒤돌기)대로 다시 그려요 */
+      var cst = charStateFor(item);
+      var cbody = cdef.build({ pose: cst.pose, back: cst.back });
+      cArt = cdef.scale ? ('<g transform="scale(' + cdef.scale + ')">' + cbody + '</g>') : cbody;
+    }
     if (vs === 1) return cArt;
     return '<g transform="translate(' + fmtNum(meta.w / 2) + ' ' + fmtNum(meta.h) + ') scale(' + vs + ') translate(' + fmtNum(-meta.w / 2) + ' ' + fmtNum(-meta.h) + ')">' + cArt + '</g>';
   }
@@ -8056,14 +8490,20 @@ function roomObjSVG(o){
   var ox = (m.kind === 'builtin' || m.kind === 'seowoo') ? m.ax : (m.kind === 'catalog' ? m.w / 2 : 0);
   var oy = (m.kind === 'builtin' || m.kind === 'seowoo') ? m.ay : (m.kind === 'catalog' ? m.h : 0);
   var vs = roomArtScale(m.art); /* ⚖️ 비율 보정된 그림에 맞춰 테두리·터치영역도 같은 배율 */
-  var rx = fmtNum(ox + m.box.l * vs - pad), ry = fmtNum(oy + m.box.t * vs - pad);
-  var rw = fmtNum((m.box.r - m.box.l) * vs + pad * 2), rh = fmtNum((m.box.b - m.box.t) * vs + pad * 2);
-  var picked = !!(ui.roomSelect && ((ui.roomSelect.kind === 'item' && ui.roomSelect.itemId === o.id) || (ui.roomSelect.kind === 'seowoo' && m.kind === 'seowoo')));
+  var box = m.box;
+  if (m.kind === 'catalog' || m.kind === 'builtin') {
+    /* 🎭 캐릭터가 눕거나 앉으면 터치·테두리 영역도 그 자리에 맞춰요 */
+    var cArtKey = charArtOfItem(o.item);
+    if (cArtKey) { var cbx = charPoseBoxFor(cArtKey, charStateFor(o.item).pose); if (cbx) box = cbx; }
+  }
+  var rx = fmtNum(ox + box.l * vs - pad), ry = fmtNum(oy + box.t * vs - pad);
+  var rw = fmtNum((box.r - box.l) * vs + pad * 2), rh = fmtNum((box.b - box.t) * vs + pad * 2);
+  var picked = !!(ui.roomSelect && ((ui.roomSelect.kind === 'item' && ui.roomSelect.itemId === o.id) || (ui.roomSelect.kind === 'char' && ui.roomSelect.itemId === o.id) || (ui.roomSelect.kind === 'seowoo' && m.kind === 'seowoo')));
   return '<g class="room-obj' + (m.kind === 'seowoo' ? ' room-seowoo' : '') + (picked ? ' is-picked' : '') + '" data-drag-id="' + esc(o.id) + '" data-art="' + esc(o.item.art || '') + '" data-x="' + fmtNum(o.x) + '" data-y="' + fmtNum(o.y) + '" transform="' + roomObjTransform(m, o.x, o.y) + '" aria-label="' + esc(o.item.name) + ' 옮기기">' +
     /* 서우 캐릭터 발밑 그림자 없음 — 바닥에 그림자 없이 깔끔하게 서요 */
     '<rect class="obj-ring" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" pointer-events="none"/>' +
     '<rect class="obj-hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" fill="transparent" pointer-events="all"/>' +
-    '<g class="obj-art">' + roomObjArtSVG(m, o.item, o) + '</g></g>';
+    '<g class="obj-art' + ((lampMetaFor(o.item) && !lampIsOn(o.id)) ? ' room-lamp-off' : '') + '">' + roomObjArtSVG(m, o.item, o) + '</g></g>';
 }
 
 /* 도감 그림이 처음 놓일 자리 — 이미 놓인 사물·서우와 겹치지 않는 빈 곳을 차분히 찾아요 */
@@ -8215,6 +8655,8 @@ function buildRoomSVG(){
   if (sv.onFurniture) {
     s += '<g class="room-layer room-seat-layer">' + roomSeatSeowooSVG(sv) + '</g>';
   }
+  /* 💡 v11 방 불 꺼짐(어두운 베일) + 켜져 있는 조명 글로우 — 맨 위 레이어 */
+  s += roomLampFxSVG(objs, currentSpaceId());
   s += '</svg>';
   return s;
 }
@@ -8294,6 +8736,20 @@ function roomTapSelect(id){
     return;
   }
   var it = SHOP_MAP[id];
+  if (charArtOfItem(it)) {
+    /* 🎭 캐릭터를 탭 → 자세 메뉴 (앉기·눕기·서기·뒤돌기) */
+    var sameC = !!(cur && cur.kind === 'char' && cur.itemId === id);
+    ui.roomSelect = sameC ? null : { kind: 'char', itemId: id };
+    render();
+    return;
+  }
+  if (lampMetaFor(it)) {
+    /* 💡 조명을 탭 → 켜기/끄기 메뉴 */
+    var sameL = !!(cur && cur.kind === 'lamp' && cur.itemId === id);
+    ui.roomSelect = sameL ? null : { kind: 'lamp', itemId: id };
+    render();
+    return;
+  }
   var sm = roomSeatMetaFor(it);
   if (!sm) { if (cur) { ui.roomSelect = null; render(); } return; }
   var same = !!(cur && cur.kind === 'item' && cur.itemId === id);
@@ -8419,6 +8875,9 @@ function onPointerUp(e){
     var p = clampAnchor(d.meta, d.curX, d.curY);
     var posMap = spacePosMap(currentSpaceId());
     posMap[d.id] = { x: Math.round(p.x), y: Math.round(p.y) };
+    /* 🎭 앉아/누워 있던 캐릭터를 옮기면 다시 서서 새 자리에 */
+    var dragIt = d.isSeo ? null : SHOP_MAP[d.id];
+    if (dragIt && charArtOfItem(dragIt) && state.charStates && state.charStates[d.id]) delete state.charStates[d.id];
     if (!state.roomHintSeen) state.roomHintSeen = true;
     if (ui.roomSelect) ui.roomSelect = null;
     saveState();
@@ -9903,7 +10362,7 @@ function roomFloatMenuHTML(){
   var sel = ui.roomSelect;
   if (!sel || ui.mode !== 'kid') return '';
   var spId = currentSpaceId();
-  var leftPct = 50, topPct = 10, html = '', label = '방 메뉴';
+  var leftPct = 50, topPct = 10, html = '', label = '방 메뉴', backHandled = false;
   if (sel.kind === 'seowoo') {
     var v = roomSeowooView(spId);
     leftPct = v.cx / 640 * 100;
@@ -9924,6 +10383,42 @@ function roomFloatMenuHTML(){
       html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 서기</button>';
       html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="sit">🪑 앉기</button>';
     }
+  } else if (sel.kind === 'char') {
+    /* 🎭 캐릭터 자세 메뉴 — 서 있음 → 앉기·눕기·뒤돌기 / 앉음 → 서기·눕기·뒤돌기 / 누움 → 서기·앉기·뒤돌기 */
+    var objsC = roomObjects(), objC = null;
+    for (var ci = 0; ci < objsC.length; ci++) if (objsC[ci].id === sel.itemId) { objC = objsC[ci]; break; }
+    if (!objC) return '';
+    var cArt = charArtOfItem(objC.item);
+    if (!cArt) return '';
+    var cst = charStateFor(objC.item);
+    label = objC.item.name + ' 자세';
+    leftPct = objC.x / 640 * 100;
+    topPct = (charPoseTopY(objC, cst) - 4) / 420 * 100;
+    var canSit = charCanSit(cArt);
+    var cBtn = function(pose, txt){ return '<button type="button" class="room-float-btn" data-act="char-pose" data-item="' + esc(objC.id) + '" data-pose="' + pose + '">' + txt + '</button>'; };
+    if (cst.pose === 'stand') {
+      if (canSit) html += cBtn('sit', '🪑 앉기');
+      html += cBtn('lie', '🛏️ 눕기');
+    } else if (cst.pose === 'sit') {
+      html += cBtn('stand', '🧍 서기');
+      html += cBtn('lie', '🛏️ 눕기');
+    } else {
+      html += cBtn('stand', '🧍 서기');
+      if (canSit) html += cBtn('sit', '🪑 앉기');
+    }
+    html += '<button type="button" class="room-float-btn alt' + (cst.back ? ' on' : '') + '" data-act="char-back" data-item="' + esc(objC.id) + '" aria-pressed="' + cst.back + '">' + (cst.back ? '↩ 앞보기' : '🔄 뒤돌기') + '</button>';
+    backHandled = true;
+  } else if (sel.kind === 'lamp') {
+    /* 💡 조명 메뉴 — 켜져 있으면 끄기, 꺼져 있으면 켜기 */
+    var objsL = roomObjects(), objL = null;
+    for (var li = 0; li < objsL.length; li++) if (objsL[li].id === sel.itemId) { objL = objsL[li]; break; }
+    if (!objL || !lampMetaFor(objL.item)) return '';
+    var lampOn = lampIsOn(objL.id);
+    label = objL.item.name + ' 조명';
+    leftPct = objL.x / 640 * 100;
+    topPct = (objL.y + objL.meta.box.t * roomArtScale(objL.meta.art) - 4) / 420 * 100;
+    html += '<button type="button" class="room-float-btn' + (lampOn ? '' : ' alt') + '" data-act="lamp-toggle" data-item="' + esc(objL.id) + '">' + (lampOn ? '💡 끄기' : '💡 켜기') + '</button>';
+    backHandled = true;
   } else if (sel.kind === 'item') {
     var objs = roomObjects(), obj = null;
     for (var i = 0; i < objs.length; i++) if (objs[i].id === sel.itemId) { obj = objs[i]; break; }
@@ -9937,8 +10432,8 @@ function roomFloatMenuHTML(){
     if (seatedHere) html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 일어나기</button>';
     else html += '<button type="button" class="room-float-btn" data-act="room-sit" data-item="' + esc(obj.id) + '">' + sm.emoji + ' ' + sm.label + '</button>';
   } else return '';
-  /* 뒤돌기/앞보기 — 가구 메뉴·서우 메뉴 모두에서 토글 */
-  html += '<button type="button" class="room-float-btn alt' + (state.seowooBack ? ' on' : '') + '" data-act="room-back" aria-pressed="' + (!!state.seowooBack) + '">' + (state.seowooBack ? '↩ 앞보기' : '🔄 뒤돌기') + '</button>';
+  /* 뒤돌기/앞보기 — 가구 메뉴·서우 메뉴 모두에서 토글 (캐릭터 메뉴는 자기 뒤돌기 버튼이 따로 있어요) */
+  if (!backHandled) html += '<button type="button" class="room-float-btn alt' + (state.seowooBack ? ' on' : '') + '" data-act="room-back" aria-pressed="' + (!!state.seowooBack) + '">' + (state.seowooBack ? '↩ 앞보기' : '🔄 뒤돌기') + '</button>';
   var narrow = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 560);
   var nBtn = (html.match(/class="room-float-btn/g) || []).length;
   var halfPct = narrow ? (nBtn >= 3 ? 34 : 23) : (nBtn >= 3 ? 27 : 17);
@@ -9958,7 +10453,7 @@ function roomPanelHTML(info){
   var s = '<aside class="kid-right room-card" aria-label="서우의 방과 꾸미기 상점">';
   s += '<div class="room-head"><div class="room-title">' + roomTitle + '</div><div class="room-status open">' +
     '✨ 꾸미기 상점 열림</div></div>';
-  s += '<div class="room-stage">' + buildRoomSVG() + skyChipHTML() + roomFloatMenuHTML();
+  s += '<div class="room-stage">' + buildRoomSVG() + skyChipHTML() + lightsChipHTML() + roomFloatMenuHTML();
   s += '<span class="room-unlocked-tag">✨ 상점 열림</span>';
   s += '</div>';
   s += spaceTabsHTML();
@@ -11789,6 +12284,8 @@ function applyPartialReset(sel){
     state.roomSeat = null;
     state.seowooPose = 'stand';
     state.seowooBack = false;
+    state.charStates = {};
+    state.lampOff = {};
     applied.push('room');
   }
   if (sel.progress) {
@@ -12492,7 +12989,7 @@ function onClick(e){
   var t = e.target;
   /* 방 배경(빈 곳)을 누르면 플로팅 버튼 메뉴를 닫아요 */
   if (ui.roomSelect && ui.mode === 'kid' && t && t.closest) {
-    if (t.closest('.room-stage') && !t.closest('.room-float-menu') && !t.closest('.room-obj')) { ui.roomSelect = null; render(); return; }
+    if (t.closest('.room-stage') && !t.closest('.room-float-menu') && !t.closest('.room-obj') && !t.closest('.room-lights-chip')) { ui.roomSelect = null; render(); return; }
   }
   var el = (t && t.closest) ? t.closest('[data-act]') : null;
   if (!el) return;
@@ -13196,6 +13693,58 @@ function onClick(e){
       saveState();
       showToast(state.seowooBack ? '🔄 뒤를 돌아봤어요' : '↩ 앞을 봐요');
       break;   /* 메뉴는 열어 둔 채 버튼 라벨만 뒤돌기 ↔ 앞보기로 바뀌어요 */
+    }
+    case 'char-pose': {
+      /* 🎭 캐릭터 자세 바꾸기 (서기·앉기·눕기) */
+      var cpId = el.getAttribute('data-item'), cpPose = el.getAttribute('data-pose');
+      var cpIt = SHOP_MAP[cpId];
+      if (!cpIt || !charArtOfItem(cpIt)) { ui.roomSelect = null; break; }
+      if (cpPose === 'sit' && !charCanSit(cpIt.art || '')) cpPose = 'stand';
+      if (cpPose !== 'sit' && cpPose !== 'lie' && cpPose !== 'stand') cpPose = 'stand';
+      var cpPrev = charStateFor(cpIt);
+      if (!state.charStates || typeof state.charStates !== 'object') state.charStates = {};
+      if (cpPose === 'stand' && !cpPrev.back) delete state.charStates[cpId];
+      else state.charStates[cpId] = { pose: cpPose, back: cpPrev.back };
+      saveState();
+      ui.roomSelect = null;
+      showToast(cpPose === 'sit' ? ('🪑 ' + cpIt.name + ' 앉았어요') : (cpPose === 'lie' ? ('🛏️ ' + cpIt.name + ' 누웠어요') : ('🧍 ' + cpIt.name + ' 다시 서 있어요')));
+      break;
+    }
+    case 'char-back': {
+      /* 🎭 캐릭터 뒤돌기 ↔ 앞보기 (메뉴는 열어 둔 채 버튼 라벨만 바뀌어요) */
+      var cbId = el.getAttribute('data-item'), cbIt = SHOP_MAP[cbId];
+      if (!cbIt || !charArtOfItem(cbIt)) break;
+      var cbPrev = charStateFor(cbIt);
+      var cbNext = { pose: cbPrev.pose, back: !cbPrev.back };
+      if (!state.charStates || typeof state.charStates !== 'object') state.charStates = {};
+      if (cbNext.pose === 'stand' && !cbNext.back) delete state.charStates[cbId];
+      else state.charStates[cbId] = cbNext;
+      saveState();
+      showToast(cbNext.back ? ('🔄 ' + cbIt.name + ' 뒤를 돌아봤어요') : ('↩ ' + cbIt.name + ' 앞을 봐요'));
+      break;
+    }
+    case 'lights-toggle': {
+      /* 💡 이 공간의 방 불 켜기/끄기 (실내만) */
+      var ltSp = currentSpaceId();
+      if (!spaceIsIndoor(ltSp)) break;
+      if (!state.spaceLights || typeof state.spaceLights !== 'object' || Array.isArray(state.spaceLights)) state.spaceLights = {};
+      var ltNowOn = spaceLightsOn(ltSp);
+      if (ltNowOn) state.spaceLights[ltSp] = false; else delete state.spaceLights[ltSp];
+      saveState();
+      ui.roomSelect = null;
+      showToast(ltNowOn ? '🌙 방 불을 껐어요' : '💡 방 불을 켰어요');
+      break;
+    }
+    case 'lamp-toggle': {
+      /* 💡 조명 아이템 하나만 켜기/끄기 */
+      var lpId = el.getAttribute('data-item'), lpIt = SHOP_MAP[lpId];
+      if (!lpIt || !lampMetaFor(lpIt)) { ui.roomSelect = null; break; }
+      if (!state.lampOff || typeof state.lampOff !== 'object' || Array.isArray(state.lampOff)) state.lampOff = {};
+      var lpWasOff = !!state.lampOff[lpId];
+      if (lpWasOff) delete state.lampOff[lpId]; else state.lampOff[lpId] = true;
+      saveState();
+      showToast(lpWasOff ? ('💡 ' + lpIt.name + ' 켰어요') : ('💡 ' + lpIt.name + ' 껐어요'));
+      break;   /* 메뉴는 열어 둔 채 버튼 라벨만 끄기 ↔ 켜기로 바뀌어요 */
     }
     case 'room-reset':
       state.spacePositions[currentSpaceId()] = {};

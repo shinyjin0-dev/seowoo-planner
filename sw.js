@@ -6,7 +6,7 @@
 'use strict';
 
 var CACHE_PREFIX = 'seowoo-planner-';
-var CACHE_VERSION = 'v10';
+var CACHE_VERSION = 'v11';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 var INDEX_URL = new URL('./index.html', self.location).href;
