@@ -1450,6 +1450,86 @@ html:not(.is-locked) .lock-screen{display:none}
   .topbar-tools{flex:1 1 100%;width:100%;justify-content:flex-end;gap:6px}
   .topbar-tools .mode-switch{margin-right:auto}
 }
+/* =========================================================================
+   💌 우체통 (서우 ↔ 엄마 편지 주고받기)
+   ========================================================================= */
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:#E4574F;color:#fff;font-size:10.5px;font-weight:900;line-height:1;letter-spacing:0;box-shadow:0 2px 5px rgba(228,87,79,.35);flex:0 0 auto}
+.mail-wrap{padding-top:16px}
+.mail-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:15px;padding:18px 20px;border-radius:26px;border:1.5px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#FFE9F1,#FDE7EE 40%,#E6F1FC 100%);box-shadow:0 14px 28px rgba(180,120,150,.18)}
+.mail-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.6),transparent 70%);pointer-events:none}
+.mail-hero-ico{width:64px;height:64px;flex:0 0 64px;border-radius:22px;display:grid;place-items:center;font-size:34px;background:rgba(255,255,255,.82);box-shadow:0 6px 14px rgba(170,110,130,.18)}
+.mail-hero-body{flex:1;min-width:0;position:relative;z-index:1}
+.mail-hero-kicker{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.8);color:#B04A6E;font-weight:900;font-size:12px}
+.mail-hero-title{font-family:var(--round);font-weight:900;font-size:clamp(1.2rem,2.5vw,1.55rem);letter-spacing:-.02em;color:#5A2C42;line-height:1.25;margin-top:5px;word-break:keep-all}
+.mail-hero-sub{margin-top:3px;color:#8A576E;font-weight:700;font-size:.84rem;word-break:keep-all;line-height:1.45}
+.mail-hero-sub b{color:#B03E63}
+.mail-write-btn{position:relative;z-index:1;flex:0 0 auto;border:0;border-radius:18px;padding:12px 18px;background:linear-gradient(135deg,#F58AA4,#E46D8C);color:#fff;font-weight:900;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;box-shadow:0 5px 0 #C75676,0 10px 18px rgba(190,90,120,.24);transition:transform .1s ease,box-shadow .1s ease}
+.mail-write-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C75676}
+.mail-subtabs{display:flex;gap:8px;margin:14px 0 10px}
+.mail-subtab{flex:1;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;background:#fff;color:#5E7389;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+.mail-subtab b{font-size:11px;font-weight:900;background:#EDF3F8;color:#5E7389;border-radius:999px;padding:2px 8px}
+.mail-subtab.active{background:linear-gradient(135deg,#7FB3DC,#4E88BA);border-color:#4E88BA;color:#fff;box-shadow:0 6px 14px rgba(70,120,170,.22)}
+.mail-subtab.active b{background:rgba(255,255,255,.25);color:#fff}
+.mail-list{display:flex;flex-direction:column;gap:8px}
+.mail-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 13px;border-radius:18px;border:1.5px solid var(--line);background:var(--paper);box-shadow:var(--shadow-sm);transition:transform .12s ease,border-color .12s ease;min-height:58px}
+.mail-item:hover{border-color:#E7B9CA;transform:translateY(-1px)}
+.mail-item.unread{background:linear-gradient(120deg,#FFF6F9,#FFFDFE);border-color:#F0B9CB;box-shadow:0 6px 16px rgba(200,110,140,.13)}
+.mail-item-ico{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:#FFF0F5}
+.mail-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mail-item-title{font-weight:800;font-size:.97rem;color:#37485A;line-height:1.3;word-break:break-word;display:flex;align-items:center;gap:6px}
+.mail-item.unread .mail-item-title{font-weight:900;color:#3A2432}
+.mail-unread-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#E4574F;box-shadow:0 0 0 3px rgba(228,87,79,.16)}
+.mail-item-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:#7A8FA3}
+.mail-item-date{white-space:nowrap}
+.mail-read-chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;white-space:nowrap;line-height:1.5}
+.mail-read-chip.read{background:#E1F4EC;color:#2E6B55;border:1px solid #B9DACB}
+.mail-read-chip.unread{background:#FFF1D9;color:#8A5A12;border:1px solid #F0D6A6}
+.mail-read-chip.new{background:#FDE7EE;color:#B03E63;border:1px solid #F2BCCE}
+.mail-item-go{flex:0 0 auto;color:#9BB0C4;font-weight:900;font-size:16px}
+.mail-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 16px 26px;border-radius:22px;border:1.5px dashed #D5E3EF;background:rgba(255,255,255,.7);color:#5B6D7F;font-weight:800;font-size:13.5px;line-height:1.55}
+.mail-empty-ico{font-size:38px;line-height:1}
+.mail-empty p{margin:0;word-break:keep-all}
+/* 읽기·쓰기 모달 — 편지지 */
+.modal.mail-modal{max-width:520px}
+.mail-paper{position:relative;border-radius:18px;border:1.5px solid #EDD7DE;background:#FFFBF6;background-image:linear-gradient(180deg,rgba(255,230,238,.55),rgba(255,255,255,0) 70px);padding:16px 16px 18px;margin-top:6px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.6),0 8px 18px rgba(170,110,130,.10)}
+.mail-paper-stamp{position:absolute;right:14px;top:14px;width:60px;height:72px;border-radius:8px;border:2px dashed #EBA8BC;background:#FFF4F8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:28px;line-height:1;transform:rotate(3deg);box-shadow:0 3px 8px rgba(190,110,140,.18)}
+.mail-paper-stamp small{font-size:9px;font-weight:900;color:#B8587A;letter-spacing:.02em}
+.mail-paper-route{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:900;font-size:13.5px;color:#5A3E52;padding-right:70px}
+.mail-paper-route .mail-arrow{color:#C48AA0}
+.mail-paper-date{font-size:11.5px;font-weight:800;color:#93859A;margin-top:2px}
+.mail-paper-title{font-family:var(--round);font-weight:900;font-size:1.2rem;color:#3A2432;line-height:1.3;letter-spacing:-.01em;margin:14px 0 2px;word-break:break-word;padding-right:4px}
+.mail-paper-body{margin-top:8px;font-size:15px;font-weight:700;color:#44323D;line-height:30px;white-space:pre-wrap;word-break:break-word;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,rgba(190,150,170,.18) 29px,rgba(190,150,170,.18) 30px);min-height:110px;padding-bottom:2px}
+.mail-read-status{margin-top:10px;font-size:12.5px;font-weight:900;display:flex;align-items:center;gap:6px;border-radius:12px;padding:8px 11px}
+.mail-read-status.read{background:#E1F4EC;color:#2E6B55}
+.mail-read-status.unread{background:#FFF1D9;color:#8A5A12}
+.mail-stamps{display:flex;gap:7px;flex-wrap:wrap}
+.mail-stamp-btn{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:62px;padding:8px 8px 6px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1.1;color:#5E7389}
+.mail-stamp-btn small{font-size:10.5px;font-weight:900}
+.mail-stamp-btn.sel{border-color:#E46D8C;background:#FFF0F5;box-shadow:0 0 0 2.5px rgba(228,109,140,.18)}
+.mail-examples{margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mail-examples-label{font-size:11.5px;font-weight:900;color:#B04A6E;margin-right:2px}
+.mail-example{border:1.5px solid #F2C3D2;background:#FFF5F9;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:900;color:#B04A6E}
+.mail-example:hover{background:#FFE9F1}
+/* 엄마 모드 탭 9개(우체통 추가) — 어느 폭에서도 3×3으로 반듯하게 */
+.mom-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){
+  .kid-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .kid-tab{font-size:12.5px;padding:9px 2px}
+  .mom-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .kid-tab{font-size:11.5px;padding:9px 1px;letter-spacing:-.03em;gap:2px}
+  .mail-hero{flex-wrap:wrap;padding:15px;gap:11px}
+  .mail-hero-ico{width:50px;height:50px;flex-basis:50px;font-size:27px;border-radius:17px}
+  .mail-write-btn{width:100%;justify-content:center;font-size:14.5px;padding:12px 14px}
+  .mail-subtab{font-size:12.5px;padding:9px 8px}
+  .mail-paper{padding:14px 13px 16px}
+  .mail-paper-stamp{width:52px;height:62px;font-size:24px;right:11px;top:11px}
+  .mail-paper-route{padding-right:60px;font-size:12.5px}
+  .mail-paper-title{font-size:1.08rem}
+  .mail-paper-body{font-size:14.5px}
+  .mail-stamp-btn{min-width:0;flex:1 1 84px}
+}
 </style>
 </head>
 <body>
@@ -1936,7 +2016,8 @@ function createDefaultState(now){
     seowooLibrary: [],
     momLibrary: [],
     readingStamps: [],
-    libStampPage: 1
+    libStampPage: 1,
+    mailbox: { letters: [] }
   };
   st.books.forEach(function(b){
     var arr = [];
@@ -2207,6 +2288,88 @@ function normalizeShopItems(arr, fresh){
   return out;
 }
 
+/* ---------- 💌 우체통 (서우 ↔ 엄마 편지) ---------- */
+var MAIL_STAMPS = [
+  { id:'heart',   emoji:'💗', name:'마음' },
+  { id:'star',    emoji:'⭐', name:'별' },
+  { id:'flower',  emoji:'🌸', name:'꽃' },
+  { id:'rainbow', emoji:'🌈', name:'무지개' },
+  { id:'candy',   emoji:'🍬', name:'사탕' },
+  { id:'dog',     emoji:'🐶', name:'사탕이' }
+];
+var MAIL_STAMP_IDS = MAIL_STAMPS.map(function(s){ return s.id; });
+var MAIL_KID_EXAMPLES = [
+  { label:'💗 사랑해요',   title:'엄마, 사랑해요', body:'엄마 항상 고마워요! 오늘도 사랑해요 💗' },
+  { label:'🍀 고마워요',   title:'엄마, 고마워요', body:'오늘 맛있는 거 해 줘서 고마워요! 최고예요 🍀' },
+  { label:'🌈 오늘 이야기', title:'오늘 있었던 일', body:'오늘 있었던 일을 엄마에게 들려줄게요! 🌈' }
+];
+
+function normalizeMailbox(m){
+  var out = { letters: [] };
+  if (!m || typeof m !== 'object' || !Array.isArray(m.letters)) return out;
+  var seen = {};
+  m.letters.forEach(function(l){
+    if (!l || typeof l !== 'object') return;
+    var id = String(l.id || nextId('ml', function(x){ return !!seen[x]; }));
+    if (seen[id]) id = nextId('ml', function(x){ return !!seen[x]; });
+    seen[id] = true;
+    var from = l.from === 'mom' ? 'mom' : 'kid';
+    var createdAt = Number(l.createdAt);
+    if (!isFinite(createdAt) || createdAt <= 0) createdAt = Date.now();
+    var readAt = null;
+    if (l.readAt !== null && l.readAt !== undefined && l.readAt !== '') {
+      var ra = Number(l.readAt);
+      if (isFinite(ra) && ra > 0) readAt = ra;
+    }
+    var title = String(l.title == null ? '' : l.title).replace(/\s+/g, ' ').trim().slice(0, 80) || '(제목 없음)';
+    var body = String(l.body == null ? '' : l.body).replace(/\r\n/g, '\n').slice(0, 4000);
+    out.letters.push({
+      id: id, from: from, title: title, body: body,
+      createdAt: createdAt, readAt: readAt,
+      stamp: MAIL_STAMP_IDS.indexOf(l.stamp) >= 0 ? l.stamp : 'heart'
+    });
+  });
+  return out;
+}
+function mailLettersArr(){
+  if (!state || !state.mailbox || !Array.isArray(state.mailbox.letters)) return [];
+  return state.mailbox.letters;
+}
+function mailFind(id){
+  var arr = mailLettersArr();
+  for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id) return arr[i];
+  return null;
+}
+function mailSideOfMode(mode){ return mode === 'mom' ? 'mom' : 'kid'; }
+function mailOtherSide(side){ return side === 'mom' ? 'kid' : 'mom'; }
+function mailName(side){ return side === 'mom' ? '엄마' : '서우'; }
+function mailSenderLabel(side){ return side === 'mom' ? '👩‍👧 엄마' : '🧒 서우'; }
+function mailStampMeta(id){ for (var i = 0; i < MAIL_STAMPS.length; i++) if (MAIL_STAMPS[i].id === id) return MAIL_STAMPS[i]; return MAIL_STAMPS[0]; }
+function mailUnreadCount(mode){
+  var me = mailSideOfMode(mode), from = mailOtherSide(me), n = 0;
+  mailLettersArr().forEach(function(l){ if (l && l.from === from && l.readAt == null) n++; });
+  return n;
+}
+function mailSorted(mode, box){
+  var me = mailSideOfMode(mode), wantSent = box === 'sent';
+  var arr = mailLettersArr().filter(function(l){ return l && ((l.from === me) === wantSent); });
+  arr.sort(function(a, b){ return (b.createdAt - a.createdAt) || String(b.id).localeCompare(String(a.id)); });
+  return arr;
+}
+/* 시간 표시는 기기 시간대와 상관없이 KST(UTC+9) 기준 */
+function kstParts(ms){
+  var t = Number(ms); if (!isFinite(t)) t = 0;
+  var d = new Date(t + 9 * 3600 * 1000);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mm: d.getUTCMinutes() };
+}
+function fmtMailFull(ms){ var p = kstParts(ms); return p.y + '.' + pad2(p.m) + '.' + pad2(p.d) + ' ' + pad2(p.hh) + ':' + pad2(p.mm); }
+function fmtMailListDate(ms){ var p = kstParts(ms), nowY = kstParts(Date.now()).y; return (p.y === nowY ? '' : p.y + '.') + pad2(p.m) + '.' + pad2(p.d); }
+function mailTabBadgeHTML(mode){
+  var n = mailUnreadCount(mode);
+  if (!n) return '';
+  return '<span class="tab-badge" data-mail-badge aria-label="안 읽은 편지 ' + n + '통">' + (n > 99 ? '99+' : n) + '</span>';
+}
+
 function normalizeState(s){
   if (!s || typeof s !== 'object' || (s.v !== 2 && s.v !== 3)) return createDefaultState();
   var fresh = createDefaultState();
@@ -2316,6 +2479,8 @@ function normalizeState(s){
   s.momLibrary = normalizeLibrary(s.momLibrary, 'mom');
   s.readingStamps = normalizeReadingStamps(s.readingStamps);
   s.libStampPage = normalizeStampPage(s.libStampPage, s.readingStamps);
+  /* v7: 💌 우체통 — 예전 저장본에 없어도 빈 우체통으로 자동 생성, 손상된 값은 방어 */
+  s.mailbox = normalizeMailbox(s.mailbox);
   s.v = 3;
   return s;
 }
@@ -2355,7 +2520,8 @@ var syncState = {
   retryTimer: null,
   dirtyLocal: false,
   pendingRemoteRender: false,
-  blurBound: false
+  blurBound: false,
+  mailSnapshotSeen: false
 };
 
 function syncLabel(){
@@ -2478,6 +2644,8 @@ function safeRenderForRemote(){
 function applyRemoteState(remoteState){
   var ns = normalizeState(cleanStateForCloud(remoteState));
   if (!ns) return;
+  var beforeIds = {};
+  mailLettersArr().forEach(function(l){ if (l && l.id) beforeIds[l.id] = true; });
   isApplyingRemote = true;
   try {
     state = ns;
@@ -2487,6 +2655,20 @@ function applyRemoteState(remoteState){
     isApplyingRemote = false;
   }
   safeRenderForRemote();
+  /* 다른 쪽에서 새로 보낸 편지가 실시간으로 들어오면 가벼운 토스트 + 우체통 배지 갱신 (입력 중 폼은 건드리지 않아요) */
+  var arrived = [];
+  if (syncState.mailSnapshotSeen) {
+    var meSide = mailSideOfMode(ui.mode), otherSide = mailOtherSide(meSide);
+    mailLettersArr().forEach(function(l){
+      if (l && !beforeIds[l.id] && l.from === otherSide && l.readAt == null) arrived.push(l);
+    });
+  }
+  syncState.mailSnapshotSeen = true;
+  refreshMailBadgeInDom();
+  if (arrived.length) {
+    arrived.sort(function(a, b){ return b.createdAt - a.createdAt; });
+    showToast('💌 ' + mailName(arrived[0].from) + '가 새 편지를 보냈어요! ' + (arrived.length > 1 ? arrived.length + '통 · ' : '') + '‘' + arrived[0].title + '’');
+  }
 }
 function onCloudSnapshot(snap){
   try {
@@ -6389,6 +6571,9 @@ var ui = {
   calSel: null,
   justDone: null,
   acornBump: false,
+  mailTab: 'inbox',
+  mailOpen: null,
+  mailWrite: null,
   _modalKey: ''
 };
 var pendingFx = null;
@@ -6847,7 +7032,9 @@ function renderKid(){
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'p100') + '" class="kid-tab' + (ui.kidTab === 'p100' ? ' active' : '') + '" data-act="kidtab" data-tab="p100">🪙 100원 미션</button>' +
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'library') + '" class="kid-tab' + (ui.kidTab === 'library' ? ' active' : '') + '" data-act="kidtab" data-tab="library">📚 서재</button>' +
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'money') + '" class="kid-tab' + (ui.kidTab === 'money' ? ' active' : '') + '" data-act="kidtab" data-tab="money">💰 용돈기입장</button>' +
-    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'room') + '" class="kid-tab' + (ui.kidTab === 'room' ? ' active' : '') + '" data-act="kidtab" data-tab="room">🏡 서우 방</button></div>';
+    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'room') + '" class="kid-tab' + (ui.kidTab === 'room' ? ' active' : '') + '" data-act="kidtab" data-tab="room">🏡 서우 방</button>' +
+    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'mailbox') + '" class="kid-tab' + (ui.kidTab === 'mailbox' ? ' active' : '') + '" data-act="kidtab" data-tab="mailbox">💌 우체통' + mailTabBadgeHTML('kid') + '</button></div>';
+  if (ui.kidTab === 'mailbox') { h += mailboxHTML('kid'); h += '</div>'; return h; }
   if (ui.kidTab === 'p100') { h += kidMission100HTML(); h += '</div>'; return h; }
   if (ui.kidTab === 'library') { h += kidLibraryHTML(); h += '</div>'; return h; }
   if (ui.kidTab === 'money') { h += kidMoneyHTML(); h += '</div>'; return h; }
@@ -6870,6 +7057,176 @@ function renderKid(){
   h += roomPanelHTML(info);
   h += '</div></div>';
   return h;
+}
+
+/* =========================================================================
+   💌 우체통 렌더링 (서우 모드 · 엄마 모드 공용)
+   ========================================================================= */
+function syncMailDraftFromDOM(){
+  if (!ui.mailWrite) return;
+  var t = document.getElementById('ml-title');
+  var b = document.getElementById('ml-body');
+  if (t) ui.mailWrite.title = t.value;
+  if (b) ui.mailWrite.body = b.value;
+}
+
+function refreshMailBadgeInDom(){
+  try {
+    if (typeof document === 'undefined' || !state) return;
+    var n = mailUnreadCount(ui.mode);
+    var sel = ui.mode === 'mom' ? '.mom-tab[data-tab="mailbox"]' : '.kid-tab[data-tab="mailbox"]';
+    var btn = document.querySelector(sel);
+    if (!btn) return;
+    var b = btn.querySelector('.tab-badge');
+    if (!n) { if (b && b.parentNode) b.parentNode.removeChild(b); return; }
+    if (!b) {
+      b = document.createElement('span');
+      b.className = 'tab-badge';
+      b.setAttribute('data-mail-badge', '');
+      btn.appendChild(b);
+    }
+    b.textContent = n > 99 ? '99+' : String(n);
+    b.setAttribute('aria-label', '안 읽은 편지 ' + n + '통');
+  } catch (e) {}
+}
+
+function sendMailDraft(){
+  if (!ui.mailWrite) return false;
+  syncMailDraftFromDOM();
+  var me = mailSideOfMode(ui.mode);
+  var title = String(ui.mailWrite.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!title) title = '(제목 없음)';
+  var body = String(ui.mailWrite.body || '').replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').trim().slice(0, 4000);
+  if (!body) { showToast('편지에 하고 싶은 말을 써 주세요 ✏️'); return false; }
+  var stamp = MAIL_STAMP_IDS.indexOf(ui.mailWrite.stamp) >= 0 ? ui.mailWrite.stamp : 'heart';
+  if (!state.mailbox || !Array.isArray(state.mailbox.letters)) state.mailbox = normalizeMailbox(state.mailbox);
+  var letter = {
+    id: nextId('ml', function(x){ return mailLettersArr().some(function(l){ return l.id === x; }); }),
+    from: me, title: title, body: body,
+    createdAt: Date.now(), readAt: null, stamp: stamp
+  };
+  state.mailbox.letters.push(letter);
+  saveState();
+  ui.mailWrite = null;
+  ui.mailTab = 'sent';
+  showToast('💌 편지를 보냈어요! ' + mailName(mailOtherSide(me)) + '가 읽으면 ‘읽음’으로 표시돼요');
+  return true;
+}
+
+function mailboxHTML(mode){
+  var me = mailSideOfMode(mode), other = mailOtherSide(me);
+  var inbox = mailSorted(mode, 'inbox');
+  var sent = mailSorted(mode, 'sent');
+  var unread = mailUnreadCount(mode);
+  var box = ui.mailTab === 'sent' ? 'sent' : 'inbox';
+  var list = box === 'sent' ? sent : inbox;
+
+  var h = '<div class="mail-wrap">';
+  h += '<section class="mail-hero">' +
+    '<div class="mail-hero-ico" aria-hidden="true">💌</div>' +
+    '<div class="mail-hero-body"><span class="mail-hero-kicker">우체통</span>' +
+    '<div class="mail-hero-title">' + mailName(me) + '의 우체통</div>' +
+    '<div class="mail-hero-sub">' + mailName(me) + '와 ' + mailName(other) + '가 하고 싶은 말을 편지로 주고받아요 · 받은 편지 ' + inbox.length + '통' + (unread ? ' · 안 읽은 편지 <b>' + unread + '통</b>' : '') + '</div></div>' +
+    '<button type="button" class="mail-write-btn" data-act="mail-write">✏️ 편지 쓰기</button>' +
+  '</section>';
+
+  h += '<div class="mail-subtabs" role="tablist" aria-label="편지함">' +
+    '<button type="button" role="tab" aria-selected="' + (box === 'inbox') + '" class="mail-subtab' + (box === 'inbox' ? ' active' : '') + '" data-act="mail-sub" data-sub="inbox">📥 받은 편지 <b>' + inbox.length + '</b>' + (unread ? '<span class="tab-badge" aria-label="안 읽은 편지 ' + unread + '통">' + (unread > 99 ? '99+' : unread) + '</span>' : '') + '</button>' +
+    '<button type="button" role="tab" aria-selected="' + (box === 'sent') + '" class="mail-subtab' + (box === 'sent' ? ' active' : '') + '" data-act="mail-sub" data-sub="sent">📤 보낸 편지 <b>' + sent.length + '</b></button>' +
+  '</div>';
+
+  if (!list.length) {
+    var isIn = box === 'inbox';
+    var emptyMsg = isIn
+      ? (me === 'kid' ? '아직 엄마가 보낸 편지가 없어요.<br>먼저 엄마에게 편지를 써 볼까요? 💌' : '아직 서우가 보낸 편지가 없어요.<br>서우에게 먼저 편지를 써 보세요! 💌')
+      : (me === 'kid' ? '아직 보낸 편지가 없어요.<br>하고 싶은 말을 편지로 적어 엄마에게 보내 보세요!' : '아직 보낸 편지가 없어요.<br>서우에게 첫 편지를 써 보세요!');
+    h += '<div class="mail-empty"><div class="mail-empty-ico" aria-hidden="true">📭</div><p>' + emptyMsg + '</p>' +
+      '<button type="button" class="mini-btn teal" data-act="mail-write">✏️ 첫 편지 쓰기</button></div>';
+  } else {
+    h += '<div class="mail-list">';
+    list.forEach(function(l){
+      var isSent = l.from === me;
+      var unreadItem = !isSent && l.readAt == null;
+      var st = mailStampMeta(l.stamp);
+      var status = '';
+      if (isSent) status = l.readAt != null
+        ? '<span class="mail-read-chip read">읽음</span>'
+        : '<span class="mail-read-chip unread">안 읽음</span>';
+      else if (unreadItem) status = '<span class="mail-read-chip new">새 편지</span>';
+      var aria = (isSent ? '보낸 편지' : '받은 편지') + ' — ' + l.title + (isSent ? (l.readAt != null ? ', 읽음' : ', 안 읽음') : (unreadItem ? ', 새 편지' : ''));
+      h += '<button type="button" class="mail-item' + (unreadItem ? ' unread' : '') + '" data-act="mail-open" data-id="' + esc(l.id) + '" aria-label="' + esc(aria) + '">' +
+        '<span class="mail-item-ico" aria-hidden="true">' + st.emoji + '</span>' +
+        '<span class="mail-item-main">' +
+          '<span class="mail-item-title">' + (unreadItem ? '<span class="mail-unread-dot" aria-hidden="true"></span>' : '') + esc(l.title) + '</span>' +
+          '<span class="mail-item-meta"><span class="mail-item-date">' + fmtMailListDate(l.createdAt) + '</span>' + status + '</span>' +
+        '</span>' +
+        '<span class="mail-item-go" aria-hidden="true">›</span>' +
+      '</button>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function mailReadModalHTML(){
+  var l = mailFind(ui.mailOpen);
+  if (!l) return '';
+  var me = mailSideOfMode(ui.mode);
+  var isMine = l.from === me;
+  var toSide = mailOtherSide(l.from);
+  var st = mailStampMeta(l.stamp);
+  var readHTML = l.readAt != null
+    ? '👀 읽음 · ' + fmtMailFull(l.readAt)
+    : '✉️ 아직 안 읽었어요 · ' + mailName(toSide) + '가 열어 보면 읽음으로 바뀌어요';
+  return '<div class="modal-backdrop" data-act="backdrop"><div class="modal mail-modal" role="dialog" aria-modal="true" aria-label="편지 읽기 — ' + esc(l.title) + '">' +
+    '<div class="modal-head"><div><div class="modal-subj">💌 ' + (isMine ? '보낸 편지' : '받은 편지') + '</div><div class="modal-title">' + esc(l.title) + '</div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="mail-paper">' +
+        '<div class="mail-paper-stamp" aria-hidden="true">' + st.emoji + '<small>' + esc(st.name) + '</small></div>' +
+        '<div class="mail-paper-route"><span>' + mailSenderLabel(l.from) + '</span><span class="mail-arrow" aria-hidden="true">→</span><span>' + mailSenderLabel(toSide) + '</span></div>' +
+        '<div class="mail-paper-date">' + fmtMailFull(l.createdAt) + '</div>' +
+        '<div class="mail-paper-title">' + esc(l.title) + '</div>' +
+        '<div class="mail-paper-body">' + esc(l.body || '') + '</div>' +
+      '</div>' +
+      '<div class="mail-read-status ' + (l.readAt != null ? 'read' : 'unread') + '">' + readHTML + '</div>' +
+      '<div class="modal-actions">' +
+        (isMine ? '' : '<button type="button" class="mini-btn teal" data-act="mail-reply" data-id="' + esc(l.id) + '">↩ 답장 쓰기</button>') +
+        '<button type="button" class="mini-btn primary" data-act="closemodal">닫기</button>' +
+      '</div>' +
+    '</div></div></div>';
+}
+
+function mailWriteModalHTML(){
+  var w = ui.mailWrite;
+  if (!w) return '';
+  var me = mailSideOfMode(ui.mode), toSide = mailOtherSide(me);
+  var stamps = MAIL_STAMPS.map(function(s){
+    var sel = w.stamp === s.id;
+    return '<button type="button" class="mail-stamp-btn' + (sel ? ' sel' : '') + '" data-act="mail-stamp" data-stamp="' + s.id + '" aria-pressed="' + sel + '" aria-label="우표 ' + esc(s.name) + '">' + s.emoji + '<small>' + esc(s.name) + '</small></button>';
+  }).join('');
+  var examples = '';
+  if (me === 'kid') {
+    examples = '<div class="mail-examples"><span class="mail-examples-label">이런 말은 어때요?</span>' +
+      MAIL_KID_EXAMPLES.map(function(ex, i){
+        return '<button type="button" class="mail-example" data-act="mail-example" data-ex="' + i + '">' + esc(ex.label) + '</button>';
+      }).join('') + '</div>';
+  }
+  return '<div class="modal-backdrop" data-act="backdrop"><div class="modal mail-modal" role="dialog" aria-modal="true" aria-label="' + esc(mailName(me) + '가 ' + mailName(toSide) + '에게 편지 쓰기') + '">' +
+    '<div class="modal-head"><div><div class="modal-subj">✏️ 편지 쓰기</div><div class="modal-title">' + mailSenderLabel(me) + ' → ' + mailSenderLabel(toSide) + '</div>' +
+    '<div class="modal-note">' + (me === 'kid' ? '하고 싶은 말을 담아 편지로 보내요' : '서우에게 하고 싶은 말을 편지로 남겨 보세요') + '</div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="field"><label class="field-label" for="ml-title">제목 <i>한 줄</i></label>' +
+        '<input id="ml-title" class="text-input" type="text" maxlength="80" autocomplete="off" placeholder="' + (me === 'kid' ? '예: 엄마에게 하고 싶은 말' : '예: 오늘 너무 수고했어, 서우야') + '" value="' + esc(w.title || '') + '"></div>' +
+      '<div class="field"><label class="field-label" for="ml-body">편지 내용 <i>여러 줄 OK</i></label>' +
+        '<textarea id="ml-body" class="textarea-input" rows="7" maxlength="4000" placeholder="' + (me === 'kid' ? '오늘 있었던 일, 고마운 마음, 하고 싶은 말을 써 보세요 ✏️' : '서우에게 전하고 싶은 말을 자유롭게 써 주세요') + '">' + esc(w.body || '') + '</textarea></div>' +
+      '<div class="field"><div class="field-label">우표 고르기 <i>편지에 붙여요</i></div><div class="mail-stamps">' + stamps + '</div></div>' +
+      examples +
+      '<div class="modal-actions"><button type="button" class="mini-btn teal" data-act="mail-send">💌 보내기</button><button type="button" class="mini-btn" data-act="closemodal">취소</button></div>' +
+      '<div class="modal-hint">보낸 편지는 상대가 열어 볼 때까지 <b>안 읽음</b>으로 남고, 상대가 편지를 열면 <b>읽음</b>으로 바뀌어요.</div>' +
+    '</div></div></div>';
 }
 
 /* =========================================================================
@@ -7493,6 +7850,7 @@ function renderMom(){
   else if (tab === 'shop') inner = momShopHTML();
   else if (tab === 'm100') inner = momM100HTML();
   else if (tab === 'library') inner = momLibraryHTML();
+  else if (tab === 'mailbox') inner = mailboxHTML('mom');
   else inner = momCalcHTML();
 
   var tabs = [
@@ -7503,7 +7861,8 @@ function renderMom(){
     { id:'books', label:'⑤ 교재 목록 편집' },
     { id:'shop',  label:'⑥ 상점 편집' },
     { id:'m100',  label:'⑦ <span class="mt-hide">100원 미션·</span>용돈 설정' },
-    { id:'library', label:'⑧ <span class="mt-hide">📚 </span>서재' }
+    { id:'library', label:'⑧ <span class="mt-hide">📚 </span>서재' },
+    { id:'mailbox', label:'💌 우체통' }
   ];
 
   var h = '<div class="mom-wrap">';
@@ -7511,7 +7870,7 @@ function renderMom(){
   h += '<div class="mom-head"><div><h1 class="mom-title">👩‍👧 엄마의 플래너 관리</h1><div class="mom-sub">목표에서 거꾸로 분량을 계산하고, 교재·주간 루틴·상점·100원 미션까지 엄마가 직접 편집해요.</div></div>' +
     '<div class="mom-chips"><span class="mini-stat">🌟 ' + CUR_NAME + ' <b>' + state.acorns + '</b></span><span class="mini-stat">📚 진행 중 <b>' + stats.active + '</b>권</span><span class="mini-stat">🎉 완북 <b>' + stats.completed + '</b>권</span><span class="mini-stat">📈 평균 진도 <b>' + stats.overall + '%</b></span></div></div>';
   h += '<div class="mom-tabs" role="tablist" aria-label="엄마 모드 메뉴">' + tabs.map(function(t){
-    return '<button type="button" role="tab" aria-selected="' + (tab === t.id) + '" class="mom-tab' + (tab === t.id ? ' active' : '') + '" data-act="momtab" data-tab="' + t.id + '">' + t.label + '</button>';
+    return '<button type="button" role="tab" aria-selected="' + (tab === t.id) + '" class="mom-tab' + (tab === t.id ? ' active' : '') + '" data-act="momtab" data-tab="' + t.id + '">' + t.label + (t.id === 'mailbox' ? mailTabBadgeHTML('mom') : '') + '</button>';
   }).join('') + '</div>';
   h += inner;
   h += '<div class="mom-foot"><span>변경 내용은 이 기기와 클라우드(Firebase)에 함께 저장되고, 폰과 태블릿에 실시간으로 반영돼요. 잠깐 인터넷이 끊겨도 이 기기에 안전하게 저장된 뒤 다시 연결되면 자동으로 맞춰져요.</span><button type="button" class="link-btn" data-act="reset">🔄 기본값으로 초기화</button></div>';
@@ -7529,8 +7888,11 @@ function closeAllModals(){
   ui.shopForm = null; ui.confirmDeleteShop = null;
   ui.moneyForm = null;
   ui.libForm = null; ui.confirmDeleteLib = null;
+  ui.mailOpen = null; ui.mailWrite = null;
 }
 function modalKey(){
+  if (ui.mailWrite) return 'mailwrite';
+  if (ui.mailOpen) return 'mailopen:' + ui.mailOpen;
   if (ui.confirmReset) return 'reset';
   if (ui.bookForm) return 'bookform:' + ui.bookForm.mode + ':' + (ui.bookForm.id || 'new');
   if (ui.subjectForm) return 'subjectform:' + ui.subjectForm.mode + ':' + (ui.subjectForm.id || 'new');
@@ -7872,6 +8234,8 @@ function renderModal(){
   if (ui.moneyForm) return moneyFormHTML();
   if (ui.libForm) return libFormHTML();
   if (ui.confirmDeleteLib) return confirmDeleteLibHTML();
+  if (ui.mailWrite) return mailWriteModalHTML();
+  if (ui.mailOpen) return mailReadModalHTML();
   if (ui.openBook) return bookModalHTML();
   return '';
 }
@@ -8093,7 +8457,9 @@ function saveShopForm(){
 function setMode(m){
   /* ?mode=child 로 들어온 기기에서는 어떤 경우에도 엄마 모드로 바뀌지 않아요 */
   if (CHILD_LOCKED) m = 'kid';
-  ui.mode = (m === 'mom') ? 'mom' : 'kid';
+  var nextMode = (m === 'mom') ? 'mom' : 'kid';
+  if (nextMode !== ui.mode) ui.mailTab = 'inbox'; /* 모드를 바꾸면 우체통은 받은 편지부터 */
+  ui.mode = nextMode;
   closeAllModals(); pendingFx = null;
 }
 
@@ -8123,6 +8489,7 @@ function onClick(e){
       break;
 
     case 'kidtab':
+      if (el.getAttribute('data-tab') === 'mailbox' && ui.kidTab !== 'mailbox') ui.mailTab = 'inbox';
       ui.kidTab = el.getAttribute('data-tab');
       break;
 
@@ -8231,7 +8598,59 @@ function onClick(e){
       break;
     }
 
-    case 'momtab': ui.momTab = el.getAttribute('data-tab'); break;
+    case 'momtab':
+      if (el.getAttribute('data-tab') === 'mailbox' && ui.momTab !== 'mailbox') ui.mailTab = 'inbox';
+      ui.momTab = el.getAttribute('data-tab');
+      break;
+
+    case 'mail-sub':
+      ui.mailTab = el.getAttribute('data-sub') === 'sent' ? 'sent' : 'inbox';
+      break;
+    case 'mail-write': {
+      closeAllModals();
+      ui.mailWrite = { title: '', body: '', stamp: 'heart' };
+      break;
+    }
+    case 'mail-open': {
+      var mOpenId = el.getAttribute('data-id');
+      var mOpenL = mailFind(mOpenId);
+      if (!mOpenL) break;
+      ui.mailOpen = mOpenId;
+      /* 읽음 처리는 받는 사람이 처음 열 때만 — 내가 보낸 편지를 내가 열어도 readAt 은 그대로예요 */
+      if (mOpenL.from !== mailSideOfMode(ui.mode) && mOpenL.readAt == null) {
+        mOpenL.readAt = Date.now();
+        saveState();
+      }
+      break;
+    }
+    case 'mail-reply': {
+      var mRepL = mailFind(el.getAttribute('data-id'));
+      if (!mRepL) break;
+      ui.mailOpen = null;
+      var repTitle = /^re:\s*/i.test(mRepL.title) ? mRepL.title : ('RE: ' + mRepL.title);
+      ui.mailWrite = { title: repTitle.slice(0, 80), body: '', stamp: mRepL.stamp || 'heart' };
+      break;
+    }
+    case 'mail-stamp': {
+      if (!ui.mailWrite) break;
+      syncMailDraftFromDOM();
+      var mStamp = el.getAttribute('data-stamp');
+      if (MAIL_STAMP_IDS.indexOf(mStamp) >= 0) ui.mailWrite.stamp = mStamp;
+      break;
+    }
+    case 'mail-example': {
+      if (!ui.mailWrite) break;
+      syncMailDraftFromDOM();
+      var mEx = MAIL_KID_EXAMPLES[Number(el.getAttribute('data-ex'))];
+      if (!mEx) break;
+      if (!String(ui.mailWrite.title || '').trim()) ui.mailWrite.title = mEx.title;
+      if (!String(ui.mailWrite.body || '').trim()) ui.mailWrite.body = mEx.body;
+      break;
+    }
+    case 'mail-send':
+      sendMailDraft();
+      break;
+
     case 'subject': ui.subject = el.getAttribute('data-subject'); break;
     case 'openbook': ui.openBook = el.getAttribute('data-book'); break;
     case 'closemodal': closeAllModals(); break;
@@ -8771,6 +9190,7 @@ function onClick(e){
       ui.libView = 'grid'; ui.momLibView = 'grid';
       ui.calMonth = null; ui.calSel = null;
       ui.moneyType = 'in'; ui.moneyDraft = { date: '', content: '', amount: '' }; ui.moneyForm = null;
+      ui.mailTab = 'inbox'; ui.mailOpen = null; ui.mailWrite = null;
       ui.routineEditor = { selItems: {}, selDays: {}, block: 'a' };
       showToast('처음 기본값으로 되돌렸어요 🌱');
       break;
@@ -8844,6 +9264,11 @@ function onChange(e){
 function onInput(e){
   var t = e.target;
   if (!t || !t.id) return;
+  if (ui.mailWrite && (t.id === 'ml-title' || t.id === 'ml-body')) {
+    if (t.id === 'ml-title') ui.mailWrite.title = t.value;
+    else ui.mailWrite.body = t.value;
+    return;
+  }
   if (ui.libForm && t.id.indexOf('lf-') === 0) {
     if (t.id === 'lf-isbn') ui.libForm.isbn = t.value;
     else if (t.id === 'lf-title') ui.libForm.title = t.value;
@@ -9121,7 +9546,9 @@ if (typeof window !== 'undefined') {
     isLocked: isLocked, lockNow: lockNow, unlockNow: unlockNow, lockDigit: lockDigit, lockBackspace: lockBackspace, lockSubmit: lockSubmit, LOCK_KEY: LOCK_KEY,
     isChildLocked: function(){ return CHILD_LOCKED; }, setMode: setMode,
     getInstallState: function(){ return { available: !!installPromptEvt, standalone: installStandalone, hasButton: !!document.querySelector('.install-btn') }; }, onInstallClick: onInstallClick,
-    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, sdk: (typeof firebase !== 'undefined') }; },
+    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, mailSnapshotSeen: !!syncState.mailSnapshotSeen, sdk: (typeof firebase !== 'undefined') }; },
+    mailboxHTML: mailboxHTML, normalizeMailbox: normalizeMailbox, mailUnreadCount: mailUnreadCount, mailFind: mailFind, mailSorted: mailSorted,
+    mailLettersArr: mailLettersArr, sendMailDraft: sendMailDraft, fmtMailFull: fmtMailFull, fmtMailListDate: fmtMailListDate, MAIL_STAMPS: MAIL_STAMPS, MAIL_STAMP_IDS: MAIL_STAMP_IDS,
     pushSyncNow: pushStateToCloud, applyRemoteState: applyRemoteState, initFirebaseSync: initFirebaseSync
   };
 }
