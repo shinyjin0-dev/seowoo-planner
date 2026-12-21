@@ -2052,7 +2052,7 @@ var SHOP_CAT_MAP = {};
 SHOP_CATS.forEach(function(c){ SHOP_CAT_MAP[c.id] = c; });
 /* 기본 공간(서우 방)과 공간 버튼 순서 — 새 공간은 별을 모아 하나씩 열려요 */
 var BASE_SPACE_ID = 'space_room';
-var SPACE_ORDER = ['space_room','space_living','space_kitchen','space_study','space_yard','space_piano','space_school','space_pool'];
+var SPACE_ORDER = ['space_room','space_living','space_kitchen','space_study','space_yard','space_piano','space_school','space_pool','space_bath','space_cafe','space_kidscafe','space_library','space_museum_art','space_museum_hist','space_conv','space_dept'];
 
 var DEFAULT_SHOP_ITEMS = [
   { id:'wp_basic',     cat:'wall', name:'하늘빛 방',           price:0, emoji:'🪟', desc:'기본 벽지 · 무료', art:'wp_basic' },
@@ -2153,7 +2153,16 @@ var DEFAULT_SHOP_ITEMS = [
   { id:'space_yard',    cat:'space', name:'마당',        price:12, emoji:'🌿', desc:'햇살 좋은 작은 정원 마당', art:'sp_yard' },
   { id:'space_piano',   cat:'space', name:'피아노학원',  price:18, emoji:'🎹', desc:'음악이 흐르는 피아노학원', art:'sp_piano' },
   { id:'space_school',  cat:'space', name:'학교',        price:20, emoji:'🏫', desc:'칠판 너머 친구들이 있는 교실', art:'sp_school' },
-  { id:'space_pool',    cat:'space', name:'수영장',      price:22, emoji:'🏊', desc:'파란 물결이 반짝이는 야외 수영장', art:'sp_pool' }
+  { id:'space_pool',    cat:'space', name:'수영장',      price:22, emoji:'🏊', desc:'파란 물결이 반짝이는 야외 수영장', art:'sp_pool' },
+  /* --- 🏗️ 리모델링·확장 추가 공간 (8) --- */
+  { id:'space_bath',       cat:'space', name:'화장실',   price:8,  emoji:'🛁', desc:'파스텔 타일과 욕조·세면대가 있는 반짝반짝 화장실', art:'sp_bath' },
+  { id:'space_cafe',       cat:'space', name:'카페',     price:14, emoji:'☕', desc:'따뜻한 우드 카운터와 커피·디저트가 있는 카페', art:'sp_cafe' },
+  { id:'space_kidscafe',   cat:'space', name:'키즈카페', price:16, emoji:'🎈', desc:'미끄럼틀과 볼풀 가득한 신나는 놀이공간', art:'sp_kidscafe' },
+  { id:'space_library',    cat:'space', name:'도서관',   price:16, emoji:'📚', desc:'높은 책장과 열람등이 있는 조용한 도서관', art:'sp_library' },
+  { id:'space_museum_art', cat:'space', name:'미술관',   price:18, emoji:'🎨', desc:'명화 액자와 스포트라이트가 빛나는 미술관', art:'sp_museum_art' },
+  { id:'space_museum_hist',cat:'space', name:'박물관',   price:18, emoji:'🏛️', desc:'공룡 화석과 유물이 전시된 박물관', art:'sp_museum_hist' },
+  { id:'space_conv',       cat:'space', name:'편의점',   price:15, emoji:'🏪', desc:'냉장고와 과자 진열대가 가득한 편의점', art:'sp_conv' },
+  { id:'space_dept',       cat:'space', name:'백화점',   price:22, emoji:'🏬', desc:'에스컬레이터와 샹들리에가 빛나는 백화점', art:'sp_dept' }
 ];
 var SHOP_ARTS = ['wp_basic','wp_spring','wp_night','wp_strawberry','desk','piano','bookshelf','bed','flower','acc_ribbon','acc_glasses','acc_crown','acc_scarf','pet_satang'];
 
@@ -5632,62 +5641,13 @@ function seowooSVG(){
   return '<g transform="translate(272,214)"><g class="bob">' + seowooBodySVG(currentOutfitArt(), {}) + '</g></g>';
 }
 
-/* --- 사탕이: 하얀색 미니말티즈 (정면 · 양갈래 귀털) --- */
+/* --- 사탕이: 사용자가 올린 원본 스케치(서명 제거 · 바깥 배경만 투명 누끼 · 337×300 PNG8) ---
+   - index.html 단독 파일에서도 깨지지 않게 인라인 data URL 로 넣어요. (assets/satang.png 와 같은 파일)
+   - 방 배치(translate(436,314) 기준 그대로) · 상점 썸네일(viewBox 430 309 112 103) · 엄마 모드 상점 편집 · 그림 도감 모두 이 함수를 써요.
+   - 발밑 그림자 없음. 흰 털/얼굴/몸통은 불투명(alpha=255), 바깥 흰 배경만 alpha=0. */
+var SATANG_IMG_DATA_URL = 'data:image/png;base64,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';
 function satangSVG(){
-  var S1 = '#7C8DA3';   /* 부드러운 슬레이트 윤곽선 */
-  var S2 = '#D5DEE9';   /* 옅은 털결 · 안쪽 선 */
-  var s = '<g transform="translate(436,314)">';
-  /* 바닥 그림자 */
-  s += '<ellipse cx="50" cy="88.4" rx="28.5" ry="3.8" fill="rgba(60,80,110,.14)"/>';
-  /* 양갈래 귀털 — 왼쪽을 그리고 좌우 반전 */
-  var tail =
-    '<path d="M 17.8 29.6 C 13 26.6 6.2 27.8 2.6 32.8 C -1 38 -0.4 45.4 3 49.6 C 5.8 53 10.6 53.6 13.8 51 C 11.2 51 9.2 49 9.8 45.8 C 12.2 49.2 16.4 49 18.6 45.8 C 21 42.2 21.2 35.4 19.4 31.8 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-    '<path d="M 7.2 34.4 C 4.4 38 4 42.6 5.8 46.4 M 12.6 33.4 C 9.6 37.4 9.2 42.2 11 46 M 16 36.4 C 14.4 39.2 14.4 42 15.8 44.2" fill="none" stroke="' + S2 + '" stroke-width="1.7" stroke-linecap="round"/>';
-  s += '<g>' + tail + '</g>';
-  s += '<g transform="translate(100,0) scale(-1,1)">' + tail + '</g>';
-  /* 복슬 늘어진 귀 — 머리 뒤쪽에 */
-  var ear =
-    '<path d="M 28.6 7.4 C 21.8 9.4 16.4 15.6 14.2 23.4 C 13 27.4 13.4 30.8 15.4 32.8 C 17.6 34.9 21 34.4 22.8 31.8 C 23.6 28.2 23.6 22.8 25.6 18.2 C 26.8 14.8 28.8 11.6 31.4 9.4 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-    '<path d="M 21.6 16.4 C 18.6 20.2 17.4 25 18.2 29.2" fill="none" stroke="' + S2 + '" stroke-width="1.7" stroke-linecap="round"/>';
-  s += ear + '<g transform="translate(100,0) scale(-1,1)">' + ear + '</g>';
-  /* 복슬복슬 몸통 + 나란히 선 앞다리 두 개 */
-  s += '<path d="M 35 41.5 C 28.4 44.5 25 52.4 25.2 61 C 25.4 69.4 28 76.4 32.2 82.8 C 34.2 86.4 38.6 88.6 42.6 87.8 C 46.2 87 48.4 84.2 49.2 80.6 L 50 77.6 L 50.8 80.6 C 51.6 84.2 53.8 87 57.4 87.8 C 61.4 88.6 65.8 86.4 67.8 82.8 C 72 76.4 74.6 69.4 74.8 61 C 75 52.4 71.6 44.5 65 41.5 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.4" stroke-linejoin="round"/>';
-  /* 몸통 털결 · 턱 아래 옅은 크림 그림자 */
-  s += '<path d="M 36.4 47.2 Q 50 54.4 63.6 47.2 Q 58.8 52.8 50 53.6 Q 41.2 52.8 36.4 47.2 Z" fill="#F3EEE5" opacity=".95"/>';
-  s += '<path d="M 32.8 61.4 q 2.6 3 5.4 .8 M 43.2 63.6 q 2.8 3 5.6 .6 M 57.6 61.8 q 2.6 3 5.2 .8 M 36.6 73 q 2.4 2.8 5 .6 M 55 73.6 q 2.4 2.8 5 .6 M 30.4 71.6 q 2 2.6 4.4 .8 M 64.4 69.8 q 2 2.6 4.4 .8 M 46 78.6 q 2.2 2.4 4.4 .4 M 62.8 79 q 2 2 4 -.2" fill="none" stroke="' + S2 + '" stroke-width="1.7" stroke-linecap="round"/>';
-  /* 앞다리 사이 홈 · 발가락 결 */
-  s += '<path d="M 50 78.8 L 50 82.6" stroke="#B6C3D3" stroke-width="1.8" stroke-linecap="round"/>';
-  s += '<path d="M 38.6 87 l 1 1.8 M 42.4 87.6 l .2 1.8 M 58 87.6 l .6 1.8 M 61.6 87 l 1 1.8" stroke="#B6C3D3" stroke-width="1.4" stroke-linecap="round"/>';
-  /* 복슬한 둥근 머리 */
-  s += '<path d="M 50 3.6 C 60 3 68.4 6 73.4 12 C 78.4 17.8 79.4 25 76.8 32 C 74.6 40.6 66.8 47.4 57.4 49.2 C 53.4 49.9 46.6 49.9 42.6 49.2 C 33.2 47.4 25.4 40.6 22.8 32 C 20.6 24.8 21.6 17.8 26.6 12 C 31.6 6 40 3 50 3.6 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.4" stroke-linejoin="round"/>';
-  /* 머리 위 복슬 털 뭉치 */
-  s += '<path d="M 42.8 5.4 Q 44.6 1.4 47.8 3.2 Q 50.2 -0.6 53.4 2.8 Q 56.6 .8 58.4 5.2 Q 50.6 4 42.8 5.4 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.1" stroke-linejoin="round"/>';
-  /* 이마 털결 */
-  s += '<path d="M 35.6 11.4 q 2.8 -3.2 6.2 -2.4 M 44.4 7.2 q 3 -2 6 -1 M 53.6 6.4 q 3.4 -1.8 6.4 .4 M 61.6 8.6 q 2.8 .4 4.8 2.6" fill="none" stroke="' + S2 + '" stroke-width="1.6" stroke-linecap="round"/>';
-  s += '<path d="M 40.4 16.6 q 3 -2.2 6.2 -.8 M 49.6 13.4 q 3.2 -2.2 6.4 -.4 M 58.2 16 q 2.6 -.8 4.8 .6" fill="none" stroke="' + S2 + '" stroke-width="1.5" stroke-linecap="round"/>';
-  /* 볼 옆 복슬 털결 */
-  s += '<path d="M 27.6 36.8 q -1.4 3 .6 5.4 M 30.8 41.6 q 1.6 2.4 4.2 3.4 M 72.4 36.8 q 1.4 3 -.6 5.4 M 69.2 41.6 q -1.6 2.4 -4.2 3.4" fill="none" stroke="' + S2 + '" stroke-width="1.6" stroke-linecap="round"/>';
-  /* 얼굴 아랫쪽 옅은 크림 그림자 */
-  s += '<path d="M 34.4 42.8 Q 50 49.4 65.6 42.8 Q 59.8 47 50 48 Q 40.2 47 34.4 42.8 Z" fill="#F3EEE5" opacity=".8"/>';
-  /* 양볼 발그레 */
-  s += '<ellipse cx="34.6" cy="34" rx="3.4" ry="2.1" fill="#F6B0B0" opacity=".42"/><ellipse cx="65.4" cy="34" rx="3.4" ry="2.1" fill="#F6B0B0" opacity=".42"/>';
-  /* 크고 까만 동그란 두 눈 + 흰 하이라이트 */
-  s += '<circle cx="39.6" cy="27.6" r="4.4" fill="#2B2622"/><circle cx="60.4" cy="27.6" r="4.4" fill="#2B2622"/>';
-  s += '<circle cx="38.2" cy="25.9" r="1.5" fill="#FFFFFF"/><circle cx="58.9" cy="25.9" r="1.5" fill="#FFFFFF"/>';
-  s += '<circle cx="41.6" cy="29.4" r=".7" fill="#FFFFFF" opacity=".8"/><circle cx="62.4" cy="29.4" r=".7" fill="#FFFFFF" opacity=".8"/>';
-  /* 까만 동그란 코 */
-  s += '<path d="M 50 32.4 C 52.8 32.4 54.6 33.6 54.3 35.4 C 54 37.3 52.2 38.7 50 38.7 C 47.8 38.7 46 37.3 45.7 35.4 C 45.4 33.6 47.2 32.4 50 32.4 Z" fill="#2B2622"/>';
-  s += '<ellipse cx="48.2" cy="34.2" rx="1.2" ry=".75" transform="rotate(-22 48.2 34.2)" fill="#FFFFFF" opacity=".55"/>';
-  /* ㅅ 모양 입선 */
-  s += '<path d="M 50 38.6 L 50 40.4" stroke="#3F3A36" stroke-width="1.8" stroke-linecap="round"/>';
-  s += '<path d="M 50 40.4 Q 46.4 44.4 42.8 42.4 M 50 40.4 Q 53.6 44.4 57.2 42.4" fill="none" stroke="#3F3A36" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
-  /* 입가 복슬 수염 털결 */
-  s += '<path d="M 42.6 37.4 q -3.6 1.2 -5.2 3.8 M 57.4 37.4 q 3.6 1.2 5.2 3.8 M 44.2 45.6 q 2.4 1.8 4.6 .8 M 55.8 45.6 q -2.4 1.8 -4.6 .8" fill="none" stroke="' + S2 + '" stroke-width="1.5" stroke-linecap="round"/>';
-  /* 귀 밑 머리끈 — 연분홍 포인트 (귀털과 귀를 묶는 자리) */
-  var band = '<ellipse cx="17" cy="32.4" rx="2.5" ry="4.6" transform="rotate(-30 17 32.4)" fill="#F7A8B8" stroke="#C96B80" stroke-width="1.6"/>' +
-    '<path d="M 15.3 30.6 Q 17 32.5 17.8 35.3" fill="none" stroke="#FBD3DA" stroke-width="1.2" stroke-linecap="round"/>';
-  s += band + '<g transform="translate(100,0) scale(-1,1)">' + band + '</g>';
-  return s + '</g>';
+  return '<g transform="translate(436,314)"><image href="' + SATANG_IMG_DATA_URL + '" x="0" y="1" width="100" height="89" preserveAspectRatio="xMidYMid meet"/></g>';
 }
 
 function emojiSticker(emoji, x, y, size){
@@ -6142,8 +6102,7 @@ var ART_CATALOG = [
 
   /* ---------- 친구 (5) ---------- */
   { id:'g_puppy_friend', name:'강아지 친구', group:'friend', cat:'pet', zone:'floor', w:60, h:60, emoji:'🐶',
-    svg:'<ellipse cx="30" cy="57" rx="23" ry="3.2" fill="rgba(60,80,110,.12)"/>' +
-        '<path d="M 46 44 Q 56 40 54 30" fill="none" stroke="#8A5A34" stroke-width="7" stroke-linecap="round"/>' +
+    svg:'<path d="M 46 44 Q 56 40 54 30" fill="none" stroke="#8A5A34" stroke-width="7" stroke-linecap="round"/>' +
         '<path d="M 46 44 Q 56 40 54 30" fill="none" stroke="#E3B183" stroke-width="3.6" stroke-linecap="round"/>' +
         '<ellipse cx="30" cy="44" rx="17" ry="12" fill="#E3B183" stroke="#8A5A34" stroke-width="2.4"/>' +
         '<ellipse cx="30" cy="46" rx="9" ry="8" fill="#FBEBD9"/>' +
@@ -6163,8 +6122,7 @@ var ART_CATALOG = [
         '<circle cx="30" cy="37" r="2.6" fill="#FFD86B" stroke="#B98A2E" stroke-width="1.2"/>' },
 
   { id:'g_cat_friend', name:'고양이 친구', group:'friend', cat:'pet', zone:'floor', w:56, h:60, emoji:'🐱',
-    svg:'<ellipse cx="28" cy="57" rx="21" ry="3.2" fill="rgba(60,80,110,.12)"/>' +
-        '<path d="M 40 50 Q 54 50 52 36 Q 50 30 46 34" fill="none" stroke="#8A6B4F" stroke-width="6.5" stroke-linecap="round"/>' +
+    svg:'<path d="M 40 50 Q 54 50 52 36 Q 50 30 46 34" fill="none" stroke="#8A6B4F" stroke-width="6.5" stroke-linecap="round"/>' +
         '<path d="M 40 50 Q 54 50 52 36 Q 50 30 46 34" fill="none" stroke="#EBD8C2" stroke-width="3.2" stroke-linecap="round"/>' +
         '<ellipse cx="28" cy="44" rx="15" ry="12" fill="#EBD8C2" stroke="#8A6B4F" stroke-width="2.4"/>' +
         '<ellipse cx="28" cy="46" rx="8" ry="8" fill="#FFF8EE"/>' +
@@ -6186,8 +6144,7 @@ var ART_CATALOG = [
         '<circle cx="28" cy="36" r="2.4" fill="#FFD86B" stroke="#B98A2E" stroke-width="1.2"/>' },
 
   { id:'g_rabbit_friend', name:'토끼 친구', group:'friend', cat:'pet', zone:'floor', w:46, h:66, emoji:'🐇',
-    svg:'<ellipse cx="23" cy="63" rx="17" ry="3" fill="rgba(60,80,110,.12)"/>' +
-        '<ellipse cx="16" cy="14" rx="5.5" ry="13" transform="rotate(-8 16 14)" fill="#F3E3D3" stroke="#8A6B4F" stroke-width="2.2"/>' +
+    svg:'<ellipse cx="16" cy="14" rx="5.5" ry="13" transform="rotate(-8 16 14)" fill="#F3E3D3" stroke="#8A6B4F" stroke-width="2.2"/>' +
         '<ellipse cx="16" cy="14" rx="2.6" ry="8.5" transform="rotate(-8 16 14)" fill="#F9C6D2"/>' +
         '<ellipse cx="30" cy="14" rx="5.5" ry="13" transform="rotate(8 30 14)" fill="#F3E3D3" stroke="#8A6B4F" stroke-width="2.2"/>' +
         '<ellipse cx="30" cy="14" rx="2.6" ry="8.5" transform="rotate(8 30 14)" fill="#F9C6D2"/>' +
@@ -6206,8 +6163,7 @@ var ART_CATALOG = [
         '<path d="M 13 39 Q 23 45 33 39 L 33 43 Q 23 49 13 43 Z" fill="#8FD0B4" stroke="#4F8577" stroke-width="1.8" stroke-linejoin="round"/>' },
 
   { id:'g_hamster_friend', name:'햄스터 친구', group:'friend', cat:'pet', zone:'floor', w:44, h:44, emoji:'🐹',
-    svg:'<ellipse cx="22" cy="41" rx="16" ry="2.6" fill="rgba(60,80,110,.10)"/>' +
-        '<ellipse cx="13" cy="40" rx="4.5" ry="2.4" fill="#F7C6A0" stroke="#8A6B4F" stroke-width="1.6"/>' +
+    svg:'<ellipse cx="13" cy="40" rx="4.5" ry="2.4" fill="#F7C6A0" stroke="#8A6B4F" stroke-width="1.6"/>' +
         '<ellipse cx="31" cy="40" rx="4.5" ry="2.4" fill="#F7C6A0" stroke="#8A6B4F" stroke-width="1.6"/>' +
         '<circle cx="10" cy="12" r="5" fill="#F2CE9C" stroke="#8A6B4F" stroke-width="2"/><circle cx="10" cy="12" r="2.4" fill="#F7B7C5"/>' +
         '<circle cx="34" cy="12" r="5" fill="#F2CE9C" stroke="#8A6B4F" stroke-width="2"/><circle cx="34" cy="12" r="2.4" fill="#F7B7C5"/>' +
@@ -6224,8 +6180,7 @@ var ART_CATALOG = [
         '<line x1="22" y1="32.5" x2="22" y2="37.5" stroke="#C9A482" stroke-width="1.2"/>' },
 
   { id:'g_turtle_friend', name:'꼬마 거북이', group:'friend', cat:'pet', zone:'floor', w:58, h:46, emoji:'🐢',
-    svg:'<ellipse cx="29" cy="43" rx="23" ry="2.8" fill="rgba(60,80,110,.12)"/>' +
-        '<path d="M 6 32 Q 0 34 2 38 Q 5 37 8 35 Z" fill="#B7E0A6" stroke="#4F8577" stroke-width="1.8" stroke-linejoin="round"/>' +
+    svg:'<path d="M 6 32 Q 0 34 2 38 Q 5 37 8 35 Z" fill="#B7E0A6" stroke="#4F8577" stroke-width="1.8" stroke-linejoin="round"/>' +
         '<ellipse cx="13" cy="38" rx="5" ry="4" fill="#A8DCA8" stroke="#4F8577" stroke-width="2"/>' +
         '<ellipse cx="38" cy="38" rx="5" ry="4" fill="#A8DCA8" stroke="#4F8577" stroke-width="2"/>' +
         '<path d="M 6 34 A 21 17 0 0 1 48 34 Z" fill="#8CCB8A" stroke="#4F8577" stroke-width="2.6" stroke-linejoin="round"/>' +
@@ -6770,6 +6725,156 @@ var ART_CATALOG = [
         '<circle cx="116" cy="83" r="8" fill="#F58AA4" stroke="#B86B7B" stroke-width="2"/><circle cx="116" cy="83" r="3.4" fill="#EAF6FF"/>' +
         '<circle cx="44" cy="90" r="5" fill="#FFE27A" stroke="#C98B3E" stroke-width="1.8"/>' },
 
+  /* ---------- 리모델링·확장 추가 공간 미니 그림 (8) ---------- */
+  { id:'sp_bath', name:'화장실', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🛁',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#E2F5FB" stroke="#8FC6D8" stroke-width="3"/>' +
+        '<path d="M 3 28 h 154 M 3 56 h 154 M 52 3 v 76 M 104 3 v 76" stroke="#FFFFFF" stroke-width="2" opacity=".75"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#C6E5EF"/>' +
+        '<path d="M 3 80 h 154" stroke="#9FD3E3" stroke-width="2"/>' +
+        '<rect x="104" y="12" width="42" height="34" rx="6" fill="#FFF8EC" stroke="#8FC6D8" stroke-width="3"/>' +
+        '<rect x="110" y="18" width="30" height="22" rx="3" fill="#BFE7FC"/><circle cx="130" cy="25" r="4.5" fill="#FFD45C"/>' +
+        '<rect x="16" y="54" width="64" height="26" rx="10" fill="#FFFFFF" stroke="#7FB9CC" stroke-width="2.8"/>' +
+        '<rect x="22" y="59" width="52" height="13" rx="6" fill="#A9E2F2"/>' +
+        '<circle cx="34" cy="53" r="7" fill="#FFFFFF" stroke="#BFE3F0" stroke-width="2"/><circle cx="48" cy="49" r="8" fill="#FFFFFF" stroke="#BFE3F0" stroke-width="2"/>' +
+        '<rect x="108" y="56" width="34" height="22" rx="5" fill="#FFFFFF" stroke="#8FC6D8" stroke-width="2.4"/>' +
+        '<ellipse cx="125" cy="64" rx="9" ry="3.4" fill="#D6F0F8" stroke="#8FC6D8" stroke-width="1.6"/>' +
+        '<path d="M 125 62 v -6 q 0 -3 4 -3" fill="none" stroke="#8FA9BF" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="84" cy="94" r="6" fill="#FFE27A" stroke="#D9A93C" stroke-width="1.6"/>' +
+        '<ellipse cx="80" cy="100" rx="24" ry="5" fill="#FFFFFF" opacity=".7"/>' },
+
+  { id:'sp_cafe', name:'카페', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'☕',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#F7EAD7" stroke="#C9A77C" stroke-width="3"/>' +
+        '<rect x="3" y="78" width="154" height="29" fill="#BF8E5C"/>' +
+        '<path d="M 3 78 h 154" stroke="#8A5A34" stroke-width="2"/>' +
+        '<rect x="12" y="14" width="60" height="46" rx="7" fill="#FFF8EC" stroke="#8A5A34" stroke-width="3.4"/>' +
+        '<rect x="18" y="20" width="48" height="34" rx="3" fill="#BFE7FC"/><circle cx="54" cy="29" r="5.5" fill="#FFD45C"/>' +
+        '<path d="M 42 20 v 34 M 18 37 h 48" stroke="#FFF8EC" stroke-width="2.6"/>' +
+        '<rect x="84" y="18" width="58" height="34" rx="6" fill="#3C4A44" stroke="#8A5A34" stroke-width="3"/>' +
+        '<text x="92" y="33" font-size="10" font-weight="900" fill="#FFF8EC">☕ MENU</text>' +
+        '<path d="M 92 40 h 40 M 92 46 h 30" stroke="#FFF8EC" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>' +
+        '<rect x="80" y="58" width="70" height="22" rx="5" fill="#B97C4A" stroke="#8A5A34" stroke-width="2.6"/>' +
+        '<rect x="86" y="44" width="26" height="16" rx="4" fill="#5E7386" stroke="#3C4E5E" stroke-width="2"/>' +
+        '<circle cx="114" cy="52" r="4" fill="#DCE7F1"/>' +
+        '<rect x="118" y="46" width="26" height="14" rx="3" fill="#EAF6FF" stroke="#9CC5E4" stroke-width="2" opacity=".95"/>' +
+        '<path d="M 124 58 q 4 -8 9 0 M 136 56 q 4 -6 8 0" fill="#F5C46B" stroke="#C98B3E" stroke-width="1.4"/>' +
+        '<path d="M 40 0 v 12" stroke="#7A5A3E" stroke-width="2"/><path d="M 30 20 q 10 -12 20 0 Z" fill="#F5A23C" stroke="#C4721E" stroke-width="1.8"/>' +
+        '<circle cx="40" cy="23" r="3.4" fill="#FFF2B8"/>' },
+
+  { id:'sp_kidscafe', name:'키즈카페', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🎈',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#FFF4D9" stroke="#F2C46B" stroke-width="3"/>' +
+        '<circle cx="32" cy="34" r="14" fill="#FFFFFF" stroke="#F2A65A" stroke-width="3.4"/><circle cx="32" cy="34" r="10.5" fill="#BFE7FC"/>' +
+        '<circle cx="64" cy="34" r="14" fill="#FFFFFF" stroke="#F2A65A" stroke-width="3.4"/><circle cx="64" cy="34" r="10.5" fill="#BFE7FC"/>' +
+        '<path d="M 86 10 Q 118 26 152 12" fill="none" stroke="#F2A65A" stroke-width="2"/>' +
+        '<path d="M 90 12 l 5 9 l 6 -8 Z" fill="#F58AA4"/><path d="M 104 16 l 5 9 l 6 -9 Z" fill="#7FC8EC"/><path d="M 118 17 l 5 9 l 6 -9 Z" fill="#FFD86B"/><path d="M 132 15 l 5 9 l 6 -9 Z" fill="#A8DCC8"/>' +
+        '<path d="M 86 40 q 26 -22 44 22 l -10 3 q -10 -20 -32 -8 Z" fill="#F58AA4" stroke="#B86B7B" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<rect x="84" y="34" width="18" height="7" rx="3" fill="#FFD86B" stroke="#C99B2E" stroke-width="2"/>' +
+        '<rect x="92" y="56" width="7" height="28" rx="3" fill="#8FC7EB" stroke="#4E86B0" stroke-width="1.8"/>' +
+        '<rect x="10" y="68" width="64" height="26" rx="12" fill="#7FC8EC" stroke="#4E86B0" stroke-width="2.6"/>' +
+        '<circle cx="22" cy="78" r="5" fill="#F58AA4"/><circle cx="34" cy="82" r="5" fill="#FFD86B"/><circle cx="46" cy="76" r="5" fill="#A8DCC8"/><circle cx="58" cy="82" r="5" fill="#C7A8E0"/><circle cx="28" cy="86" r="4" fill="#7FC8EC"/><circle cx="52" cy="86" r="4" fill="#F5A23C"/>' +
+        '<rect x="3" y="86" width="154" height="21" fill="#F4C4D8"/>' +
+        '<path d="M 3 86 h 154" stroke="#FFFFFF" stroke-width="2"/>' +
+        '<path d="M 14 86 v 18 M 54 86 v 18 M 94 86 v 18 M 134 86 v 18" stroke="#FFFFFF" stroke-width="2" opacity=".8"/>' +
+        '<ellipse cx="136" cy="48" rx="12" ry="14" fill="#F58AA4" stroke="#FFFFFF" stroke-width="2"/><path d="M 136 62 q -4 16 2 30" fill="none" stroke="#D9B48A" stroke-width="1.6"/>' +
+        '<ellipse cx="148" cy="66" rx="10" ry="12" fill="#7FC8EC" stroke="#FFFFFF" stroke-width="2"/>' },
+
+  { id:'sp_library', name:'도서관', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'📚',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#ECDCC0" stroke="#B98A4C" stroke-width="3"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#A87A50"/>' +
+        '<path d="M 3 80 h 154" stroke="#8A5A34" stroke-width="2"/>' +
+        '<rect x="12" y="10" width="34" height="70" rx="4" fill="#A87444" stroke="#7A4E2C" stroke-width="2.4"/>' +
+        '<rect x="16" y="15" width="26" height="12" fill="#F6E3C4"/><rect x="16" y="32" width="26" height="12" fill="#F6E3C4"/><rect x="16" y="49" width="26" height="12" fill="#F6E3C4"/><rect x="16" y="66" width="26" height="11" fill="#F6E3C4"/>' +
+        '<path d="M 20 16 v 11 M 25 17 v 10 M 30 16 v 11 M 36 18 v 9 M 20 33 v 11 M 27 32 v 12 M 34 34 v 10 M 21 50 v 11 M 28 51 v 10 M 35 50 v 11 M 22 67 v 10 M 30 68 v 9" stroke="#E4574F" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="116" y="10" width="32" height="70" rx="4" fill="#A87444" stroke="#7A4E2C" stroke-width="2.4"/>' +
+        '<rect x="120" y="15" width="24" height="12" fill="#F6E3C4"/><rect x="120" y="32" width="24" height="12" fill="#F6E3C4"/><rect x="120" y="49" width="24" height="12" fill="#F6E3C4"/><rect x="120" y="66" width="24" height="11" fill="#F6E3C4"/>' +
+        '<path d="M 124 16 v 11 M 129 17 v 10 M 134 16 v 11 M 139 18 v 9 M 124 33 v 11 M 131 32 v 12 M 138 34 v 10 M 124 50 v 11 M 131 51 v 10 M 138 50 v 11 M 125 67 v 10 M 133 68 v 9" stroke="#5E93BD" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="56" y="12" width="50" height="48" rx="5" fill="#FFF8EC" stroke="#8A6A45" stroke-width="3.4"/>' +
+        '<rect x="61" y="17" width="40" height="38" rx="2" fill="#BFE7FC"/><circle cx="89" cy="26" r="5" fill="#FFD45C"/>' +
+        '<path d="M 81 17 v 38 M 61 35 h 40" stroke="#FFF8EC" stroke-width="2.4"/>' +
+        '<rect x="52" y="70" width="58" height="9" rx="4" fill="#B97C4A" stroke="#7A4E2C" stroke-width="2.2"/>' +
+        '<rect x="58" y="79" width="6" height="17" rx="2" fill="#8A5A34"/><rect x="98" y="79" width="6" height="17" rx="2" fill="#8A5A34"/>' +
+        '<path d="M 78 70 v -7 q 0 -4 4 -4" fill="none" stroke="#3F7D5A" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M 74 56 q 8 -9 18 0 Z" fill="#3F8E6E" stroke="#2F6B52" stroke-width="2"/>' +
+        '<ellipse cx="80" cy="96" rx="30" ry="6" fill="#C9A77C" opacity=".8"/>' },
+
+  { id:'sp_museum_art', name:'미술관', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🎨',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#F8F5EF" stroke="#CFC7B8" stroke-width="3"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#E6E0D5"/>' +
+        '<path d="M 3 80 h 154" stroke="#CFC7B8" stroke-width="2"/>' +
+        '<rect x="10" y="24" width="44" height="46" rx="3" fill="#D9B36A" stroke="#A87C2E" stroke-width="2.4"/>' +
+        '<rect x="15" y="29" width="34" height="36" fill="#33558C"/><path d="M 20 38 q 6 -5 11 1 q 5 5 1 9 M 28 52 q 7 -6 14 0" fill="none" stroke="#BFE0FA" stroke-width="2.4" stroke-linecap="round"/><circle cx="43" cy="34" r="3.4" fill="#FFE27A"/>' +
+        '<rect x="62" y="30" width="34" height="40" rx="3" fill="#D9B36A" stroke="#A87C2E" stroke-width="2.4"/>' +
+        '<rect x="67" y="35" width="24" height="30" fill="#5E6E4E"/><ellipse cx="79" cy="46" rx="6" ry="7" fill="#F3D2B4"/><path d="M 68 65 q 3 -13 11 -13 q 8 0 11 13 Z" fill="#7A4E31"/>' +
+        '<rect x="104" y="22" width="44" height="50" rx="3" fill="#D9B36A" stroke="#A87C2E" stroke-width="2.4"/>' +
+        '<rect x="109" y="27" width="34" height="40" fill="#4B7BB5"/><circle cx="121" cy="42" r="8" fill="#F5B93C" stroke="#C98B2E" stroke-width="1.6"/><circle cx="121" cy="42" r="3" fill="#7A4E2D"/><circle cx="136" cy="55" r="6" fill="#F5B93C" stroke="#C98B2E" stroke-width="1.6"/><circle cx="136" cy="55" r="2.2" fill="#7A4E2D"/>' +
+        '<path d="M 28 12 L 18 30 L 38 30 Z" fill="#FFF2B8" opacity=".45"/><path d="M 78 12 L 68 34 L 88 34 Z" fill="#FFF2B8" opacity=".45"/><path d="M 126 12 L 116 30 L 136 30 Z" fill="#FFF2B8" opacity=".45"/>' +
+        '<rect x="14" y="14" width="134" height="4" rx="2" fill="#5B616B"/>' +
+        '<rect x="78" y="64" width="16" height="28" rx="2" fill="#D9B48A" stroke="#8A5A34" stroke-width="2"/><rect x="76" y="92" width="20" height="6" rx="2" fill="#B98A5C"/>' +
+        '<rect x="138" y="82" width="16" height="22" rx="3" fill="#D9B48A" stroke="#8A5A34" stroke-width="2"/>' },
+
+  { id:'sp_museum_hist', name:'박물관', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🏛️',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#EFE5D2" stroke="#C9B78F" stroke-width="3"/>' +
+        '<path d="M 3 28 h 154 M 3 56 h 154 M 52 3 v 77 M 106 3 v 77" stroke="#C9B78F" stroke-width="1.6" opacity=".45"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#D2C4A8"/>' +
+        '<path d="M 3 80 h 154" stroke="#B8A582" stroke-width="2"/>' +
+        '<rect x="12" y="14" width="14" height="66" rx="3" fill="#E2D5BC" stroke="#B8A582" stroke-width="2.4"/>' +
+        '<rect x="134" y="14" width="14" height="66" rx="3" fill="#E2D5BC" stroke="#B8A582" stroke-width="2.4"/>' +
+        '<path d="M 58 74 L 58 36 Q 58 12 80 12 Q 102 12 102 36 L 102 74 Z" fill="#FFF8EC" stroke="#B8A582" stroke-width="3.4"/>' +
+        '<path d="M 63 70 L 63 37 Q 63 17 80 17 Q 97 17 97 37 L 97 70 Z" fill="#BFE7FC"/>' +
+        '<circle cx="90" cy="30" r="5.5" fill="#FFD45C"/>' +
+        '<path d="M 80 17 v 53 M 63 42 h 34" stroke="#FFF8EC" stroke-width="2.2"/>' +
+        '<rect x="14" y="62" width="42" height="24" rx="3" fill="#EAF6FF" opacity=".8" stroke="#9CC5E4" stroke-width="2.4"/>' +
+        '<path d="M 20 78 q 5 -12 14 -12 q 4 -5 9 -2 l 7 -5 l 4 3 l -5 5 q 5 3 3 9" fill="none" stroke="#5B4636" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M 106" fill="none"/>' +
+        '<path d="M 110 80 q -7 -5 -3 -13 q 4 -8 11 -8 q 7 0 11 8 q 4 8 -3 13 Z" fill="#C98B56" stroke="#8A5A34" stroke-width="2.4"/>' +
+        '<rect x="106" y="80" width="26" height="8" rx="2" fill="#D2C2A2" stroke="#8A6B4F" stroke-width="2"/>' +
+        '<ellipse cx="80" cy="95" rx="45" ry="6" fill="#C7B491" opacity=".6"/>' },
+
+  { id:'sp_conv', name:'편의점', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🏪',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#F2FBFA" stroke="#8FC4B2" stroke-width="3"/>' +
+        '<rect x="3" y="3" width="154" height="7" rx="3" fill="#4FA168"/>' +
+        '<rect x="46" y="11" width="68" height="16" rx="5" fill="#4FA168" stroke="#2F7A4C" stroke-width="2"/>' +
+        '<text x="80" y="23" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">24 편의점</text>' +
+        '<rect x="8" y="32" width="32" height="54" rx="4" fill="#FFF8EC" stroke="#7E9BAE" stroke-width="2.4"/>' +
+        '<rect x="12" y="36" width="24" height="46" rx="2" fill="#BFE7FC"/><circle cx="30" cy="44" r="4" fill="#FFD45C"/>' +
+        '<path d="M 24 36 v 46 M 12 58 h 24" stroke="#FFF8EC" stroke-width="2"/>' +
+        '<rect x="46" y="34" width="46" height="56" rx="3" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="2.4"/>' +
+        '<rect x="49" y="37" width="40" height="14" fill="#F2F8FA"/><rect x="49" y="54" width="40" height="14" fill="#F2F8FA"/><rect x="49" y="71" width="40" height="15" fill="#F2F8FA"/>' +
+        '<rect x="52" y="40" width="7" height="10" rx="1.6" fill="#F58AA4"/><rect x="62" y="41" width="7" height="9" rx="1.6" fill="#FFD86B"/><rect x="72" y="39" width="7" height="11" rx="1.6" fill="#7FC8EC"/><rect x="81" y="41" width="6" height="9" rx="1.6" fill="#A8DCC8"/>' +
+        '<rect x="52" y="57" width="7" height="10" rx="1.6" fill="#F5A23C"/><rect x="62" y="58" width="7" height="9" rx="1.6" fill="#C7A8E0"/><rect x="72" y="56" width="7" height="11" rx="1.6" fill="#E4574F"/><rect x="81" y="58" width="6" height="9" rx="1.6" fill="#8CCB8A"/>' +
+        '<path d="M 54 85 l 7 -12 l 7 12 Z" fill="#3D4A38"/><path d="M 59 81 h 4" stroke="#FFFFFF" stroke-width="1.6"/><path d="M 70 85 l 7 -12 l 7 12 Z" fill="#3D4A38"/><path d="M 75 81 h 4" stroke="#F2C14E" stroke-width="1.6"/>' +
+        '<rect x="98" y="28" width="42" height="44" rx="5" fill="#EAF6FF" stroke="#7E9BAE" stroke-width="2.4"/>' +
+        '<path d="M 103 36 h 32 M 103 46 h 32 M 103 56 h 32" stroke="#9CC5E4" stroke-width="1.6"/>' +
+        '<rect x="104" y="30" width="5" height="8" rx="1.4" fill="#F58AA4"/><rect x="112" y="30" width="5" height="8" rx="1.4" fill="#FFD86B"/><rect x="120" y="30" width="5" height="8" rx="1.4" fill="#7FC8EC"/><rect x="128" y="30" width="5" height="8" rx="1.4" fill="#A8DCC8"/>' +
+        '<rect x="104" y="39" width="5" height="8" rx="1.4" fill="#E4574F"/><rect x="112" y="39" width="5" height="8" rx="1.4" fill="#8CCB8A"/><rect x="120" y="39" width="5" height="8" rx="1.4" fill="#F5A23C"/><rect x="128" y="39" width="5" height="8" rx="1.4" fill="#C7A8E0"/>' +
+        '<rect x="99" y="68" width="44" height="20" rx="4" fill="#B7E2D0" stroke="#4F8577" stroke-width="2.2"/>' +
+        '<rect x="3" y="86" width="154" height="21" fill="#E3EEF0"/>' +
+        '<path d="M 3 86 h 154" stroke="#A9C6D8" stroke-width="2"/>' +
+        '<path d="M 42 86 v 18 M 82 86 v 18 M 122 86 v 18" stroke="#CBDADF" stroke-width="2"/>' },
+
+  { id:'sp_dept', name:'백화점', group:'space', cat:'space', zone:'floor', w:160, h:110, emoji:'🏬',
+    svg:'<rect x="3" y="3" width="154" height="104" rx="16" fill="#F6EDDD" stroke="#D9B36A" stroke-width="3"/>' +
+        '<rect x="3" y="3" width="154" height="7" rx="3" fill="#D9B36A"/>' +
+        '<rect x="3" y="80" width="154" height="27" fill="#E9E1D4"/>' +
+        '<path d="M 3 80 h 154" stroke="#C9A96A" stroke-width="2"/>' +
+        '<path d="M 80 0 v 10" stroke="#B98A4C" stroke-width="2"/>' +
+        '<ellipse cx="80" cy="17" rx="22" ry="5" fill="#FFE9A8" stroke="#D9B36A" stroke-width="2.4"/>' +
+        '<ellipse cx="80" cy="25" rx="15" ry="4" fill="#FFF3C8" stroke="#D9B36A" stroke-width="2"/>' +
+        '<path d="M 62 20 l 3 6 l -3 6 l -3 -6 Z M 74 22 l 3 6 l -3 6 l -3 -6 Z M 86 22 l 3 6 l -3 6 l -3 -6 Z M 98 20 l 3 6 l -3 6 l -3 -6 Z" fill="#D6EEFB" stroke="#9CC5E4" stroke-width="1"/>' +
+        '<rect x="12" y="34" width="46" height="46" rx="4" fill="#D9B36A" stroke="#A87C2E" stroke-width="2.4"/>' +
+        '<rect x="16" y="38" width="38" height="38" fill="#F7EBF2"/>' +
+        '<path d="M 27 44 h 16 l -2 8 l -3 24 h -6 l -3 -24 Z" fill="#F58AA4" stroke="#B86B7B" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<circle cx="35" cy="41" r="3.4" fill="#FDE6D4"/><circle cx="35" cy="41" r="3.4" fill="none" stroke="#D7A986" stroke-width="1.2"/>' +
+        '<rect x="66" y="36" width="24" height="44" rx="4" fill="#FFF8EC" stroke="#D9B36A" stroke-width="2.6"/>' +
+        '<rect x="70" y="40" width="16" height="36" rx="2" fill="#BFE7FC"/><circle cx="82" cy="47" r="3.4" fill="#FFD45C"/>' +
+        '<path d="M 78 40 v 36 M 70 58 h 16" stroke="#FFF8EC" stroke-width="1.8"/>' +
+        '<path d="M 98 80 L 146 46 L 146 56 L 110 82 Z" fill="#8C97A8" stroke="#5B6676" stroke-width="2.2"/>' +
+        '<path d="M 98 76 L 146 42" fill="none" stroke="#BFE7FC" stroke-width="4" opacity=".8"/>' +
+        '<path d="M 98 76 L 146 42" fill="none" stroke="#4E86B0" stroke-width="1.8"/>' +
+        '<path d="M 104 78 L 146 48" fill="none" stroke="#BFE7FC" stroke-width="3" opacity=".65"/>' +
+        '<path d="M 112 64 h 8 l -8 8 z M 122 58 h 8 l -8 8 z M 132 52 h 8 l -8 8 z" fill="#E7ECF3"/>' +
+        '<rect x="104" y="70" width="20" height="14" rx="3" fill="#E6D2AC" stroke="#B98A4C" stroke-width="2"/>' +
+        '<ellipse cx="40" cy="90" rx="24" ry="4" fill="#F58AA4" opacity=".4"/>' },
+
   /* ---------- 🎄 시즌상품 — 크리스마스 (6) ---------- */
   { id:'season_tree', name:'반짝 크리스마스 트리', group:'season', cat:'season', zone:'floor', w:120, h:190, emoji:'🎄',
     svg:'<ellipse cx="60" cy="186" rx="36" ry="5" fill="rgba(60,80,110,.14)"/>' +
@@ -6899,7 +7004,7 @@ function charHeadSVG(){
 
 /* 👩 엄마 — 긴 갈색 머리 · 핑크 블라우스 · 보라 스커트 · 노란 꽃 머리핀 */
 function charMomSVG(){
-  var s = '<ellipse cx="52" cy="152" rx="30" ry="4.5" fill="rgba(60,80,110,.14)"/>';
+  var s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 52 14 C 24 14 10 32 11 58 C 11 74 7 96 12 114 C 15 124 26 128 34 122 L 34 60 L 70 60 L 70 122 C 78 128 89 124 92 114 C 97 96 93 74 93 58 C 94 32 80 14 52 14 Z" fill="#7A4E31" stroke="#5A3520" stroke-width="2.8" stroke-linejoin="round"/>';
   s += '<rect x="39" y="126" width="10" height="20" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="20" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<ellipse cx="42" cy="147" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10" ry="5" fill="#C98B56" stroke="#8A5A34" stroke-width="2.2"/>';
@@ -6919,7 +7024,7 @@ function charMomSVG(){
 
 /* 👨 아빠 — 짧은 진갈색 머리 · 하늘색 셔츠 · 주황 넥타이 · 남색 바지 */
 function charDadSVG(){
-  var s = '<ellipse cx="52" cy="152" rx="30" ry="4.5" fill="rgba(60,80,110,.14)"/>';
+  var s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 16 52 C 15 26 32 14 52 14 C 72 14 89 26 88 52 Z" fill="#4A3628" stroke="#2E231B" stroke-width="2.8" stroke-linejoin="round"/>';
   s += '<rect x="36" y="118" width="15" height="28" rx="7" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/><rect x="53" y="118" width="15" height="28" rx="7" fill="#465B7A" stroke="#2E3F58" stroke-width="2.4"/>';
   s += '<ellipse cx="42" cy="147" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10.5" ry="5.2" fill="#3A3F4A" stroke="#24272E" stroke-width="2.2"/>';
@@ -6937,7 +7042,7 @@ function charDadSVG(){
 
 /* 👵 할머니 — 회색 머리 번 · 동그란 안경 · 라벤더 카디건 · 베이지 스커트 */
 function charGrandmaSVG(){
-  var s = '<ellipse cx="52" cy="152" rx="30" ry="4.5" fill="rgba(60,80,110,.14)"/>';
+  var s = ''; /* 발밑 그림자 없음 */
   s += '<circle cx="52" cy="13" r="14" fill="#D9D3CF" stroke="#9B939A" stroke-width="2.8"/><path d="M 43 13 Q 52 6 61 13" fill="none" stroke="#B5AFB6" stroke-width="2.2" stroke-linecap="round"/>';
   s += '<path d="M 52 18 C 23 18 9 36 11 58 C 12 74 19 84 26 86 L 78 86 C 85 84 92 74 93 58 C 95 36 81 18 52 18 Z" fill="#D9D3CF" stroke="#9B939A" stroke-width="2.8" stroke-linejoin="round"/>';
   s += '<rect x="39" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/><rect x="55" y="126" width="10" height="18" rx="5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
@@ -6957,7 +7062,7 @@ function charGrandmaSVG(){
 
 /* 🧒 단짝 친구 — 짧은 갈색 머리 · 노란 후드티 · 청록 반바지 · 흰 운동화 */
 function charFriendSVG(){
-  var s = '<ellipse cx="43" cy="120" rx="26" ry="4.2" fill="rgba(60,80,110,.14)"/>';
+  var s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 43 10 C 20 10 10 26 12 45 C 13 56 15 63 19 66 L 67 66 C 71 63 73 56 74 45 C 76 26 66 10 43 10 Z" fill="#A8643A" stroke="#7A4524" stroke-width="2.6" stroke-linejoin="round"/>';
   s += '<rect x="31" y="94" width="9" height="17" rx="4.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/><rect x="46" y="94" width="9" height="17" rx="4.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2"/>';
   s += '<ellipse cx="34.5" cy="114" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/><ellipse cx="51.5" cy="114" rx="8.5" ry="4.6" fill="#FFFFFF" stroke="#7EA3BF" stroke-width="2.2"/>';
@@ -6975,7 +7080,7 @@ function charFriendSVG(){
 
 /* 👨‍🏫 남자 선생님 — 단정한 갈색 머리 · 안경 · 갈색 블레이저 · 주황 넥타이 · 초록 책 */
 function charTeacherMSVG(){
-  var s = '<ellipse cx="52" cy="152" rx="30" ry="4.5" fill="rgba(60,80,110,.14)"/>';
+  var s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 16 52 C 15 26 32 14 52 14 C 72 14 89 26 88 52 Z" fill="#4B3B30" stroke="#2A201A" stroke-width="2.8" stroke-linejoin="round"/>';
   s += '<rect x="36" y="116" width="15" height="30" rx="7" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/><rect x="53" y="116" width="15" height="30" rx="7" fill="#3F4A5C" stroke="#29323F" stroke-width="2.4"/>';
   s += '<ellipse cx="42" cy="147" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/><ellipse cx="62" cy="147" rx="10.5" ry="5.2" fill="#5E4632" stroke="#3A2A1C" stroke-width="2.2"/>';
@@ -6996,7 +7101,7 @@ function charTeacherMSVG(){
 
 /* 👩‍🏫 여자 선생님 — 포니테일 · 민트 카디건 · 네이비 스커트 · 빨간 책 */
 function charTeacherFSVG(){
-  var s = '<ellipse cx="52" cy="152" rx="30" ry="4.5" fill="rgba(60,80,110,.14)"/>';
+  var s = ''; /* 발밑 그림자 없음 */
   s += '<path d="M 80 38 C 99 42 104 66 97 88 C 93 99 84 104 79 99 C 90 82 88 58 74 48 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
   s += '<circle cx="83" cy="44" r="5.2" fill="#FFD45E" stroke="#D99A1F" stroke-width="2"/>';
   s += '<path d="M 52 16 C 26 16 12 32 13 56 C 13 68 18 76 24 80 L 80 80 C 86 76 91 68 91 56 C 92 32 78 16 52 16 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
@@ -7014,16 +7119,19 @@ function charTeacherFSVG(){
   s += '<path d="M 13 56 C 12 27 30 15 52 15 C 74 15 92 27 91 56 C 87 43 80 36 70 34 C 64 42 56 44 50 36 C 44 44 36 44 32 35 C 24 38 17 45 13 56 Z" fill="#5A3E2B" stroke="#3B2718" stroke-width="2.8" stroke-linejoin="round"/>';
   return s;
 }
+/* 어른 캐릭터 5종은 서우(__seowoo 120×160)·단짝 친구(86×124)보다 약 17% 더 큰 125×187 (scale 1.19872 — 기준점은 발밑 가운데 그대로) */
+var CHAR_ADULT_SCALE = 1.19872;
 var CHAR_CATALOG_DEFS = [
-  { id:'char_mom',       name:'엄마',        emoji:'👩',     w:104, h:156, build:charMomSVG },
-  { id:'char_dad',       name:'아빠',        emoji:'👨',     w:104, h:156, build:charDadSVG },
-  { id:'char_grandma',   name:'할머니',      emoji:'👵',     w:104, h:156, build:charGrandmaSVG },
+  { id:'char_mom',       name:'엄마',        emoji:'👩',     w:125, h:187, scale:CHAR_ADULT_SCALE, build:charMomSVG },
+  { id:'char_dad',       name:'아빠',        emoji:'👨',     w:125, h:187, scale:CHAR_ADULT_SCALE, build:charDadSVG },
+  { id:'char_grandma',   name:'할머니',      emoji:'👵',     w:125, h:187, scale:CHAR_ADULT_SCALE, build:charGrandmaSVG },
   { id:'char_friend',    name:'단짝 친구',   emoji:'🧒',     w:86,  h:124, build:charFriendSVG },
-  { id:'char_teacher_m', name:'남자 선생님', emoji:'👨‍🏫', w:104, h:156, build:charTeacherMSVG },
-  { id:'char_teacher_f', name:'여자 선생님', emoji:'👩‍🏫', w:104, h:156, build:charTeacherFSVG }
+  { id:'char_teacher_m', name:'남자 선생님', emoji:'👨‍🏫', w:125, h:187, scale:CHAR_ADULT_SCALE, build:charTeacherMSVG },
+  { id:'char_teacher_f', name:'여자 선생님', emoji:'👩‍🏫', w:125, h:187, scale:CHAR_ADULT_SCALE, build:charTeacherFSVG }
 ];
 CHAR_CATALOG_DEFS.forEach(function(c){
-  ART_CATALOG.push({ id:c.id, name:c.name, group:'char', cat:'pet', zone:'floor', w:c.w, h:c.h, emoji:c.emoji, svg:c.build() });
+  var svg = c.scale ? ('<g transform="scale(' + c.scale + ')">' + c.build() + '</g>') : c.build();
+  ART_CATALOG.push({ id:c.id, name:c.name, group:'char', cat:'pet', zone:'floor', w:c.w, h:c.h, emoji:c.emoji, svg:svg });
 });
 var ART_MAP = {};
 ART_CATALOG.forEach(function(a){ ART_MAP[a.id] = a; });
@@ -7035,8 +7143,8 @@ ART_CATALOG.forEach(function(a){ if (SHOP_ARTS.indexOf(a.id) < 0) SHOP_ARTS.push
    - 서우 방(room)은 기존 벽지(하늘빛·봄숲·밤하늘·딸기방)를 그대로 쓰고,
      나머지 7개 공간은 각 공간 전용 배경을 그려요.
    ========================================================================= */
-var SPACE_ART_KEY = { sp_room:'room', sp_living:'living', sp_kitchen:'kitchen', sp_study:'study', sp_yard:'yard', sp_school:'school', sp_piano:'piano', sp_pool:'pool' };
-var SPACE_ID_KEY  = { space_room:'room', space_living:'living', space_kitchen:'kitchen', space_study:'study', space_yard:'yard', space_school:'school', space_piano:'piano', space_pool:'pool' };
+var SPACE_ART_KEY = { sp_room:'room', sp_living:'living', sp_kitchen:'kitchen', sp_study:'study', sp_yard:'yard', sp_school:'school', sp_piano:'piano', sp_pool:'pool', sp_bath:'bath', sp_cafe:'cafe', sp_kidscafe:'kidscafe', sp_library:'library', sp_museum_art:'museumart', sp_museum_hist:'museumhist', sp_conv:'conv', sp_dept:'dept' };
+var SPACE_ID_KEY  = { space_room:'room', space_living:'living', space_kitchen:'kitchen', space_study:'study', space_yard:'yard', space_school:'school', space_piano:'piano', space_pool:'pool', space_bath:'bath', space_cafe:'cafe', space_kidscafe:'kidscafe', space_library:'library', space_museum_art:'museumart', space_museum_hist:'museumhist', space_conv:'conv', space_dept:'dept' };
 function spaceKeyOf(it){
   if (!it) return 'room';
   if (it.art && SPACE_ART_KEY[it.art]) return SPACE_ART_KEY[it.art];
@@ -7257,6 +7365,415 @@ function spaceBgPool(){
   return s;
 }
 
+/* 화장실 — 파스텔 타일 벽 + 작은 창문 + 욕조·세면대·거울 */
+function spaceBgBath(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-bath-wall', '#E8F7FC', '#D5EEF6') + spaceGrad('sp-bath-floor', '#D3ECF2', '#BBDDE8') + spaceGrad('sp-bath-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-bath-clip"><rect x="474" y="62" width="104" height="86" rx="10"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-bath-wall)"/>';
+  /* 파스텔 타일 벽 */
+  for (var y = 14; y < 300; y += 34) s += '<line x1="0" y1="' + y + '" x2="640" y2="' + y + '" stroke="#FFFFFF" stroke-width="2.4" opacity=".8"/>';
+  for (var x = 0; x < 640; x += 46) s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="300" stroke="#FFFFFF" stroke-width="2.2" opacity=".7"/>';
+  /* 작은 창문 */
+  s += '<rect x="466" y="54" width="120" height="102" rx="16" fill="#FFFFFF" stroke="#8FC6D8" stroke-width="6"/>';
+  s += '<rect x="474" y="62" width="104" height="86" rx="10" fill="url(#sp-bath-sky)"/>';
+  s += '<g clip-path="url(#sp-bath-clip)">' + skySceneSVG(474, 62, 104, 86, { seed: 91 }) + '</g>';
+  s += '<rect x="522" y="62" width="8" height="86" fill="#FFFFFF"/><rect x="474" y="101" width="104" height="7" fill="#FFFFFF"/>';
+  s += '<rect x="456" y="152" width="140" height="12" rx="6" fill="#FFFFFF" stroke="#8FC6D8" stroke-width="2.4"/>';
+  /* 수건 걸이 */
+  s += '<rect x="24" y="150" width="70" height="8" rx="4" fill="#C9DEE8"/><rect x="32" y="158" width="22" height="40" rx="5" fill="#F7A6B8" stroke="#D97A93" stroke-width="2.4"/><rect x="58" y="158" width="22" height="40" rx="5" fill="#BFE3F8" stroke="#7FB9CC" stroke-width="2.4"/>';
+  /* 바닥 — 타일 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-bath-floor)"/>';
+  for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 8; c2++) if ((r2 + c2) % 2 === 0) s += '<rect x="' + (c2 * 84 - 20) + '" y="' + (306 + r2 * 38) + '" width="84" height="38" fill="#E4F4F8" opacity=".7"/>';
+  s += '<rect x="0" y="296" width="640" height="14" fill="#FFFFFF"/><line x1="0" y1="296" x2="640" y2="296" stroke="#BBDDE8" stroke-width="2"/>';
+  s += '<ellipse cx="330" cy="390" rx="110" ry="18" fill="#FFFFFF" opacity=".7"/><ellipse cx="330" cy="390" rx="86" ry="12" fill="#F7A6B8" opacity=".35"/>';
+  /* 욕조 (왼쪽) + 거품 */
+  s += '<rect x="60" y="304" width="18" height="14" rx="4" fill="#B7D4DE"/><rect x="238" y="304" width="18" height="14" rx="4" fill="#B7D4DE"/>';
+  s += '<rect x="38" y="222" width="240" height="82" rx="30" fill="#FFFFFF" stroke="#7FB9CC" stroke-width="6"/>';
+  s += '<rect x="52" y="234" width="212" height="40" rx="18" fill="#A9E2F2" opacity=".9"/>';
+  s += '<path d="M 64 240 q 16 -14 32 0 q 16 -14 32 0 q 16 -14 32 0 q 16 -14 32 0 q 16 -14 32 0 q 16 -14 32 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".9"/>';
+  s += '<circle cx="104" cy="222" r="16" fill="#FFFFFF" stroke="#BFE3F0" stroke-width="3"/><circle cx="136" cy="212" r="20" fill="#FFFFFF" stroke="#BFE3F0" stroke-width="3"/><circle cx="172" cy="220" r="15" fill="#FFFFFF" stroke="#BFE3F0" stroke-width="3"/>';
+  s += '<circle cx="96" cy="216" r="4" fill="#D6F0F8"/><circle cx="146" cy="203" r="5" fill="#D6F0F8"/><circle cx="176" cy="215" r="3" fill="#D6F0F8"/>';
+  s += '<path d="M 282 246 h 26 v 14 a 12 12 0 0 1 -24 0 Z" fill="#9CC5D8" stroke="#6E9CB1" stroke-width="3"/><path d="M 308 250 q 14 6 0 14" fill="none" stroke="#6E9CB1" stroke-width="3.4"/>';
+  /* 세면대 + 거울 (오른쪽) */
+  s += '<rect x="388" y="176" width="128" height="84" rx="16" fill="#EAF8FD" stroke="#8FC6D8" stroke-width="5"/>';
+  s += '<path d="M 404 194 L 448 216 M 478 194 L 434 226" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".85"/>';
+  s += '<rect x="380" y="262" width="144" height="14" rx="6" fill="#FFFFFF" stroke="#8FC6D8" stroke-width="3"/>';
+  s += '<path d="M 412 276 h 80 l -10 34 h -60 Z" fill="#FFFFFF" stroke="#7FB9CC" stroke-width="4"/>';
+  s += '<ellipse cx="452" cy="270" rx="34" ry="8" fill="#D6F0F8" stroke="#8FC6D8" stroke-width="2.4"/>';
+  s += '<path d="M 452 262 v -16 q 0 -8 10 -8 q 8 0 8 8" fill="none" stroke="#8FA9BF" stroke-width="5" stroke-linecap="round"/>';
+  /* 노란 오리 */
+  s += '<circle cx="330" cy="356" r="13" fill="#FFE27A" stroke="#D9A93C" stroke-width="2.4"/><circle cx="325" cy="353" r="2" fill="#3D2B22"/><path d="M 343 356 l 8 3 l -8 3 Z" fill="#F5A23C"/>';
+  return s;
+}
+
+/* 카페 — 따뜻한 우드 카운터 + 큰 창문 + 커피머신·디저트 진열대 */
+function spaceBgCafe(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-cafe-wall', '#F8EBD8', '#EED8BC') + spaceGrad('sp-cafe-floor', '#C99A68', '#A9794A') + spaceGrad('sp-cafe-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-cafe-clip"><rect x="58" y="58" width="288" height="164" rx="10"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-cafe-wall)"/>';
+  /* 우드 몰딩 + 벽 패널 */
+  s += '<rect x="0" y="238" width="640" height="62" fill="#C9A072" opacity=".45"/>';
+  for (var px = 20; px < 640; px += 62) s += '<line x1="' + px + '" y1="244" x2="' + px + '" y2="296" stroke="#B98A5C" stroke-width="2" opacity=".5"/>';
+  /* 큰 창문 (왼쪽) */
+  s += '<rect x="42" y="42" width="320" height="196" rx="18" fill="#FFF8EC" stroke="#8A5A34" stroke-width="8"/>';
+  s += '<rect x="58" y="58" width="288" height="164" rx="10" fill="url(#sp-cafe-sky)"/>';
+  s += '<g clip-path="url(#sp-cafe-clip)">' + skySceneSVG(58, 58, 288, 164, { seed: 92 }) + '</g>';
+  s += '<rect x="198" y="58" width="10" height="164" fill="#FFF8EC"/><rect x="58" y="136" width="288" height="9" fill="#FFF8EC"/>';
+  s += '<rect x="30" y="230" width="344" height="16" rx="6" fill="#B98A5C" stroke="#8A5A34" stroke-width="2.6"/>';
+  /* 창가 커피잔 + 화분 */
+  s += '<rect x="90" y="208" width="26" height="22" rx="5" fill="#FFFFFF" stroke="#9C7A56" stroke-width="2.2"/><path d="M 116 214 q 9 5 0 11" fill="none" stroke="#9C7A56" stroke-width="2.2"/>';
+  s += '<path d="M 306 230 q -10 -22 4 -36 q 6 -16 14 -24 q 2 16 12 24 q 8 16 -4 36 Z" fill="#7FB87A" stroke="#4F8577" stroke-width="2.2" stroke-linejoin="round"/><rect x="302" y="216" width="26" height="15" rx="3" fill="#C98B56" stroke="#8A5A34" stroke-width="2"/>';
+  /* 메뉴판 (오른쪽 벽) */
+  s += '<rect x="424" y="46" width="176" height="106" rx="10" fill="#3C4A44" stroke="#8A5A34" stroke-width="6"/>';
+  s += '<text x="442" y="76" font-size="17" font-weight="900" fill="#FFF8EC">☕ MENU</text>';
+  s += '<path d="M 442 90 h 130 M 442 106 h 104 M 442 122 h 118 M 442 138 h 84" stroke="#FFF8EC" stroke-width="4" stroke-linecap="round" opacity=".6"/>';
+  /* 펜던트 조명 */
+  s += '<path d="M 350 0 v 44 M 590 0 v 38" stroke="#7A5A3E" stroke-width="3"/>';
+  s += '<path d="M 328 58 q 22 -22 44 0 Z" fill="#F5A23C" stroke="#C4721E" stroke-width="2.4"/><circle cx="350" cy="64" r="7" fill="#FFF2B8"/>';
+  s += '<path d="M 570 50 q 20 -20 40 0 Z" fill="#F5A23C" stroke="#C4721E" stroke-width="2.4"/><circle cx="590" cy="55" r="6" fill="#FFF2B8"/>';
+  /* 바닥 — 우드 플랭크 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-cafe-floor)"/>';
+  var ys = [326, 352, 380, 408];
+  for (var i = 0; i < ys.length; i++) s += '<line x1="0" y1="' + ys[i] + '" x2="640" y2="' + ys[i] + '" stroke="rgba(70,40,15,.22)" stroke-width="1.8"/>';
+  var joints = [[90,300,90,326],[260,300,260,326],[430,300,430,326],[590,300,590,326],[40,326,40,352],[200,326,200,352],[360,326,360,352],[520,326,520,352],[120,352,120,380],[290,352,290,380],[460,352,460,380],[600,352,600,380],[70,380,70,408],[240,380,240,408],[410,380,410,408],[560,380,560,408]];
+  for (var j = 0; j < joints.length; j++) s += '<line x1="' + joints[j][0] + '" y1="' + joints[j][1] + '" x2="' + joints[j][2] + '" y2="' + joints[j][3] + '" stroke="rgba(70,40,15,.18)" stroke-width="1.5"/>';
+  s += '<rect x="0" y="296" width="640" height="13" fill="#EAD2B0"/><line x1="0" y1="296" x2="640" y2="296" stroke="#B98A5C" stroke-width="2"/>';
+  s += '<ellipse cx="290" cy="388" rx="124" ry="20" fill="#E7C9A0" opacity=".5"/>';
+  /* 우드 카운터 + 에스프레소 머신 + 디저트 진열대 (오른쪽 아래) */
+  s += '<rect x="392" y="220" width="228" height="96" rx="8" fill="#B97C4A" stroke="#8A5A34" stroke-width="5"/>';
+  s += '<rect x="386" y="208" width="240" height="16" rx="6" fill="#D9A26A" stroke="#8A5A34" stroke-width="3"/>';
+  s += '<path d="M 420 244 h 172 M 420 276 h 172" stroke="#8A5A34" stroke-width="2" opacity=".5"/>';
+  s += '<rect x="428" y="158" width="86" height="52" rx="8" fill="#5E7386" stroke="#3C4E5E" stroke-width="3.2"/>';
+  s += '<rect x="438" y="168" width="30" height="14" rx="3" fill="#DCE7F1"/><circle cx="490" cy="190" r="9" fill="#DCE7F1" stroke="#3C4E5E" stroke-width="2"/>';
+  s += '<rect x="452" y="198" width="34" height="9" rx="3" fill="#8FA9BF"/>';
+  s += '<rect x="442" y="196" width="16" height="13" rx="3" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="1.8"/>';
+  s += '<rect x="534" y="162" width="78" height="48" rx="6" fill="#EAF6FF" stroke="#9CC5E4" stroke-width="3.4" opacity=".95"/>';
+  s += '<path d="M 546 196 q 8 -16 18 0 M 570 192 q 8 -14 16 0 M 592 196 q 7 -12 14 0" fill="#F5C46B" stroke="#C98B3E" stroke-width="2"/>';
+  s += '<rect x="534" y="186" width="78" height="4" fill="#9CC5E4" opacity=".7"/>';
+  return s;
+}
+
+/* 키즈카페 — 알록달록 놀이공간 + 둥근 창문 + 미끄럼틀·볼풀·가랜드 */
+function spaceBgKidscafe(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-kidscafe-wall', '#FFF6E0', '#FFE8BE') + spaceGrad('sp-kidscafe-floor', '#F9DDE8', '#F1C3D6') + spaceGrad('sp-kidscafe-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-kidscafe-clip1"><circle cx="112" cy="118" r="48"/></clipPath><clipPath id="sp-kidscafe-clip2"><circle cx="224" cy="118" r="48"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-kidscafe-wall)"/>';
+  /* 둥근 창문 두 개 */
+  s += '<circle cx="112" cy="118" r="56" fill="#FFFFFF" stroke="#F2A65A" stroke-width="8"/>';
+  s += '<circle cx="112" cy="118" r="48" fill="url(#sp-kidscafe-sky)"/><g clip-path="url(#sp-kidscafe-clip1)">' + skySceneSVG(64, 70, 96, 96, { seed: 93 }) + '</g>';
+  s += '<circle cx="224" cy="118" r="56" fill="#FFFFFF" stroke="#F2A65A" stroke-width="8"/>';
+  s += '<circle cx="224" cy="118" r="48" fill="url(#sp-kidscafe-sky)"/><g clip-path="url(#sp-kidscafe-clip2)">' + skySceneSVG(176, 70, 96, 96, { seed: 93 }) + '</g>';
+  /* 가랜드 깃발 */
+  s += '<path d="M 320 26 Q 470 84 628 30" fill="none" stroke="#F2A65A" stroke-width="3"/>';
+  var flags = ['#F58AA4','#FFD86B','#7FC8EC','#A8DCC8','#C7A8E0','#F5A23C','#F58AA4','#7FC8EC','#FFD86B','#A8DCC8'];
+  for (var i = 0; i < 10; i++) {
+    var fx = 330 + i * 30, fy = 28 + Math.sin(i / 9 * Math.PI) * 36;
+    s += '<path d="M ' + fx + ' ' + fy + ' l 12 22 l 12 -22 Z" fill="' + flags[i] + '" stroke="#FFFFFF" stroke-width="2"/>';
+  }
+  /* 풍선 클러스터 (오른쪽 위) */
+  var bal = [[560,120,'#F58AA4'],[606,150,'#7FC8EC'],[574,186,'#FFD86B']];
+  for (var b = 0; b < bal.length; b++) {
+    s += '<path d="M ' + bal[b][0] + ' ' + (bal[b][1] + 22) + ' q -8 30 4 56" fill="none" stroke="#D9B48A" stroke-width="2"/>';
+    s += '<ellipse cx="' + bal[b][0] + '" cy="' + bal[b][1] + '" rx="22" ry="26" fill="' + bal[b][2] + '" stroke="#FFFFFF" stroke-width="2.6"/>';
+    s += '<ellipse cx="' + (bal[b][0] - 7) + '" cy="' + (bal[b][1] - 9) + '" rx="4" ry="6" fill="#FFFFFF" opacity=".7"/>';
+  }
+  /* 별 포인트 */
+  s += '<path d="M 300 120 l 4 8 l 9 1 l -7 6 l 2 9 l -8 -4 l -8 4 l 2 -9 l -7 -6 l 9 -1 z" fill="#FFD86B"/><path d="M 430 96 l 3 6 l 7 1 l -5 5 l 2 7 l -7 -4 l -7 4 l 2 -7 l -5 -5 l 7 -1 z" fill="#F58AA4"/>';
+  /* 바닥 — 알록달록 놀이매트 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-kidscafe-floor)"/>';
+  var mats = ['#FFE27A','#BFE7FC','#C7F0D8','#FBC7DA'];
+  for (var mr = 0; mr < 3; mr++) for (var mc = 0; mc < 8; mc++) {
+    if ((mr + mc) % 2 === 0) s += '<rect x="' + (mc * 84 - 20) + '" y="' + (306 + mr * 38) + '" width="82" height="36" rx="10" fill="' + mats[(mr + mc) % 4] + '" opacity=".65"/>';
+  }
+  s += '<rect x="0" y="296" width="640" height="14" fill="#FFFFFF"/><line x1="0" y1="296" x2="640" y2="296" stroke="#F2C46B" stroke-width="2.4"/>';
+  /* 미끄럼틀 (가운데) */
+  s += '<rect x="300" y="250" width="16" height="64" rx="6" fill="#8FC7EB" stroke="#4E86B0" stroke-width="3"/>';
+  s += '<rect x="358" y="250" width="16" height="64" rx="6" fill="#8FC7EB" stroke="#4E86B0" stroke-width="3"/>';
+  s += '<rect x="292" y="206" width="90" height="16" rx="6" fill="#FFD86B" stroke="#C99B2E" stroke-width="3"/>';
+  s += '<path d="M 308 254 h 56 M 308 272 h 56 M 308 290 h 56" stroke="#4E86B0" stroke-width="4" stroke-linecap="round"/>';
+  s += '<path d="M 364 218 Q 448 236 498 296 L 468 302 Q 428 252 360 244 Z" fill="#F58AA4" stroke="#B86B7B" stroke-width="3.4" stroke-linejoin="round"/>';
+  s += '<path d="M 366 230 Q 436 246 484 292" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".75"/>';
+  /* 볼풀 (왼쪽 아래) */
+  s += '<rect x="22" y="326" width="236" height="80" rx="34" fill="#7FC8EC" stroke="#4E86B0" stroke-width="5"/>';
+  s += '<rect x="38" y="338" width="204" height="56" rx="26" fill="#EAF6FF"/>';
+  var balls = [[58,368,'#F58AA4'],[82,352,'#FFD86B'],[108,372,'#A8DCC8'],[134,354,'#C7A8E0'],[160,376,'#F5A23C'],[186,356,'#7FC8EC'],[212,372,'#F58AA4'],[100,388,'#FFD86B'],[148,390,'#7FC8EC'],[194,388,'#A8DCC8'],[232,360,'#FFD86B']];
+  for (var q = 0; q < balls.length; q++) s += '<circle cx="' + balls[q][0] + '" cy="' + balls[q][1] + '" r="12" fill="' + balls[q][2] + '" stroke="#FFFFFF" stroke-width="2"/><circle cx="' + (balls[q][0] - 4) + '" cy="' + (balls[q][1] - 4) + '" r="2.6" fill="#FFFFFF" opacity=".8"/>';
+  /* 소프트 블록 (오른쪽 아래) */
+  s += '<rect x="524" y="344" width="64" height="54" rx="10" fill="#FFD86B" stroke="#C99B2E" stroke-width="3"/>';
+  s += '<rect x="572" y="324" width="48" height="44" rx="9" fill="#A8DCC8" stroke="#4F8577" stroke-width="3"/>';
+  s += '<rect x="540" y="314" width="30" height="28" rx="7" fill="#F58AA4" stroke="#B86B7B" stroke-width="3"/>';
+  s += '<text x="544" y="382" font-size="22" fill="#FFFFFF">★</text>';
+  return s;
+}
+
+/* 도서관 — 높은 원목 책장 + 열람등 독서 테이블 + 큰 창문 */
+function spaceBgLibrary(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-library-wall', '#EFE1C6', '#DCC7A4') + spaceGrad('sp-library-floor', '#A87A50', '#865B38') + spaceGrad('sp-library-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-library-clip"><rect x="262" y="48" width="116" height="168" rx="8"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-library-wall)"/>';
+  s += '<rect x="0" y="0" width="640" height="18" fill="#C9A77C" stroke="#8A6A45" stroke-width="2"/>';
+  /* 높은 창문 (가운데) */
+  s += '<rect x="250" y="36" width="140" height="192" rx="14" fill="#FFF8EC" stroke="#8A6A45" stroke-width="7"/>';
+  s += '<rect x="262" y="48" width="116" height="168" rx="8" fill="url(#sp-library-sky)"/>';
+  s += '<g clip-path="url(#sp-library-clip)">' + skySceneSVG(262, 48, 116, 168, { seed: 94 }) + '</g>';
+  s += '<rect x="316" y="48" width="8" height="168" fill="#FFF8EC"/><rect x="262" y="112" width="116" height="8" fill="#FFF8EC"/><rect x="262" y="172" width="116" height="8" fill="#FFF8EC"/>';
+  s += '<rect x="238" y="226" width="164" height="14" rx="6" fill="#D4B48C" stroke="#8A6A45" stroke-width="2.5"/>';
+  /* 왼쪽 책장 */
+  s += '<rect x="16" y="34" width="196" height="266" rx="8" fill="#A87444" stroke="#7A4E2C" stroke-width="4"/>';
+  var rowsL = [44, 110, 176, 242];
+  var bookCols = ['#F58AA4','#FFD86B','#7FC8EC','#A8DCC8','#C7A8E0','#F5A23C','#FFFFFF','#E4574F','#8FC7EB'];
+  for (var r = 0; r < rowsL.length; r++) {
+    s += '<rect x="26" y="' + (rowsL[r] + 2) + '" width="176" height="50" fill="#F6E3C4"/>';
+    for (var k = 0; k < 14; k++) {
+      var bw = 8 + ((k * 7 + r * 3) % 5), bh = 34 + ((k * 5 + r) % 13);
+      s += '<rect x="' + (30 + k * 12.4) + '" y="' + (rowsL[r] + 50 - bh) + '" width="' + bw + '" height="' + bh + '" rx="2" fill="' + bookCols[(k + r * 3) % bookCols.length] + '" stroke="#B98A5C" stroke-width="1.2"/>';
+    }
+    s += '<rect x="14" y="' + (rowsL[r] + 52) + '" width="200" height="10" rx="4" fill="#C98B56" stroke="#7A4E2C" stroke-width="2"/>';
+  }
+  /* 오른쪽 책장 */
+  s += '<rect x="428" y="34" width="196" height="266" rx="8" fill="#A87444" stroke="#7A4E2C" stroke-width="4"/>';
+  for (var r2 = 0; r2 < rowsL.length; r2++) {
+    s += '<rect x="438" y="' + (rowsL[r2] + 2) + '" width="176" height="50" fill="#F6E3C4"/>';
+    for (var k2 = 0; k2 < 14; k2++) {
+      var bw2 = 8 + ((k2 * 5 + r2 * 4) % 5), bh2 = 34 + ((k2 * 3 + r2 * 2) % 13);
+      s += '<rect x="' + (442 + k2 * 12.4) + '" y="' + (rowsL[r2] + 50 - bh2) + '" width="' + bw2 + '" height="' + bh2 + '" rx="2" fill="' + bookCols[(k2 + r2 * 2 + 4) % bookCols.length] + '" stroke="#B98A5C" stroke-width="1.2"/>';
+    }
+    s += '<rect x="426" y="' + (rowsL[r2] + 52) + '" width="200" height="10" rx="4" fill="#C98B56" stroke="#7A4E2C" stroke-width="2"/>';
+  }
+  /* 사다리 */
+  s += '<path d="M 186 92 L 232 268 M 214 92 L 260 268" stroke="#D9A26A" stroke-width="7" stroke-linecap="round"/><path d="M 192 116 h 36 M 200 144 h 36 M 208 172 h 36 M 216 200 h 36 M 224 228 h 36 M 232 256 h 36" stroke="#D9A26A" stroke-width="5" stroke-linecap="round"/>';
+  /* 바닥 — 우드 + 러그 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-library-floor)"/>';
+  var ys = [326, 352, 380, 408];
+  for (var i = 0; i < ys.length; i++) s += '<line x1="0" y1="' + ys[i] + '" x2="640" y2="' + ys[i] + '" stroke="rgba(45,25,10,.24)" stroke-width="1.8"/>';
+  s += '<rect x="0" y="296" width="640" height="13" fill="#C9A77C"/><line x1="0" y1="296" x2="640" y2="296" stroke="#8A6A45" stroke-width="2"/>';
+  s += '<ellipse cx="335" cy="386" rx="196" ry="26" fill="#7A5434" opacity=".5"/><ellipse cx="335" cy="386" rx="176" ry="20" fill="#C9A77C"/><ellipse cx="335" cy="386" rx="176" ry="20" fill="none" stroke="#8A5F3B" stroke-width="3" stroke-dasharray="10 9" opacity=".75"/>';
+  /* 독서 테이블 + 초록 열람등 (왼쪽 앞 — 서우 기본 자리 옆에 보여요) */
+  s += '<rect x="196" y="286" width="12" height="40" rx="4" fill="#8A5A34"/><rect x="274" y="286" width="12" height="40" rx="4" fill="#8A5A34"/>';
+  s += '<rect x="182" y="272" width="118" height="14" rx="6" fill="#B97C4A" stroke="#7A4E2C" stroke-width="3"/>';
+  s += '<path d="M 224 272 v -16 q 0 -8 8 -8 M 260 272 v -18" fill="none" stroke="#3F7D5A" stroke-width="5" stroke-linecap="round"/>';
+  s += '<path d="M 220 248 q 16 -18 36 0 Z" fill="#3F8E6E" stroke="#2F6B52" stroke-width="2.4"/>';
+  s += '<circle cx="238" cy="252" r="5" fill="#FFF2B8"/>';
+  s += '<rect x="200" y="263" width="22" height="9" rx="2" fill="#F58AA4" opacity=".85"/><rect x="226" y="265" width="20" height="7" rx="2" fill="#7FC8EC" opacity=".85"/>';
+  /* 펜던트 조명 */
+  s += '<path d="M 320 0 v 22" stroke="#7A5A3E" stroke-width="3"/><path d="M 296 38 q 24 -24 48 0 Z" fill="#F5A23C" stroke="#C4721E" stroke-width="2.4"/><circle cx="320" cy="43" r="6" fill="#FFF2B8"/>';
+  return s;
+}
+
+/* 미술관 — 갤러리 벽면 + 액자 명화들 + 스포트라이트 + 안내대 */
+function spaceBgMuseumArt(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-museumart-wall', '#F8F5EF', '#EAE4D8') + spaceGrad('sp-museumart-floor', '#EBE5DA', '#D3CABB') + spaceGrad('sp-museumart-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-museumart-clip"><rect x="548" y="88" width="66" height="150" rx="6"/></clipPath>' +
+    spaceGrad('sp-museumart-pic1', '#1E3A6E', '#4B7BB5') + spaceGrad('sp-museumart-pic3', '#274B7A', '#6E9BC7') + '</defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-museumart-wall)"/>';
+  /* 천장 몰딩 + 픽처레일 */
+  s += '<rect x="0" y="0" width="640" height="16" fill="#E2DBCC"/><line x1="0" y1="54" x2="640" y2="54" stroke="#C9C0AE" stroke-width="3"/>';
+  /* 스포트라이트 트랙 + 빛줄기 */
+  s += '<rect x="36" y="18" width="580" height="8" rx="4" fill="#5B616B"/>';
+  var lights = [[128,70],[190,60],[290,62],[346,62],[440,62],[488,60]];
+  for (var i = 0; i < lights.length; i++) {
+    var lx = lights[i][0];
+    s += '<rect x="' + (lx - 12) + '" y="24" width="24" height="12" rx="4" fill="#3C434D"/>';
+    s += '<path d="M ' + (lx - 10) + ' 36 L ' + (lx - 52) + ' 218 L ' + (lx + 52) + ' 218 L ' + (lx + 10) + ' 36 Z" fill="#FFF2B8" opacity=".16"/>';
+  }
+  /* 액자 1 — 별이 빛나는 밤 느낌 */
+  s += '<rect x="56" y="84" width="132" height="168" rx="6" fill="#D9B36A" stroke="#A87C2E" stroke-width="4"/>';
+  s += '<rect x="68" y="96" width="108" height="144" fill="url(#sp-museumart-pic1)"/>';
+  s += '<path d="M 82 120 q 16 -14 30 2 q 14 14 2 26 M 108 176 q 18 -16 36 0 q 12 14 -4 24" fill="none" stroke="#BFE0FA" stroke-width="4" stroke-linecap="round" opacity=".85"/>';
+  s += '<circle cx="152" cy="118" r="12" fill="#FFE27A"/><circle cx="94" cy="150" r="6" fill="#FFE27A"/><circle cx="142" cy="204" r="4" fill="#FFF6CC"/><circle cx="88" cy="112" r="3" fill="#FFF6CC"/>';
+  s += '<path d="M 76 232 l 14 -20 l 12 12 l 16 -18 l 14 16 l 18 -14 l 14 20 Z" fill="#1B2F55"/>';
+  /* 액자 2 — 초상화 */
+  s += '<rect x="218" y="116" width="112" height="134" rx="6" fill="#D9B36A" stroke="#A87C2E" stroke-width="4"/>';
+  s += '<rect x="229" y="127" width="90" height="112" fill="#5E6E4E"/>';
+  s += '<path d="M 246 226 q 4 -34 28 -34 q 24 0 28 34 Z" fill="#7A4E31"/><ellipse cx="274" cy="166" rx="17" ry="20" fill="#F3D2B4"/><path d="M 255 164 q 6 -22 30 -16 q 10 4 8 18 q -18 -8 -38 -2 Z" fill="#3A2A1C"/>';
+  s += '<circle cx="267" cy="164" r="2" fill="#2B2622"/><circle cx="281" cy="164" r="2" fill="#2B2622"/><path d="M 270 176 q 4 3 8 0" fill="none" stroke="#8A5A44" stroke-width="1.6" stroke-linecap="round"/>';
+  /* 액자 3 — 해바라기 느낌 */
+  s += '<rect x="360" y="82" width="134" height="176" rx="6" fill="#D9B36A" stroke="#A87C2E" stroke-width="4"/>';
+  s += '<rect x="372" y="94" width="110" height="152" fill="url(#sp-museumart-pic3)"/>';
+  s += '<rect x="388" y="170" width="22" height="58" rx="4" fill="#D9A26A"/><circle cx="399" cy="152" r="20" fill="#F5B93C" stroke="#C98B2E" stroke-width="3"/>';
+  s += '<circle cx="399" cy="152" r="7" fill="#7A4E2D"/>';
+  s += '<rect x="422" y="190" width="18" height="42" rx="4" fill="#C98B56"/><circle cx="431" cy="176" r="15" fill="#F5B93C" stroke="#C98B2E" stroke-width="2.6"/><circle cx="431" cy="176" r="5" fill="#7A4E2D"/>';
+  s += '<rect x="454" y="196" width="16" height="38" rx="4" fill="#B97C4A"/><circle cx="462" cy="184" r="13" fill="#F5B93C" stroke="#C98B2E" stroke-width="2.4"/><circle cx="462" cy="184" r="4.4" fill="#7A4E2D"/>';
+  /* 오른쪽 좁은 창문 (하늘 연동) */
+  s += '<rect x="538" y="78" width="86" height="170" rx="12" fill="#FFF8EC" stroke="#C9B78F" stroke-width="6"/>';
+  s += '<rect x="548" y="88" width="66" height="150" rx="6" fill="url(#sp-museumart-sky)"/>';
+  s += '<g clip-path="url(#sp-museumart-clip)">' + skySceneSVG(548, 88, 66, 150, { seed: 95 }) + '</g>';
+  s += '<rect x="578" y="88" width="6" height="150" fill="#FFF8EC"/><rect x="548" y="158" width="66" height="6" fill="#FFF8EC"/>';
+  s += '<rect x="530" y="246" width="102" height="12" rx="5" fill="#D9CBB0" stroke="#C9B78F" stroke-width="2.2"/>';
+  /* 바닥 — 밝은 대리석 타일 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-museumart-floor)"/>';
+  for (var c = 0; c < 8; c++) for (var r = 0; r < 3; r++) if ((c + r) % 2 === 0) s += '<rect x="' + (c * 84 - 20) + '" y="' + (306 + r * 38) + '" width="84" height="38" fill="#F8F4EC" opacity=".65"/>';
+  s += '<rect x="0" y="296" width="640" height="14" fill="#F4EFE5"/><line x1="0" y1="296" x2="640" y2="296" stroke="#CFC6B6" stroke-width="2"/>';
+  s += '<path d="M 100 330 L 240 330 L 264 396 L 76 396 Z" fill="#FFF6CC" opacity=".35"/>';
+  /* 명판 + 안내대 (오른쪽 아래) */
+  s += '<rect x="102" y="254" width="40" height="8" rx="3" fill="#FFFDF6" stroke="#C9C0AE" stroke-width="1.4"/>';
+  s += '<rect x="254" y="252" width="40" height="7" rx="3" fill="#FFFDF6" stroke="#C9C0AE" stroke-width="1.4"/>';
+  s += '<rect x="396" y="254" width="60" height="8" rx="3" fill="#FFFDF6" stroke="#C9C0AE" stroke-width="1.4"/>';
+  s += '<rect x="466" y="252" width="58" height="10" rx="4" fill="#B98A5C" stroke="#7A4E2C" stroke-width="2.4"/>';
+  s += '<path d="M 474 262 h 42 l 6 54 h -54 Z" fill="#D9B48A" stroke="#8A5A34" stroke-width="3"/>';
+  s += '<rect x="482" y="274" width="26" height="16" rx="3" fill="#FFFDF6" stroke="#B98A5C" stroke-width="1.6"/><text x="487" y="286" font-size="7" font-weight="900" fill="#7A4E2C">GUIDE</text>';
+  return s;
+}
+
+/* 박물관 — 아치형 기둥 + 유리 전시관 + 공룡 화석/유물 */
+function spaceBgMuseumHist(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-museumhist-wall', '#EFE6D4', '#D8CBAE') + spaceGrad('sp-museumhist-floor', '#D9CCB2', '#BFB08E') + spaceGrad('sp-museumhist-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-museumhist-clip"><path d="M 268 224 L 268 116 Q 268 54 320 54 Q 372 54 372 116 L 372 224 Z"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-museumhist-wall)"/>';
+  /* 석재 벽 블록 */
+  for (var y = 40; y < 300; y += 44) s += '<line x1="0" y1="' + y + '" x2="640" y2="' + y + '" stroke="#C9B78F" stroke-width="2" opacity=".55"/>';
+  for (var bx = 0; bx < 640; bx += 84) s += '<line x1="' + bx + '" y1="0" x2="' + bx + '" y2="300" stroke="#C9B78F" stroke-width="1.6" opacity=".28"/>';
+  /* 아치형 기둥 두 개 */
+  s += '<rect x="80" y="46" width="54" height="260" rx="6" fill="#E2D5BC" stroke="#B8A582" stroke-width="4"/>';
+  s += '<rect x="70" y="38" width="74" height="20" rx="6" fill="#D2C2A2" stroke="#B8A582" stroke-width="3"/>';
+  s += '<path d="M 88 76 v 210 M 104 76 v 210 M 120 76 v 210" stroke="#C9B78F" stroke-width="2.4" opacity=".7"/>';
+  s += '<rect x="506" y="46" width="54" height="260" rx="6" fill="#E2D5BC" stroke="#B8A582" stroke-width="4"/>';
+  s += '<rect x="496" y="38" width="74" height="20" rx="6" fill="#D2C2A2" stroke="#B8A582" stroke-width="3"/>';
+  s += '<path d="M 514 76 v 210 M 530 76 v 210 M 546 76 v 210" stroke="#C9B78F" stroke-width="2.4" opacity=".7"/>';
+  /* 아치 창문 (가운데) */
+  s += '<path d="M 254 232 L 254 114 Q 254 30 320 30 Q 386 30 386 114 L 386 232 Z" fill="#FFF8EC" stroke="#B8A582" stroke-width="7"/>';
+  s += '<path d="M 268 224 L 268 116 Q 268 54 320 54 Q 372 54 372 116 L 372 224 Z" fill="url(#sp-museumhist-sky)"/>';
+  s += '<g clip-path="url(#sp-museumhist-clip)">' + skySceneSVG(268, 54, 104, 170, { seed: 96, bodyFx: .72, bodyFy: .32 }) + '</g>';
+  s += '<rect x="316" y="54" width="8" height="170" fill="#FFF8EC"/><rect x="268" y="128" width="104" height="8" fill="#FFF8EC"/>';
+  s += '<rect x="242" y="232" width="156" height="14" rx="6" fill="#D9CCB0" stroke="#B8A582" stroke-width="2.6"/>';
+  /* 바닥 — 돌 타일 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-museumhist-floor)"/>';
+  for (var c = 0; c < 8; c++) for (var r = 0; r < 3; r++) if ((c + r) % 2 === 0) s += '<rect x="' + (c * 84 - 20) + '" y="' + (306 + r * 38) + '" width="84" height="38" fill="#E8DDC6" opacity=".6"/>';
+  s += '<rect x="0" y="296" width="640" height="14" fill="#E4D8BE"/><line x1="0" y1="296" x2="640" y2="296" stroke="#B8A582" stroke-width="2.4"/>';
+  s += '<ellipse cx="320" cy="376" rx="170" ry="24" fill="#C7B491" opacity=".5"/>';
+  /* 왼쪽 유리 전시관 — 공룡 화석 실루엣 */
+  s += '<rect x="146" y="292" width="150" height="50" rx="6" fill="#8A6B4F" stroke="#5E4A36" stroke-width="3"/>';
+  s += '<rect x="154" y="210" width="134" height="100" rx="4" fill="#EAF6FF" opacity=".72" stroke="#9CC5E4" stroke-width="4"/>';
+  s += '<path d="M 168 268 q 10 -30 32 -30 q 8 -14 22 -8 l 18 -14 q 10 -4 12 6 l -14 12 q 14 8 10 22 l 16 18" fill="none" stroke="#5B4636" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+  s += '<path d="M 190 240 q 20 10 24 34 M 230 244 q -4 16 -14 26 M 202 276 l -6 16 M 244 276 l 4 16" fill="none" stroke="#5B4636" stroke-width="5" stroke-linecap="round"/>';
+  s += '<circle cx="234" cy="222" r="3.4" fill="#5B4636"/>';
+  s += '<rect x="190" y="298" width="44" height="10" rx="3" fill="#FFFDF6" stroke="#B8A582" stroke-width="1.6"/><text x="196" y="306" font-size="8" font-weight="900" fill="#7A5A3A">화석</text>';
+  /* 오른쪽 유물 (항아리) + 좌대 */
+  s += '<rect x="430" y="276" width="120" height="38" rx="4" fill="#D2C2A2" stroke="#8A6B4F" stroke-width="3"/>';
+  s += '<path d="M 468 276 q -20 -14 -10 -36 q 12 -22 32 -22 q 20 0 32 22 q 10 22 -10 36 Z" fill="#C98B56" stroke="#8A5A34" stroke-width="3.4"/>';
+  s += '<path d="M 470 228 q 20 -8 40 0 M 464 246 q 26 -8 52 0" fill="none" stroke="#8A5A34" stroke-width="3" stroke-linecap="round"/>';
+  s += '<text x="462" y="300" font-size="11" font-weight="900" fill="#7A5A3A">유물</text>';
+  return s;
+}
+
+/* 편의점 — 간판/유리창 + 음료 냉장고 + 삼각김밥·과자 진열대 + 계산대 */
+function spaceBgConv(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-conv-wall', '#F5FCFA', '#E2F2EE') + spaceGrad('sp-conv-floor', '#E7EFF1', '#CBDADF') + spaceGrad('sp-conv-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-conv-clip"><rect x="32" y="90" width="112" height="196" rx="6"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-conv-wall)"/>';
+  /* 위쪽 민트 스트라이프 */
+  s += '<rect x="0" y="0" width="640" height="12" fill="#4FA168"/><rect x="0" y="12" width="640" height="6" fill="#8FD0A8"/>';
+  /* 간판 */
+  s += '<rect x="196" y="22" width="248" height="48" rx="12" fill="#4FA168" stroke="#2F7A4C" stroke-width="3.4"/>';
+  s += '<text x="320" y="55" text-anchor="middle" font-size="26" font-weight="900" fill="#FFFFFF">24 편의점</text>';
+  s += '<circle cx="220" cy="46" r="5" fill="#FFE27A"/><circle cx="420" cy="46" r="5" fill="#FFE27A"/>';
+  /* 유리 출입문/창 (왼쪽) */
+  s += '<rect x="24" y="82" width="128" height="212" rx="10" fill="#FFF8EC" stroke="#7E9BAE" stroke-width="6"/>';
+  s += '<rect x="32" y="90" width="112" height="196" rx="6" fill="url(#sp-conv-sky)"/>';
+  s += '<g clip-path="url(#sp-conv-clip)">' + skySceneSVG(32, 90, 112, 196, { seed: 97 }) + '</g>';
+  s += '<rect x="32" y="186" width="112" height="6" fill="#FFF8EC"/><rect x="86" y="90" width="6" height="196" fill="#FFF8EC"/>';
+  s += '<rect x="112" y="196" width="7" height="34" rx="3.5" fill="#8FA9BF"/>';
+  s += '<rect x="16" y="290" width="144" height="12" rx="5" fill="#9CC5E4" stroke="#5E93BD" stroke-width="2.2"/>';
+  /* 음료 냉장고 (오른쪽 위) */
+  s += '<rect x="444" y="76" width="180" height="178" rx="12" fill="#F4FAFD" stroke="#7E9BAE" stroke-width="5"/>';
+  s += '<rect x="460" y="94" width="148" height="150" rx="6" fill="#D6EEFB"/>';
+  var drinks = ['#F58AA4','#FFD86B','#7FC8EC','#A8DCC8','#F5A23C','#E4574F','#C7A8E0','#8CCB8A'];
+  for (var dr = 0; dr < 4; dr++) {
+    s += '<rect x="464" y="' + (104 + dr * 36) + '" width="140" height="28" rx="3" fill="#EAF6FF" opacity=".85"/>';
+    for (var b = 0; b < 9; b++) s += '<rect x="' + (470 + b * 15) + '" y="' + (108 + dr * 36) + '" width="10" height="22" rx="3" fill="' + drinks[(b * 3 + dr) % drinks.length] + '"/>';
+    s += '<rect x="460" y="' + (134 + dr * 36) + '" width="148" height="5" fill="#9CC5E4"/>';
+  }
+  s += '<rect x="604" y="140" width="7" height="40" rx="3.5" fill="#8FA9BF"/>';
+  /* 바닥 — 밝은 타일 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-conv-floor)"/>';
+  for (var c = 0; c < 8; c++) for (var r2 = 0; r2 < 3; r2++) if ((c + r2) % 2 === 0) s += '<rect x="' + (c * 84 - 20) + '" y="' + (306 + r2 * 38) + '" width="84" height="38" fill="#F8FBFC" opacity=".75"/>';
+  s += '<rect x="0" y="296" width="640" height="14" fill="#FFFFFF"/><line x1="0" y1="296" x2="640" y2="296" stroke="#A9C6D8" stroke-width="2"/>';
+  /* 과자·김밥 진열대 (가운데) */
+  s += '<rect x="176" y="98" width="256" height="204" rx="8" fill="#FFFFFF" stroke="#7E9BAE" stroke-width="4"/>';
+  var shelfY = [104, 172, 236];
+  var snacks = ['#F58AA4','#FFD86B','#7FC8EC','#A8DCC8','#F5A23C','#C7A8E0','#E4574F','#8CCB8A'];
+  for (var r = 0; r < 3; r++) {
+    s += '<rect x="184" y="' + shelfY[r] + '" width="240" height="62" rx="4" fill="#F2F8FA"/>';
+    for (var k = 0; k < 12; k++) {
+      s += '<rect x="' + (190 + k * 19.6) + '" y="' + (shelfY[r] + 10 + (k % 3) * 4) + '" width="15" height="44" rx="3" fill="' + snacks[(k + r * 2) % snacks.length] + '" stroke="#FFFFFF" stroke-width="1.6"/>';
+      s += '<rect x="' + (192 + k * 19.6) + '" y="' + (shelfY[r] + 16 + (k % 3) * 4) + '" width="11" height="8" rx="2" fill="#FFFFFF" opacity=".8"/>';
+    }
+    s += '<rect x="176" y="' + (shelfY[r] + 54) + '" width="256" height="8" rx="3" fill="#9CC5E4" stroke="#7E9BAE" stroke-width="1.8"/>';
+  }
+  /* 삼각김밥 포인트 */
+  s += '<path d="M 200 294 l 20 -34 l 20 34 Z" fill="#3D4A38" stroke="#273023" stroke-width="2.4" stroke-linejoin="round"/><path d="M 210 286 h 20" stroke="#FFFFFF" stroke-width="4"/>';
+  s += '<path d="M 250 294 l 20 -34 l 20 34 Z" fill="#3D4A38" stroke="#273023" stroke-width="2.4" stroke-linejoin="round"/><path d="M 260 286 h 20" stroke="#F2C14E" stroke-width="4"/>';
+  /* 계산대 (오른쪽 아래) */
+  s += '<rect x="438" y="258" width="188" height="78" rx="8" fill="#B7E2D0" stroke="#4F8577" stroke-width="4"/>';
+  s += '<rect x="432" y="248" width="200" height="14" rx="5" fill="#FFFFFF" stroke="#4F8577" stroke-width="3"/>';
+  s += '<rect x="466" y="216" width="46" height="34" rx="5" fill="#5E7386" stroke="#3C4E5E" stroke-width="2.6"/><rect x="474" y="222" width="30" height="14" rx="2" fill="#DCE7F1"/>';
+  s += '<rect x="540" y="220" width="58" height="30" rx="6" fill="#EAF6FF" stroke="#7E9BAE" stroke-width="2.6"/><circle cx="556" cy="234" r="6" fill="#F5A23C"/><circle cx="574" cy="234" r="6" fill="#F5A23C"/>';
+  return s;
+}
+
+/* 백화점 — 화려한 로비 + 에스컬레이터 + 쇼윈도 + 샹들리에 */
+function spaceBgDept(){
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-dept-wall', '#F8F0E2', '#EAD9BE') + spaceGrad('sp-dept-floor', '#EDE6DA', '#CFC3B2') + spaceGrad('sp-dept-sky', sk.skyA, sk.skyB) +
+    '<clipPath id="sp-dept-clip"><rect x="412" y="66" width="80" height="172" rx="8"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-dept-wall)"/>';
+  /* 금색 천장 몰딩 + 벽 기둥 */
+  s += '<rect x="0" y="0" width="640" height="18" fill="#D9B36A" stroke="#A87C2E" stroke-width="2"/>';
+  s += '<rect x="16" y="18" width="26" height="282" fill="#E6D2AC" stroke="#C9A96A" stroke-width="3"/><rect x="598" y="18" width="26" height="282" fill="#E6D2AC" stroke="#C9A96A" stroke-width="3"/>';
+  s += '<rect x="8" y="18" width="42" height="14" rx="4" fill="#D9B36A" stroke="#A87C2E" stroke-width="2.4"/><rect x="590" y="18" width="42" height="14" rx="4" fill="#D9B36A" stroke="#A87C2E" stroke-width="2.4"/>';
+  /* 샹들리에 (가운데 위) */
+  s += '<path d="M 320 0 v 34" stroke="#B98A4C" stroke-width="4"/>';
+  s += '<ellipse cx="320" cy="58" rx="72" ry="14" fill="#FFE9A8" stroke="#D9B36A" stroke-width="4"/>';
+  s += '<ellipse cx="320" cy="82" rx="52" ry="11" fill="#FFF3C8" stroke="#D9B36A" stroke-width="3.4"/>';
+  s += '<ellipse cx="320" cy="102" rx="32" ry="8" fill="#FFE9A8" stroke="#D9B36A" stroke-width="3"/>';
+  for (var i = 0; i < 9; i++) {
+    var cx = 252 + i * 17;
+    s += '<path d="M ' + cx + ' 66 l 5 14 l -5 14 l -5 -14 Z" fill="#D6EEFB" stroke="#9CC5E4" stroke-width="1.6"/>';
+  }
+  s += '<circle cx="320" cy="120" r="7" fill="#FFF8D8"/><path d="M 320 74 v 44" stroke="#D9B36A" stroke-width="3"/>';
+  s += '<path d="M 250 48 L 200 120 M 390 48 L 440 120" stroke="#FFF3C8" stroke-width="3" opacity=".55"/>';
+  /* 쇼윈도 (왼쪽) — 마네킹 드레스 */
+  s += '<rect x="56" y="92" width="200" height="206" rx="10" fill="#D9B36A" stroke="#A87C2E" stroke-width="5"/>';
+  s += '<rect x="68" y="104" width="176" height="182" rx="6" fill="#F7EBF2"/>';
+  s += '<path d="M 120 130 h 72 l -8 34 l -14 114 h -28 l -14 -114 Z" fill="#F58AA4" stroke="#B86B7B" stroke-width="3" stroke-linejoin="round"/>';
+  s += '<path d="M 120 130 q 36 16 72 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>';
+  s += '<path d="M 156 152 l -20 116 M 156 152 l 20 116" stroke="#FDE6F0" stroke-width="3" opacity=".8"/>';
+  s += '<circle cx="156" cy="116" r="14" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.6"/><path d="M 142 114 q 6 -16 26 -10 q 8 4 4 12 q -14 -6 -30 -2 Z" fill="#5A3E2B"/>';
+  s += '<rect x="104" y="276" width="104" height="10" rx="4" fill="#B98A5C" stroke="#8A5A34" stroke-width="2.4"/>';
+  /* 하늘 연동 창 (가운데 오른쪽) */
+  s += '<rect x="400" y="54" width="104" height="196" rx="14" fill="#FFF8EC" stroke="#D9B36A" stroke-width="7"/>';
+  s += '<rect x="412" y="66" width="80" height="172" rx="8" fill="url(#sp-dept-sky)"/>';
+  s += '<g clip-path="url(#sp-dept-clip)">' + skySceneSVG(412, 66, 80, 172, { seed: 98 }) + '</g>';
+  s += '<rect x="448" y="66" width="8" height="172" fill="#FFF8EC"/><rect x="412" y="128" width="80" height="8" fill="#FFF8EC"/><rect x="412" y="188" width="80" height="8" fill="#FFF8EC"/>';
+  s += '<rect x="388" y="246" width="128" height="14" rx="6" fill="#D9B36A" stroke="#A87C2E" stroke-width="3"/>';
+  /* 바닥 — 밝은 대리석 + 골드 라인 */
+  s += '<rect x="0" y="300" width="640" height="120" fill="url(#sp-dept-floor)"/>';
+  for (var c = 0; c < 8; c++) for (var r = 0; r < 3; r++) if ((c + r) % 2 === 0) s += '<rect x="' + (c * 84 - 20) + '" y="' + (306 + r * 38) + '" width="84" height="38" fill="#F8F2E8" opacity=".6"/>';
+  s += '<rect x="0" y="296" width="640" height="14" fill="#F0E4CC"/><line x1="0" y1="296" x2="640" y2="296" stroke="#C9A96A" stroke-width="2.6"/>';
+  s += '<ellipse cx="180" cy="366" rx="84" ry="14" fill="#F58AA4" opacity=".22"/><path d="M 86 404 L 280 404 L 300 420 L 66 420 Z" fill="#F58AA4" opacity=".35"/>';
+  /* 에스컬레이터 (오른쪽 아래에서 위로) */
+  s += '<path d="M 446 300 L 624 176 L 624 218 L 492 312 L 446 312 Z" fill="#8C97A8" stroke="#5B6676" stroke-width="4"/>';
+  for (var st = 0; st < 8; st++) {
+    var sx = 458 + st * 19, sy = 298 - st * 13.2;
+    s += '<line x1="' + sx + '" y1="' + sy + '" x2="' + (sx + 30) + '" y2="' + (sy + 20) + '" stroke="#E7ECF3" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>';
+  }
+  s += '<path d="M 446 292 L 624 168" fill="none" stroke="#BFE7FC" stroke-width="12" stroke-linecap="round" opacity=".65"/>';
+  s += '<path d="M 446 292 L 624 168" fill="none" stroke="#4E86B0" stroke-width="4" stroke-linecap="round"/>';
+  s += '<path d="M 486 300 L 624 210" fill="none" stroke="#BFE7FC" stroke-width="10" stroke-linecap="round" opacity=".55"/>';
+  s += '<path d="M 486 300 L 624 210" fill="none" stroke="#4E86B0" stroke-width="3.4" stroke-linecap="round"/>';
+  /* 향수 카운터 (오른쪽 앞) */
+  s += '<rect x="440" y="330" width="92" height="46" rx="8" fill="#E6D2AC" stroke="#B98A4C" stroke-width="3"/>';
+  s += '<rect x="452" y="308" width="14" height="22" rx="3" fill="#F7A6B8" stroke="#C96A82" stroke-width="2"/><rect x="474" y="304" width="14" height="26" rx="3" fill="#BFE3F8" stroke="#5E93BD" stroke-width="2"/><rect x="496" y="310" width="14" height="20" rx="3" fill="#FFD86B" stroke="#C99B2E" stroke-width="2"/>';
+  return s;
+}
+
 /* 각 공간 배경은 <defs>…</defs> + 본체를 함께 돌려줘요 */
 function spaceBgParts(key){
   var full = '';
@@ -7267,6 +7784,14 @@ function spaceBgParts(key){
   else if (key === 'school') full = spaceBgSchool();
   else if (key === 'piano') full = spaceBgPiano();
   else if (key === 'pool') full = spaceBgPool();
+  else if (key === 'bath') full = spaceBgBath();
+  else if (key === 'cafe') full = spaceBgCafe();
+  else if (key === 'kidscafe') full = spaceBgKidscafe();
+  else if (key === 'library') full = spaceBgLibrary();
+  else if (key === 'museumart') full = spaceBgMuseumArt();
+  else if (key === 'museumhist') full = spaceBgMuseumHist();
+  else if (key === 'conv') full = spaceBgConv();
+  else if (key === 'dept') full = spaceBgDept();
   var defs = '', bg = full;
   var m = /^<defs>([\s\S]*?)<\/defs>/.exec(full);
   if (m) { defs = m[1]; bg = full.slice(m[0].length); }
