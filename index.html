@@ -893,6 +893,19 @@ html.child-mode .mode-switch{display:none!important}
 .room-hint span{flex:1;min-width:0}
 .room-hint-x{border:0;background:#fff;border-radius:999px;width:22px;height:22px;font-size:10px;font-weight:900;color:#5E7389;padding:0;flex:0 0 22px;box-shadow:0 2px 0 #D2E0EC}
 .room-tools{margin-top:6px;display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap}
+/* 🪑 v13: 방 가구·서우 플로팅 버튼 메뉴 (앉기·눕기·서기·뒤돌기) */
+.room-float-menu{position:absolute;z-index:6;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:nowrap;transform:translate(-50%,-100%);pointer-events:none;max-width:96%}
+.room-float-menu::after{content:'';position:absolute;left:50%;bottom:-6px;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);background:#fff;border-right:2px solid #6FB0E0;border-bottom:2px solid #6FB0E0;border-radius:0 0 3px 0;pointer-events:none}
+.room-float-btn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:38px;padding:0 12px;border-radius:999px;border:2px solid #6FB0E0;background:#fff;color:#1F4E6E;font-family:var(--font);font-weight:900;font-size:12.5px;line-height:1;white-space:nowrap;box-shadow:0 4px 10px rgba(30,70,110,.24);cursor:pointer;touch-action:manipulation}
+.room-float-btn:active{transform:translateY(1px)}
+.room-float-btn.alt{border-color:#B9CCDD;color:#4F6880}
+.room-float-btn.alt.on{background:#3F8FD0;border-color:#2F76B0;color:#fff}
+.room-svg .room-obj.is-picked .obj-ring{opacity:.8;stroke:#2F86C9}
+.room-svg .room-obj.room-seat-seo{cursor:pointer}
+@media (max-width:560px){
+  .room-float-menu{gap:4px}
+  .room-float-btn{min-height:36px;padding:0 8px;font-size:11.5px}
+}
 .room-reset-btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-weight:900;font-size:11.5px;color:#4F6880}
 .room-reset-btn:hover{border-color:#A7D1EE;background:#F2F9FE}
 .shop-edit-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
@@ -2426,6 +2439,9 @@ function createDefaultState(now){
     acorns: 0,
     outfit: null,          /* 👗 서우 옷 — null이면 기본옷(하얀 나시·팬티·맨발), 옷 아이템 id면 그 옷 착용 */
     hair: null,            /* 💇‍♀️ 서우 헤어스타일 — null이면 기본 머리, 헤어 아이템 id면 그 헤어스타일 착용 */
+    roomSeat: null,        /* 🪑 가구에 앉기·눕기 — null 또는 { space:공간ID, itemId:아이템 id } */
+    seowooPose: 'stand',   /* 🧍 서우 바닥 자세 — 'stand' | 'sit' | 'lie' */
+    seowooBack: false,     /* 🔄 뒤돌기 — true 면 뒷모습 */
     owned: ['wp_basic', BASE_SPACE_ID],
     activeSpace: BASE_SPACE_ID,
     spacePlaced: { space_room: [] },
@@ -3614,6 +3630,19 @@ function normalizeState(s){
   s.spacePlaced = spacePlaced;
   s.spacePositions = spacePositions;
   try { delete s.placed; delete s.positions; } catch (e) {}
+  /* v13: 🪑 가구 앉기·눕기 + 서우 바닥 자세(서기·앉기·눕기)·뒤돌기 — 예전 저장본(roomSeat 없음)은 기본값으로 */
+  if (s.seowooPose !== 'sit' && s.seowooPose !== 'lie') s.seowooPose = 'stand';
+  s.seowooBack = !!s.seowooBack;
+  if (!s.roomSeat || typeof s.roomSeat !== 'object' || Array.isArray(s.roomSeat)
+      || typeof s.roomSeat.space !== 'string' || typeof s.roomSeat.itemId !== 'string') {
+    s.roomSeat = null;
+  } else {
+    var rsSpace = s.roomSeat.space, rsItem = s.roomSeat.itemId;
+    var rsIt = shopMap[rsItem];
+    if (!spacePlaced[rsSpace] || spacePlaced[rsSpace].indexOf(rsItem) < 0 || s.owned.indexOf(rsItem) < 0
+        || !rsIt || !roomSeatMetaFor(rsIt)) s.roomSeat = null;
+    else s.roomSeat = { space: rsSpace, itemId: rsItem };
+  }
   /* 지금 보고 있는 공간 — 보유한 공간이어야 하고, 없으면 보유한 첫 공간(보통 서우 방)으로 */
   if (!isSpaceId(s.activeSpace) || s.owned.indexOf(s.activeSpace) < 0) {
     var firstOwnedSpace = '';
@@ -3937,6 +3966,10 @@ function sanitizeShopState(){
     if (!state.spacePositions[BASE_SPACE_ID]) state.spacePositions[BASE_SPACE_ID] = {};
   }
   if (!state.activeSpace || !map[state.activeSpace] || map[state.activeSpace].cat !== 'space' || state.owned.indexOf(state.activeSpace) < 0) state.activeSpace = BASE_SPACE_ID;
+  /* v13: 앉아/누워 있던 가구가 사라졌거나 앉을 수 없는 그림으로 바뀌면 자세 해제 */
+  if (state.roomSeat && (!state.roomSeat.space || !state.spacePlaced[state.roomSeat.space] || state.spacePlaced[state.roomSeat.space].indexOf(state.roomSeat.itemId) < 0
+      || !map[state.roomSeat.itemId] || state.owned.indexOf(state.roomSeat.itemId) < 0 || !roomSeatMetaFor(map[state.roomSeat.itemId]))) state.roomSeat = null;
+  if (state.seowooPose !== 'sit' && state.seowooPose !== 'lie') state.seowooPose = 'stand';
   if ('placed' in state || 'positions' in state) { try { delete state.placed; delete state.positions; } catch (e) { state.placed = undefined; state.positions = undefined; } }
 }
 
@@ -4173,6 +4206,7 @@ function deleteShopItem(id){
   if (idx < 0) return null;
   var it = state.shopItems.splice(idx, 1)[0];
   if (state.spacePositions) Object.keys(state.spacePositions).forEach(function(k){ if (state.spacePositions[k]) delete state.spacePositions[k][id]; });
+  clearRoomSeatForItem(id);
   syncData();
   sanitizeShopState();
   syncData();
@@ -4443,7 +4477,7 @@ function useItem(itemId){
   }
   var list = spacePlacedList(currentSpaceId());
   var i = list.indexOf(itemId);
-  if (i >= 0) { list.splice(i, 1); return { ok:true, item:it, placed:false }; }
+  if (i >= 0) { list.splice(i, 1); clearRoomSeatForItem(itemId); return { ok:true, item:it, placed:false }; }
   list.push(itemId);
   return { ok:true, item:it, placed:true };
 }
@@ -5612,9 +5646,58 @@ function seowooHairFrontSVG(hair){
 
 /* 꼬마 서우 몸 그리기(가로 0..120 × 세로 0..160) — outfitArt 가 있으면 기본옷 대신 그 옷을 입혀요.
    opts.noAcc = true 면 액세서리·상점 상태를 읽지 않아요(그림 도감 썸네일 만들 때) */
+/* 🪑 앉은 다리 — 양옆으로 굽힌 무릎 + 가운데로 모은 맨발 (꼬마 서우 좌표계) */
+function seowooSitLegsSVG(){
+  var sk = '#FDE6D4', ed = '#D7A986', s = '';
+  s += '<ellipse cx="31" cy="139" rx="17" ry="11" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  s += '<ellipse cx="89" cy="139" rx="17" ry="11" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  s += '<ellipse cx="51" cy="146" rx="11.5" ry="5.4" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  s += '<ellipse cx="69" cy="146" rx="11.5" ry="5.4" fill="' + sk + '" stroke="' + ed + '" stroke-width="2.2"/>';
+  s += '<path d="M 43.5 148.5 q 2 1.8 4.4 0 M 76.5 148.5 q -2 1.8 -4.4 0" fill="none" stroke="' + ed + '" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>';
+  return s;
+}
+/* 🔄 뒤돌아본 머리 — 앞모습의 얼굴을 덮는 뒷머리 (헤어스타일별 장식 포함) */
+function seowooBackHeadSVG(hair){
+  var H = HAIR_COLOR, E = HAIR_EDGE, s = '';
+  /* 기본 뒷머리(헤어스타일별 뒷통수)를 그대로 다시 얹어 얼굴을 덮어요 */
+  s += seowooHairBackSVG(hair);
+  if (hair === 'hair_bob') {
+    s += '<path d="M 34 42 Q 46 33 62 34 M 70 36 Q 82 40 90 48" fill="none" stroke="' + HAIR_HI + '" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>';
+  } else if (hair === 'hair_ponytail') {
+    s += '<ellipse cx="94" cy="39" rx="5.6" ry="3.7" transform="rotate(-32 94 39)" fill="' + HAIR_TIE + '" stroke="' + HAIR_TIE_EDGE + '" stroke-width="1.8"/>';
+    s += '<path d="M 40 44 Q 54 34 72 36" fill="none" stroke="' + HAIR_HI + '" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>';
+  } else if (hair === 'hair_braid') {
+    var braid = '<ellipse cx="26.6" cy="89" rx="7" ry="5.2" transform="rotate(32 26.6 89)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<ellipse cx="24" cy="97.4" rx="6.6" ry="5" transform="rotate(-28 24 97.4)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<ellipse cx="22.4" cy="105.8" rx="6.2" ry="4.7" transform="rotate(32 22.4 105.8)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<ellipse cx="21.6" cy="113.8" rx="5.8" ry="4.4" transform="rotate(-28 21.6 113.8)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<path d="M 17.6 120 Q 15.6 127 20 132 Q 24.4 127 24 120 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<ellipse cx="20.8" cy="118.8" rx="4.9" ry="2.7" fill="' + HAIR_TIE + '" stroke="' + HAIR_TIE_EDGE + '" stroke-width="1.6"/>';
+    s += braid + '<g transform="translate(120,0) scale(-1,1)">' + braid + '</g>';
+    s += '<path d="M 40 42 Q 52 33 66 34" fill="none" stroke="' + HAIR_HI + '" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>';
+  } else if (hair === 'hair_bun') {
+    s += '<circle cx="60" cy="14" r="12.6" fill="' + H + '" stroke="' + E + '" stroke-width="2.6"/>';
+    s += '<path d="M 52 15 Q 58 8 66 12.6" fill="none" stroke="' + HAIR_HI + '" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
+    s += '<ellipse cx="60" cy="27" rx="10.6" ry="4.4" fill="' + HAIR_TIE + '" stroke="' + HAIR_TIE_EDGE + '" stroke-width="1.8"/>';
+    s += '<path d="M 40 44 Q 52 34 68 35" fill="none" stroke="' + HAIR_HI + '" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>';
+  } else if (hair === 'hair_long') {
+    s += '<path d="M 40 42 Q 52 32 68 34" fill="none" stroke="' + HAIR_HI + '" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>';
+  } else if (hair === 'hair_wave') {
+    /* 물결 뒷머리 하이라이트는 seowooHairBackSVG 안에 이미 있어요 */
+  } else {
+    /* 기본 머리 — 짧은 양갈래 삼각형 + 하이라이트 */
+    s += '<path d="M 16 24 L 2 39 L 30 41 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    s += '<path d="M 104 24 L 118 39 L 90 41 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    s += '<path d="M 40 44 Q 52 34 70 36" fill="none" stroke="' + HAIR_HI + '" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>';
+  }
+  return '<g class="seowoo-hair seowoo-back-head" data-hair="' + (hair || 'default') + '">' + s + '</g>';
+}
+
 function seowooBodySVG(outfitArt, opts){
   opts = opts || {};
   outfitArt = outfitArt || '';
+  var pose = (opts.pose === 'sit' || opts.pose === 'lie') ? opts.pose : 'stand';
+  var back = !!opts.back;   /* 🔄 뒤돌기 — 얼굴 대신 뒷머리 */
   var ribbon = !opts.noAcc && worn('acc_ribbon'), glasses = !opts.noAcc && worn('acc_glasses'), crown = !opts.noAcc && worn('acc_crown'),
       scarf = !opts.noAcc && worn('acc_scarf'), rudolph = !opts.noAcc && worn('acc_rudolph');
   var hasOutfit = !!outfitArt;
@@ -5623,12 +5706,17 @@ function seowooBodySVG(outfitArt, opts){
   var s = '';
   /* 뒤통수 머리 (헤어스타일별) */
   s += seowooHairBackSVG(hairArt);
-  /* 짧은 다리 */
-  s += '<rect x="46" y="136" width="11" height="18" rx="5.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  s += '<rect x="63" y="136" width="11" height="18" rx="5.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  /* 맨발 */
-  s += '<ellipse cx="50" cy="155" rx="9" ry="4.6" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
-  s += '<ellipse cx="70" cy="155" rx="9" ry="4.6" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+  if (pose === 'sit') {
+    /* 🪑 앉은 다리 — 양옆으로 굽힌 무릎과 가운데로 모은 맨발 */
+    s += seowooSitLegsSVG();
+  } else {
+    /* 짧은 다리 */
+    s += '<rect x="46" y="136" width="11" height="18" rx="5.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+    s += '<rect x="63" y="136" width="11" height="18" rx="5.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+    /* 맨발 */
+    s += '<ellipse cx="50" cy="155" rx="9" ry="4.6" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+    s += '<ellipse cx="70" cy="155" rx="9" ry="4.6" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
+  }
   /* 양팔 벌린 자세 (소매 없이 둥근 손) */
   s += '<rect x="27" y="105" width="23" height="13" rx="6.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<rect x="70" y="105" width="23" height="13" rx="6.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
@@ -5650,17 +5738,28 @@ function seowooBodySVG(outfitArt, opts){
     s += '<path d="M 51 114 C 48 111 45 109 46.5 106.6 C 48 104.6 50.5 105.8 51 107.6 C 51.5 105.8 54 104.6 55.5 106.6 C 57 109 54 111 51 114 Z" fill="#FFFFFF" stroke="#A5B4C4" stroke-width="1.6" stroke-linejoin="round"/>';
     s += '</g>';
   }
-  /* 얼굴 — 가로로 넓고 아래쪽 볼이 통통하게 퍼진 둥근 콩떡/호빵 모양 */
-  s += '<path d="M 60 42 C 81 42 96 52 99 68 C 103 86 88 103 60 103 C 32 103 17 86 21 68 C 24 52 39 42 60 42 Z" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.6"/>';
-  /* 앞머리·옆머리·묶은 머리 (헤어스타일별) */
-  s += seowooHairFrontSVG(hairArt);
-  /* 점 눈 두 개 (작고 동그란 깔끔한 점, 넓게 벌어짐) */
-  s += '<circle cx="42" cy="79" r="4.4" fill="#3B2618"/><circle cx="78" cy="79" r="4.4" fill="#3B2618"/>';
-  /* 작은 v/ω 입 (코 없음) */
-  s += '<path d="M 54.8 86.4 Q 57.2 91.4 60 88.6 Q 62.8 91.4 65.2 86.4" fill="none" stroke="#6E4030" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
-  if (!hasOutfit) {
-    /* 목 아래 둥근 고리 (U자 옷깃) — 기본옷일 때만 */
-    s += '<path d="M 51 102 Q 60 116 69 102" fill="none" stroke="#94A3B8" stroke-width="3.4" stroke-linecap="round"/>';
+  if (back) {
+    /* 🔄 뒤돌아본 모습 — 얼굴 대신 뒷머리 (헤어스타일별 머리 뒤쪽 + 양갈래·당고·땋은 머리) */
+    s += seowooBackHeadSVG(hairArt);
+  } else {
+    /* 얼굴 — 가로로 넓고 아래쪽 볼이 통통하게 퍼진 둥근 콩떡/호빵 모양 */
+    s += '<path d="M 60 42 C 81 42 96 52 99 68 C 103 86 88 103 60 103 C 32 103 17 86 21 68 C 24 52 39 42 60 42 Z" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.6"/>';
+    /* 앞머리·옆머리·묶은 머리 (헤어스타일별) */
+    s += seowooHairFrontSVG(hairArt);
+    if (pose === 'lie') {
+      /* 🛏️ 누운 자세 — 지그시 감은 눈 */
+      s += '<path d="M 36.5 79 Q 42 83.5 47.5 79 M 72.5 79 Q 78 83.5 83.5 79" fill="none" stroke="#3B2618" stroke-width="3" stroke-linecap="round"/>';
+      s += '<path d="M 55 88 Q 60 91 65 88" fill="none" stroke="#6E4030" stroke-width="2.4" stroke-linecap="round"/>';
+    } else {
+      /* 점 눈 두 개 (작고 동그란 깔끔한 점, 넓게 벌어짐) */
+      s += '<circle cx="42" cy="79" r="4.4" fill="#3B2618"/><circle cx="78" cy="79" r="4.4" fill="#3B2618"/>';
+      /* 작은 v/ω 입 (코 없음) */
+      s += '<path d="M 54.8 86.4 Q 57.2 91.4 60 88.6 Q 62.8 91.4 65.2 86.4" fill="none" stroke="#6E4030" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    if (!hasOutfit) {
+      /* 목 아래 둥근 고리 (U자 옷깃) — 기본옷일 때만 */
+      s += '<path d="M 51 102 Q 60 116 69 102" fill="none" stroke="#94A3B8" stroke-width="3.4" stroke-linecap="round"/>';
+    }
   }
   /* 액세서리 — 새 머리·눈·목 위치에 맞춤 */
   if (scarf) {
@@ -5668,14 +5767,14 @@ function seowooBodySVG(outfitArt, opts){
     s += '<path d="M 68 110 q 13 13 10 29 l -10 1 q 3 -16 -6 -25 z" fill="#5F9E8E" stroke="#3F7A6C" stroke-width="2.2" stroke-linejoin="round"/>';
     s += '<path d="M 42 107 Q 60 120 78 107" fill="none" stroke="#FFF2C4" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/></g>';
   }
-  if (glasses) {
+  if (glasses && !back) {
     s += '<g fill="rgba(255,255,255,.20)" stroke="#5B4636" stroke-width="2.8"><circle cx="42" cy="79" r="12"/><circle cx="78" cy="79" r="12"/><path d="M 54 79 Q 60 75 66 79 M 30 78 L 20 71 M 90 78 L 100 71" fill="none" stroke-linecap="round"/></g>';
   }
   if (crown) {
     s += '<g transform="translate(0,2)"><path d="M 40 36 L 44 14 L 53 27 L 60 8 L 67 27 L 76 14 L 80 36 Q 60 42 40 36 Z" fill="#FFD45E" stroke="#D99A1F" stroke-width="2.5" stroke-linejoin="round"/>';
     s += '<circle cx="60" cy="22" r="2.8" fill="#F06B6B"/><circle cx="49" cy="28" r="2.1" fill="#7FB7E6"/><circle cx="71" cy="28" r="2.1" fill="#7FB7E6"/></g>';
   }
-  if (rudolph) {
+  if (rudolph && !back) {
     /* 🦌 루돌프 머리띠 — 사슴 뿔 + 귀 + 반짝 빨간 코 */
     s += '<g class="seowoo-worn" data-worn="acc_rudolph">';
     s += '<path d="M 30 40 Q 60 22 90 40" fill="none" stroke="#8A5A34" stroke-width="5.5" stroke-linecap="round"/>';
@@ -7750,6 +7849,96 @@ function isCatalogArt(a){ return !!(a && ART_MAP[a]); }
 function isBuiltinRoomArt(a){ return !!(a && BUILTIN_ART_META[a]); }
 
 /* =========================================================================
+   ⚖️ v13 방 비율 보정 — 서우(약 160) 기준으로 방에 놓일 때의 시각 배율
+   - ART_CATALOG 의 논리 크기(w·h)는 그대로 두어 기존 저장 좌표·clamp·겹침 계산을 건드리지 않아요.
+   - 방에 그릴 때만 기준점(아래 가운데)을 중심으로 scale 해요.
+   ========================================================================= */
+var ROOM_ART_SCALE = {
+  a_tv: 1.25, a_fridge: 1.8, a_washer: 1.4, a_fan: 1.2, a_purifier: 1.15,
+  g_chair: 1.2, g_stool: 1.35, g_cushion_stool: 1.25, g_piano_stool: 1.2, g_sofa: 1.1,
+  g_wardrobe: 1.15, g_white_bookshelf: 1.12, g_school_desk: 1.2, g_doghouse: 1.1,
+  g_stand_lamp: 1.1, g_dresser: 1.1, g_dining_table: 1.08, g_picnic_mat: 1.2,
+  g_cafe_counter: 0.82,
+  char_friend: 1.2
+};
+function roomArtScale(art){ var s = ROOM_ART_SCALE[art]; return (typeof s === 'number' && s > 0) ? s : 1; }
+
+/* =========================================================================
+   🪑 v13 방 가구에 앉기·눕기 + 서우 자세(서기·앉기·눕기·뒤돌기)
+   - ROOM_SEAT_META[그림 id]: 가구 기준점(아래 가운데)에서 캐릭터 기준점(60,160)까지의 오프셋(dx,dy)
+     · pose: 'sit' | 'lie' · rot: 캐릭터 회전각(눕기는 -90 = 머리가 왼쪽) · scale: 캐릭터 배율
+   - 오프셋은 ROOM_ART_SCALE 로 보정된 가구 기준이에요.
+   ========================================================================= */
+var ROOM_SEAT_META = {
+  bed:             { pose:'lie', emoji:'🛏️', label:'눕기', dx: 56, dy: -31, rot: -90, scale: 0.82 },
+  g_chair:         { pose:'sit', emoji:'🪑', label:'앉기', dx:  0, dy: -34 },
+  g_stool:         { pose:'sit', emoji:'🪑', label:'앉기', dx:  0, dy: -33 },
+  g_cushion_stool: { pose:'sit', emoji:'🟠', label:'앉기', dx:  0, dy: -27 },
+  g_piano_stool:   { pose:'sit', emoji:'🎹', label:'앉기', dx:  0, dy: -22 },
+  g_sofa:          { pose:'sit', emoji:'🛋️', label:'앉기', dx:  0, dy: -20 },
+  g_cafe_table:    { pose:'sit', emoji:'🪑', label:'앉기', dx: 50, dy: -14 },
+  g_school_desk:   { pose:'sit', emoji:'🪑', label:'앉기', dx: 36, dy: -10 },
+  g_toilet:        { pose:'sit', emoji:'🚽', label:'앉기', dx:  0, dy: -32 },
+  g_bathtub:       { pose:'sit', emoji:'🛁', label:'앉기', dx:  0, dy: -28 },
+  g_swing:         { pose:'sit', emoji:'🛝', label:'앉기', dx:  0, dy: -24 },
+  g_play_mat:      { pose:'sit', emoji:'🧩', label:'앉기', dx:  0, dy:  -6 },
+  g_picnic_mat:    { pose:'sit', emoji:'🧺', label:'앉기', dx:  0, dy:  -4 },
+  g_sunbed:        { pose:'lie', emoji:'🏖️', label:'눕기', dx: 54, dy: -30, rot: -90, scale: 0.55 }
+};
+var ROOM_EMOJI_SEAT_RE = /의자|소파|스툴|벤치|좌석/;
+var ROOM_EMOJI_LIE_RE = /침대|베드|매트|돗자리/;
+
+function roomSeatMetaFor(it){
+  if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsWorn(it) || itemIsOutfit(it) || itemIsHair(it)) return null;
+  var art = it.art || '';
+  if (ROOM_SEAT_META[art]) return ROOM_SEAT_META[art];
+  /* 기본 그림·도감 그림이 아닌 이모지 아이템 — 이름으로 가볍게 허용 */
+  if (!isBuiltinRoomArt(art) && !isCatalogArt(art)) {
+    var nm = String(it.name || '');
+    if (ROOM_EMOJI_LIE_RE.test(nm)) return { pose:'lie', emoji:'🛏️', label:'눕기', dx: 0, dy: -10, rot: -90, scale: 0.58 };
+    if (ROOM_EMOJI_SEAT_RE.test(nm)) return { pose:'sit', emoji:'🪑', label:'앉기', dx: 0, dy: 10 };
+  }
+  return null;
+}
+function clearRoomSeatForItem(itemId){
+  if (state && state.roomSeat && state.roomSeat.itemId === itemId) state.roomSeat = null;
+}
+/* 지금 이 공간에서 가구에 앉아/누워 있는지 — { obj, sm } 또는 null */
+function activeRoomSeatInfo(spId){
+  spId = spId || currentSpaceId();
+  var rs = state && state.roomSeat;
+  if (!rs || rs.space !== spId) return null;
+  var objs = roomObjects(), obj = null;
+  for (var i = 0; i < objs.length; i++) if (objs[i].id === rs.itemId) { obj = objs[i]; break; }
+  if (!obj) return null;
+  var sm = roomSeatMetaFor(obj.item);
+  return sm ? { obj: obj, sm: sm } : null;
+}
+/* 서우가 지금 어떻게 보이는지(방 좌표 기준)
+   - onFurniture=true 면 가구 위, ax/ay 는 캐릭터 기준점(60,160), rot/scale 은 변환
+   - cx/topY 는 플로팅 버튼을 띄울 위치 */
+function roomSeowooView(spId){
+  spId = spId || currentSpaceId();
+  var back = !!state.seowooBack;
+  var info = activeRoomSeatInfo(spId);
+  if (info) {
+    var sm = info.sm, sc = sm.scale || 1, rot = sm.rot || 0;
+    var ax = info.obj.x + (sm.dx || 0), ay = info.obj.y + (sm.dy || 0);
+    return { onFurniture: true, itemId: info.obj.id, pose: sm.pose, back: back, ax: ax, ay: ay, rot: rot, scale: sc,
+      cx: rot === -90 ? ax - 18 * sc : ax, topY: rot === -90 ? ay - 60 * sc : ay - 162 * sc };
+  }
+  var p = seowooPosFor(spId);
+  var pose = (state.seowooPose === 'sit' || state.seowooPose === 'lie') ? state.seowooPose : 'stand';
+  if (pose === 'lie') {
+    /* 바닥 눕기 — 서우 자리(p)를 중심으로 가로로 눕혀요 (발이 오른쪽, 머리가 왼쪽) */
+    return { onFurniture: false, pose: 'lie', back: back, ax: p.x, ay: p.y, rot: -90, scale: 1,
+      cx: p.x, topY: p.y - 118 };
+  }
+  return { onFurniture: false, pose: pose, back: back, ax: p.x, ay: p.y, rot: 0, scale: 1,
+    cx: p.x, topY: p.y - (pose === 'sit' ? 136 : 162) };
+}
+
+/* =========================================================================
    📐 방 사물 배치 — 좌표 · 기준점 · 겹침 순서 · 끌어서 옮기기
    ========================================================================= */
 var ROOM_SEOWOO_SORT = 380;   /* 서우 발밑 기준선(기본 자리 기준): 이보다 아래(큰 y)는 서우 앞, 위는 뒤 */
@@ -7772,8 +7961,10 @@ function seowooPosFor(spId){
   return { x:SEOWOO_DEFAULT_POS.x, y:SEOWOO_DEFAULT_POS.y };
 }
 function seowooSortY(spId){ return seowooPosFor(spId).y + (ROOM_SEOWOO_SORT - SEOWOO_DEFAULT_POS.y); }
-function seowooRoomObjSVG(x, y){
-  return roomObjSVG({ id:SEOWOO_POS_KEY, item:{ name:'서우', art:SEOWOO_POS_KEY, emoji:'🧒' }, meta:SEOWOO_ART_META, x:x, y:y });
+function seowooRoomObjSVG(x, y, opts){
+  opts = opts || {};
+  return roomObjSVG({ id:SEOWOO_POS_KEY, item:{ name:'서우', art:SEOWOO_POS_KEY, emoji:'🧒' }, meta:SEOWOO_ART_META, x:x, y:y,
+    pose: opts.pose || 'stand', back: !!opts.back });
 }
 var F_SPOTS = [[132,342],[196,300],[248,300],[356,300],[414,300],[476,300]];
 var P_SPOTS = [[488,398],[546,398],[410,398],[592,394]];
@@ -7800,6 +7991,13 @@ function roomMetaFor(it){
     box:{ l:-half, r:half, t:-half, b:half } };
 }
 
+/* ⚖️ 비율 보정(ROOM_ART_SCALE)된 그림의 시각 충돌 상자 — 새 자리 찾기·겹침 계산에만 써요 (저장 좌표 clamp 는 논리 box 그대로) */
+function roomMetaVBox(meta){
+  var vs = roomArtScale(meta.art);
+  if (vs === 1) return meta.box;
+  return { l: meta.box.l * vs, r: meta.box.r * vs, t: meta.box.t * vs, b: meta.box.b * vs };
+}
+
 /* 방 영역(바닥 띠 / 벽 띠) 안으로 좌표를 가둬요 */
 function clampAnchor(meta, x, y){
   var z = meta.zone || 'floor';
@@ -7822,11 +8020,28 @@ function roomObjTransform(meta, x, y){
   return 'translate(' + fmtNum(x) + ' ' + fmtNum(y) + ')';
 }
 
-function roomObjArtSVG(meta, item){
-  if (meta.kind === 'seowoo') return '<g class="bob">' + seowooBodySVG(currentOutfitArt(), {}) + '</g>';
-  if (meta.kind === 'builtin') return BUILTIN_DRAW[meta.art]();
-  if (meta.kind === 'catalog') return ART_MAP[meta.art].svg;
-  return '<text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="' + meta.size + '">' + esc(item.emoji) + '</text>';
+function roomObjArtSVG(meta, item, o){
+  o = o || {};
+  if (meta.kind === 'seowoo') {
+    var pose = o.pose || 'stand', back = !!o.back;
+    var inner = '<g class="bob">' + seowooBodySVG(currentOutfitArt(), { pose: pose, back: back }) + '</g>';
+    if (pose === 'lie') inner = '<g transform="translate(76 -58) rotate(-90 60 160)">' + inner + '</g>';
+    return inner;
+  }
+  /* ⚖️ 방 비율 보정 — 기준점(아래 가운데)을 중심으로 시각 그림만 scale */
+  var vs = roomArtScale(meta.art);
+  if (meta.kind === 'builtin') {
+    var bArt = BUILTIN_DRAW[meta.art]();
+    if (vs === 1) return bArt;
+    return '<g transform="translate(' + fmtNum(meta.ax) + ' ' + fmtNum(meta.ay) + ') scale(' + vs + ') translate(' + fmtNum(-meta.ax) + ' ' + fmtNum(-meta.ay) + ')">' + bArt + '</g>';
+  }
+  if (meta.kind === 'catalog') {
+    var cArt = ART_MAP[meta.art].svg;
+    if (vs === 1) return cArt;
+    return '<g transform="translate(' + fmtNum(meta.w / 2) + ' ' + fmtNum(meta.h) + ') scale(' + vs + ') translate(' + fmtNum(-meta.w / 2) + ' ' + fmtNum(-meta.h) + ')">' + cArt + '</g>';
+  }
+  var eArt = '<text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="' + meta.size + '">' + esc(item.emoji) + '</text>';
+  return vs === 1 ? eArt : '<g transform="scale(' + vs + ')">' + eArt + '</g>';
 }
 
 function roomObjSVG(o){
@@ -7835,27 +8050,30 @@ function roomObjSVG(o){
      - builtin/seowoo: 방 원래 좌표 → (ax, ay)   - catalog: 0..w,0..h → (w/2, h)   - emoji: 원점이 anchor */
   var ox = (m.kind === 'builtin' || m.kind === 'seowoo') ? m.ax : (m.kind === 'catalog' ? m.w / 2 : 0);
   var oy = (m.kind === 'builtin' || m.kind === 'seowoo') ? m.ay : (m.kind === 'catalog' ? m.h : 0);
-  var rx = fmtNum(ox + m.box.l - pad), ry = fmtNum(oy + m.box.t - pad);
-  var rw = fmtNum((m.box.r - m.box.l) + pad * 2), rh = fmtNum((m.box.b - m.box.t) + pad * 2);
-  return '<g class="room-obj' + (m.kind === 'seowoo' ? ' room-seowoo' : '') + '" data-drag-id="' + esc(o.id) + '" data-art="' + esc(o.item.art || '') + '" data-x="' + fmtNum(o.x) + '" data-y="' + fmtNum(o.y) + '" transform="' + roomObjTransform(m, o.x, o.y) + '" aria-label="' + esc(o.item.name) + ' 옮기기">' +
+  var vs = roomArtScale(m.art); /* ⚖️ 비율 보정된 그림에 맞춰 테두리·터치영역도 같은 배율 */
+  var rx = fmtNum(ox + m.box.l * vs - pad), ry = fmtNum(oy + m.box.t * vs - pad);
+  var rw = fmtNum((m.box.r - m.box.l) * vs + pad * 2), rh = fmtNum((m.box.b - m.box.t) * vs + pad * 2);
+  var picked = !!(ui.roomSelect && ((ui.roomSelect.kind === 'item' && ui.roomSelect.itemId === o.id) || (ui.roomSelect.kind === 'seowoo' && m.kind === 'seowoo')));
+  return '<g class="room-obj' + (m.kind === 'seowoo' ? ' room-seowoo' : '') + (picked ? ' is-picked' : '') + '" data-drag-id="' + esc(o.id) + '" data-art="' + esc(o.item.art || '') + '" data-x="' + fmtNum(o.x) + '" data-y="' + fmtNum(o.y) + '" transform="' + roomObjTransform(m, o.x, o.y) + '" aria-label="' + esc(o.item.name) + ' 옮기기">' +
     /* 서우 캐릭터 발밑 그림자 없음 — 바닥에 그림자 없이 깔끔하게 서요 */
     '<rect class="obj-ring" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" pointer-events="none"/>' +
     '<rect class="obj-hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" fill="transparent" pointer-events="all"/>' +
-    '<g class="obj-art">' + roomObjArtSVG(m, o.item) + '</g></g>';
+    '<g class="obj-art">' + roomObjArtSVG(m, o.item, o) + '</g></g>';
 }
 
 /* 도감 그림이 처음 놓일 자리 — 이미 놓인 사물·서우와 겹치지 않는 빈 곳을 차분히 찾아요 */
 function findFreeSpot(meta, occupied){
   var isWall = meta.zone === 'wall';
+  var vb = roomMetaVBox(meta);
   var xs = [], ys = [], x, y, i, j, k;
   for (x = 36; x <= 604; x += 14) xs.push(x);
-  if (isWall) { for (y = WALL_TOP - meta.box.t; y <= WALL_BOTTOM - meta.box.b; y += 12) ys.push(y); }
-  else { for (y = FLOOR_TOP - meta.box.b; y <= FLOOR_BOTTOM - meta.box.b; y += 10) ys.push(y); }
+  if (isWall) { for (y = WALL_TOP - vb.t; y <= WALL_BOTTOM - vb.b; y += 12) ys.push(y); }
+  else { for (y = FLOOR_TOP - vb.b; y <= FLOOR_BOTTOM - vb.b; y += 10) ys.push(y); }
   var best = null, bestScore = Infinity;
   for (j = 0; j < ys.length; j++) {
     for (i = 0; i < xs.length; i++) {
       var c = clampAnchor(meta, xs[i], ys[j]);
-      var b = { x1: c.x + meta.box.l, y1: c.y + meta.box.t, x2: c.x + meta.box.r, y2: c.y + meta.box.b };
+      var b = { x1: c.x + vb.l, y1: c.y + vb.t, x2: c.x + vb.r, y2: c.y + vb.b };
       var overlap = 0;
       for (k = 0; k < occupied.length; k++) {
         var o = occupied[k];
@@ -7906,7 +8124,8 @@ function roomObjects(){
     if (pos && isFinite(pos.x) && isFinite(pos.y)) p = clampAnchor(meta, Number(pos.x), Number(pos.y));
     else p = homeAnchor(meta, it, occupied, emojiCount, dupCount);
     list.push({ id:id, item:it, meta:meta, x:p.x, y:p.y });
-    occupied.push({ x1: p.x + meta.box.l, y1: p.y + meta.box.t, x2: p.x + meta.box.r, y2: p.y + meta.box.b, w: 1 });
+    var vb = roomMetaVBox(meta);
+    occupied.push({ x1: p.x + vb.l, y1: p.y + vb.t, x2: p.x + vb.r, y2: p.y + vb.b, w: 1 });
   }
   list.sort(function(a, b){ return a.y - b.y; });
   return list;
@@ -7982,11 +8201,33 @@ function buildRoomSVG(){
     else front += roomObjSVG(objs[i]);
   }
   s += '<g class="room-layer room-layer-behind">' + behind + '</g>';
-  /* 꼬마 서우 — 이제 손가락/마우스로 끌어서 옮길 수 있어요 */
-  s += '<g class="room-layer seowoo-layer">' + seowooRoomObjSVG(seoPos.x, seoPos.y) + '</g>';
+  /* 꼬마 서우 — 가구에 앉아/누워 있으면 그 가구 위(앞 레이어)에, 아니면 제자리에 자세(서기·앉기·눕기·뒤돌기)대로 */
+  var sv = roomSeowooView(currentSpaceId());
+  if (!sv.onFurniture) {
+    s += '<g class="room-layer seowoo-layer">' + seowooRoomObjSVG(seoPos.x, seoPos.y, { pose: sv.pose, back: sv.back }) + '</g>';
+  }
   s += '<g class="room-layer room-layer-front">' + front + '</g>';
+  if (sv.onFurniture) {
+    s += '<g class="room-layer room-seat-layer">' + roomSeatSeowooSVG(sv) + '</g>';
+  }
   s += '</svg>';
   return s;
+}
+
+/* 가구 위에 앉거나 누운 서우 — 탭하면 자세 메뉴가 열리고 끌어 옮기지는 않아요 */
+function roomSeatSeowooSVG(v){
+  var tr = 'translate(' + fmtNum(v.ax) + ' ' + fmtNum(v.ay) + ')';
+  if (v.scale && v.scale !== 1) tr += ' scale(' + fmtNum(v.scale) + ')';
+  if (v.rot) tr += ' rotate(' + v.rot + ')';
+  tr += ' translate(-60 -160)';
+  var body = '<g class="bob">' + seowooBodySVG(currentOutfitArt(), { pose: v.pose, back: v.back }) + '</g>';
+  /* 터치·테두리 영역은 캐릭터 좌표계(0..120 × 0..160) 그대로 — 회전·배율은 그룹 transform 이 따라가요 */
+  var rx = 8, ry = 2, rw = 104, rh = 158;
+  var picked = !!(ui.roomSelect && ui.roomSelect.kind === 'seowoo');
+  return '<g class="room-obj room-seowoo room-seat-seo' + (picked ? ' is-picked' : '') + '" data-tap-seo="1" data-x="' + fmtNum(v.ax) + '" data-y="' + fmtNum(v.ay) + '" transform="' + tr + '" aria-label="서우 자세 메뉴 열기">' +
+    '<rect class="obj-ring" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="14" pointer-events="none"/>' +
+    '<rect class="obj-hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="14" fill="transparent" pointer-events="all"/>' +
+    '<g class="obj-art">' + body + '</g></g>';
 }
 
 /* 지금 보고 있는 공간 아이템(서우 방/거실/…) — 없으면 null */
@@ -8039,6 +8280,22 @@ function selectedArtName(art){
    ========================================================================= */
 var dragState = null;
 
+/* 방에서 가구·서우를 탭했을 때 — 플로팅 버튼 메뉴를 열거나 닫아요 (한 번에 하나만) */
+function roomTapSelect(id){
+  var cur = ui.roomSelect;
+  if (isSeowooPosKey(id)) {
+    ui.roomSelect = (cur && cur.kind === 'seowoo') ? null : { kind: 'seowoo' };
+    render();
+    return;
+  }
+  var it = SHOP_MAP[id];
+  var sm = roomSeatMetaFor(it);
+  if (!sm) { if (cur) { ui.roomSelect = null; render(); } return; }
+  var same = !!(cur && cur.kind === 'item' && cur.itemId === id);
+  ui.roomSelect = same ? null : { kind: 'item', itemId: id };
+  render();
+}
+
 function onPointerDown(e){
   if (ui.mode !== 'kid' || dragState) return;
   if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
@@ -8047,6 +8304,17 @@ function onPointerDown(e){
   if (!el) return;
   var svg = (el.closest) ? el.closest('svg.room-svg') : null;
   if (!svg || !svg.getBoundingClientRect) return;
+  if (el.getAttribute('data-tap-seo') === '1') {
+    /* 가구에 앉아/누운 서우 — 끌지 않고 탭하면 자세 메뉴가 열려요 */
+    var r0 = svg.getBoundingClientRect();
+    if (!r0.width || !r0.height) return;
+    var sv0 = roomSeowooView(currentSpaceId());
+    dragState = { id: SEOWOO_POS_KEY, isSeo: true, tapOnly: true, pointerId: e.pointerId, el: el, svg: svg, meta: SEOWOO_ART_META,
+      startX: e.clientX, startY: e.clientY, baseX: sv0.ax, baseY: sv0.ay,
+      scaleX: 640 / r0.width, scaleY: 420 / r0.height, moved: false, curX: sv0.ax, curY: sv0.ay };
+    if (e.cancelable) e.preventDefault();
+    return;
+  }
   var id = el.getAttribute('data-drag-id');
   var isSeo = isSeowooPosKey(id);
   var meta = null, ax = 0, ay = 0;
@@ -8080,6 +8348,7 @@ function onPointerDown(e){
 function onPointerMove(e){
   if (!dragState) return;
   if (dragState.pointerId !== undefined && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+  if (dragState.tapOnly) return; /* 가구 위 서우는 끌지 않아요 */
   var dxc = e.clientX - dragState.startX, dyc = e.clientY - dragState.startY;
   /* 작은 움직임은 탭으로 취급 — 끌기 시작하지 않아요 */
   if (!dragState.moved && Math.sqrt(dxc * dxc + dyc * dyc) < 5) return;
@@ -8146,13 +8415,17 @@ function onPointerUp(e){
     var posMap = spacePosMap(currentSpaceId());
     posMap[d.id] = { x: Math.round(p.x), y: Math.round(p.y) };
     if (!state.roomHintSeen) state.roomHintSeen = true;
+    if (ui.roomSelect) ui.roomSelect = null;
     saveState();
     render();
   } else {
-    /* 탭 — 원래 자리 그대로 */
-    d.el.setAttribute('transform', roomObjTransform(d.meta, d.baseX, d.baseY));
-    d.el.setAttribute('data-x', fmtNum(d.baseX));
-    d.el.setAttribute('data-y', fmtNum(d.baseY));
+    /* 탭 — 원래 자리 그대로, 가구/서우면 플로팅 버튼 메뉴 열기 */
+    if (!d.tapOnly) {
+      d.el.setAttribute('transform', roomObjTransform(d.meta, d.baseX, d.baseY));
+      d.el.setAttribute('data-x', fmtNum(d.baseX));
+      d.el.setAttribute('data-y', fmtNum(d.baseY));
+    }
+    roomTapSelect(d.isSeo ? SEOWOO_POS_KEY : d.id);
   }
 }
 
@@ -9620,6 +9893,55 @@ function shopItemHTML(it, unlocked){
 }
 
 
+/* 🪑 방 위에 뜨는 플로팅 버튼 메뉴 — 가구를 탭하면 앉기/눕기, 서우를 탭하면 앉기·눕기·서기·뒤돌기 */
+function roomFloatMenuHTML(){
+  var sel = ui.roomSelect;
+  if (!sel || ui.mode !== 'kid') return '';
+  var spId = currentSpaceId();
+  var leftPct = 50, topPct = 10, html = '', label = '방 메뉴';
+  if (sel.kind === 'seowoo') {
+    var v = roomSeowooView(spId);
+    leftPct = v.cx / 640 * 100;
+    topPct = (v.topY - 4) / 420 * 100;
+    label = '서우 자세';
+    var curPose = v.pose;   /* 가구 위면 그 가구의 앉기/눕기 자세 */
+    if (v.onFurniture) {
+      html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 일어나기</button>';
+      if (curPose === 'sit') html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="lie">🛏️ 눕기</button>';
+      else html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="sit">🪑 앉기</button>';
+    } else if (curPose === 'stand') {
+      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="sit">🪑 앉기</button>';
+      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="lie">🛏️ 눕기</button>';
+    } else if (curPose === 'sit') {
+      html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 서기</button>';
+      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="lie">🛏️ 눕기</button>';
+    } else {
+      html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 서기</button>';
+      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="sit">🪑 앉기</button>';
+    }
+  } else if (sel.kind === 'item') {
+    var objs = roomObjects(), obj = null;
+    for (var i = 0; i < objs.length; i++) if (objs[i].id === sel.itemId) { obj = objs[i]; break; }
+    if (!obj) return '';
+    var sm = roomSeatMetaFor(obj.item);
+    if (!sm) return '';
+    label = obj.item.name + ' 메뉴';
+    leftPct = obj.x / 640 * 100;
+    topPct = (obj.y + obj.meta.box.t * roomArtScale(obj.meta.art) - 4) / 420 * 100;
+    var seatedHere = !!(state.roomSeat && state.roomSeat.space === spId && state.roomSeat.itemId === obj.id);
+    if (seatedHere) html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 일어나기</button>';
+    else html += '<button type="button" class="room-float-btn" data-act="room-sit" data-item="' + esc(obj.id) + '">' + sm.emoji + ' ' + sm.label + '</button>';
+  } else return '';
+  /* 뒤돌기/앞보기 — 가구 메뉴·서우 메뉴 모두에서 토글 */
+  html += '<button type="button" class="room-float-btn alt' + (state.seowooBack ? ' on' : '') + '" data-act="room-back" aria-pressed="' + (!!state.seowooBack) + '">' + (state.seowooBack ? '↩ 앞보기' : '🔄 뒤돌기') + '</button>';
+  var narrow = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 560);
+  var nBtn = (html.match(/class="room-float-btn/g) || []).length;
+  var halfPct = narrow ? (nBtn >= 3 ? 34 : 23) : (nBtn >= 3 ? 27 : 17);
+  leftPct = Math.max(halfPct, Math.min(100 - halfPct, leftPct));
+  topPct = Math.max(3, Math.min(94, topPct));
+  return '<div class="room-float-menu" role="group" aria-label="' + esc(label) + '" style="left:' + fmtNum(leftPct) + '%;top:' + fmtNum(topPct) + '%">' + html + '</div>';
+}
+
 function roomPanelHTML(info){
   var core = coreStatus(info.tk, info.tw);
   var coreDone = core.allDone; /* 보너스 상자 문구용 — 상점·방 꾸미기는 별만 있으면 언제든 열려 있어요 */
@@ -9631,7 +9953,7 @@ function roomPanelHTML(info){
   var s = '<aside class="kid-right room-card" aria-label="서우의 방과 꾸미기 상점">';
   s += '<div class="room-head"><div class="room-title">' + roomTitle + '</div><div class="room-status open">' +
     '✨ 꾸미기 상점 열림</div></div>';
-  s += '<div class="room-stage">' + buildRoomSVG() + skyChipHTML();
+  s += '<div class="room-stage">' + buildRoomSVG() + skyChipHTML() + roomFloatMenuHTML();
   s += '<span class="room-unlocked-tag">✨ 상점 열림</span>';
   s += '</div>';
   s += spaceTabsHTML();
@@ -11459,6 +11781,9 @@ function applyPartialReset(sel){
     state.outfit = null;
     state.hair = null;
     state.roomHintSeen = false;
+    state.roomSeat = null;
+    state.seowooPose = 'stand';
+    state.seowooBack = false;
     applied.push('room');
   }
   if (sel.progress) {
@@ -12153,12 +12478,17 @@ function setMode(m){
   if (CHILD_LOCKED) m = 'kid';
   var nextMode = (m === 'mom') ? 'mom' : 'kid';
   if (nextMode !== ui.mode) ui.mailTab = 'inbox'; /* 모드를 바꾸면 우체통은 받은 편지부터 */
+  if (ui.roomSelect) ui.roomSelect = null;
   ui.mode = nextMode;
   closeAllModals(); pendingFx = null;
 }
 
 function onClick(e){
   var t = e.target;
+  /* 방 배경(빈 곳)을 누르면 플로팅 버튼 메뉴를 닫아요 */
+  if (ui.roomSelect && ui.mode === 'kid' && t && t.closest) {
+    if (t.closest('.room-stage') && !t.closest('.room-float-menu') && !t.closest('.room-obj')) { ui.roomSelect = null; render(); return; }
+  }
   var el = (t && t.closest) ? t.closest('[data-act]') : null;
   if (!el) return;
   var act = el.getAttribute('data-act');
@@ -12185,6 +12515,7 @@ function onClick(e){
     case 'kidtab':
       if (el.getAttribute('data-tab') === 'mailbox' && ui.kidTab !== 'mailbox') ui.mailTab = 'inbox';
       ui.kidTab = el.getAttribute('data-tab');
+      ui.roomSelect = null;
       break;
 
     case 'cal-jump':
@@ -12402,6 +12733,7 @@ function onClick(e){
     }
 
     case 'spacego': {
+      ui.roomSelect = null;
       if (setActiveSpace(el.getAttribute('data-space'))) {
         saveState();
       }
@@ -12826,8 +13158,44 @@ function onClick(e){
     case 'shopart-builtin':
       if (ui.shopForm && ui.shopForm.builtin) ui.shopForm.art = ui.shopForm.builtin;
       break;
+    case 'room-sit': {
+      var rsId = el.getAttribute('data-item');
+      var rsIt = SHOP_MAP[rsId], rsSm = roomSeatMetaFor(rsIt);
+      if (!rsIt || !rsSm || spacePlacedList(currentSpaceId()).indexOf(rsId) < 0) { ui.roomSelect = null; break; }
+      state.roomSeat = { space: currentSpaceId(), itemId: rsId };
+      saveState();
+      ui.roomSelect = null;
+      showToast(rsSm.emoji + ' ‘' + rsIt.name + '’에 ' + (rsSm.pose === 'lie' ? '누웠어요' : '앉았어요'));
+      break;
+    }
+    case 'room-stand': {
+      var wasSeat = !!state.roomSeat;
+      state.roomSeat = null;
+      state.seowooPose = 'stand';
+      saveState();
+      ui.roomSelect = null;
+      showToast(wasSeat ? '🧍 가구에서 일어섰어요' : '🧍 다시 서 있어요');
+      break;
+    }
+    case 'room-pose': {
+      var rp = el.getAttribute('data-pose');
+      state.roomSeat = null;
+      state.seowooPose = (rp === 'sit' || rp === 'lie') ? rp : 'stand';
+      saveState();
+      ui.roomSelect = null;
+      showToast(state.seowooPose === 'sit' ? '🪑 바닥에 앉았어요' : (state.seowooPose === 'lie' ? '🛏️ 바닥에 누웠어요' : '🧍 다시 서 있어요'));
+      break;
+    }
+    case 'room-back': {
+      state.seowooBack = !state.seowooBack;
+      saveState();
+      showToast(state.seowooBack ? '🔄 뒤를 돌아봤어요' : '↩ 앞을 봐요');
+      break;   /* 메뉴는 열어 둔 채 버튼 라벨만 뒤돌기 ↔ 앞보기로 바뀌어요 */
+    }
     case 'room-reset':
       state.spacePositions[currentSpaceId()] = {};
+      if (state.roomSeat && state.roomSeat.space === currentSpaceId()) state.roomSeat = null;
+      ui.roomSelect = null;
       saveState();
       showToast('↩ 이 공간의 서우와 사물들을 제자리로 돌려놨어요');
       break;
@@ -13276,6 +13644,7 @@ function onClick(e){
       ui.resetSel = null; ui.resetAllConfirm = false;
       ui.schoolKind = 'weekly'; ui.schoolSel = {}; ui.schoolMainPage = 0; ui.schoolOpen = null; ui.schoolOpenPage = 0; ui.schoolOpenZoom = 0; ui.schoolForm = null; ui.schoolConfirmDel = null;
       ui.routineEditor = { selItems: {}, selDays: {}, block: 'a' };
+      ui.roomSelect = null;
       showToast('처음 기본값으로 되돌렸어요 🌱');
       break;
 
@@ -13666,6 +14035,7 @@ if (typeof window !== 'undefined') {
     validRoomArtFor: validRoomArtFor, catalogThumbSVG: catalogThumbSVG, builtinArtThumbSVG: builtinArtThumbSVG,
     selectedArtName: selectedArtName, itemVisualHTML: itemVisualHTML, buildRoomSVG: buildRoomSVG,
     seowooSVG: seowooSVG, satangSVG: satangSVG, seowooFaceSVG: seowooFaceSVG, migrateSubjectSplit: migrateSubjectSplit,
+    roomSeatMetaFor: roomSeatMetaFor, activeRoomSeatInfo: activeRoomSeatInfo, roomSeowooView: roomSeowooView, roomArtScale: roomArtScale, ROOM_ART_SCALE: ROOM_ART_SCALE, ROOM_SEAT_META: ROOM_SEAT_META, roomFloatMenuHTML: roomFloatMenuHTML,
     bookGoalDate: bookGoalDate, goalExpectedPct: goalExpectedPct, bookCardHTML: bookCardHTML, dotDate: dotDate,
     getDragState: function(){ return dragState; },
     weekRoutineTitles: weekRoutineTitles, applyRoutineBatch: applyRoutineBatch, editorSelectedDays: editorSelectedDays,
