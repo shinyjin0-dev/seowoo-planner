@@ -135,3 +135,7 @@
 - **이미지**: 긴 변 최대 1800px·JPEG 0.82로 줄이고, Firestore 1MiB 제한을 넘지 않도록 품질·크기를 단계적으로 줄여 dataUrl 78만 자 이하로 저장해요.
 - **PDF**: `accept="image/*,application/pdf,.pdf"`로 고르면 업로드 시점에 PDF.js로 각 쪽을 고해상도 페이지 이미지(canvas → JPEG)로 바꿔 저장해요(최대 12쪽, 넘으면 나눠서 올리라고 안내). 그래서 폰·태블릿·오프라인에서도 PDF 뷰어 없이 100% 선명하게 보여요.
 - **데이터**: 메타데이터는 공유 상태 `school.items` 배열(`{ id: 'sc_…', kind: 'annual'|'weekly', title, dateLabel, memo, fileType: 'image'|'pdf', pageCount, createdAt, updatedAt }`)에 저장돼요. 페이지 이미지는 `planners/schoolimg-<itemId>-p<pageIdx>` 문서(`{ itemId, pageIdx, dataUrl, updatedAt }`)에 따로 저장하고, `planners` 컬렉션 실시간 리스너로 `schoolimg-` 문서를 구독해 `itemId-p<pageIdx> → dataUrl` 맵으로 유지해요. 오프라인이거나 리스너가 없을 때는 이 기기의 `localStorage`(`seowoo-schoolimg-<itemId>-p<pageIdx>`)와 메모리 맵으로 계속 보여요.
+
+## 🪑 의자류 기본 상점 추가 (v10)
+- 기본 상점 `가구` 목록에 앉기 가능한 의자 4종을 추가했어요: 의자(`g_chair`, 2🌟) · 스툴(`g_stool`, 2🌟) · 소파(`g_sofa`, 4🌟) · 피아노 의자(`g_piano_stool`, 3🌟).
+- 예전 저장본에도 `normalizeShopItems`가 자동으로 채워 넣어요. 서비스 워커 `CACHE_VERSION` v9 → v10.
