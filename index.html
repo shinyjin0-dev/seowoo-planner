@@ -1530,6 +1530,136 @@ html:not(.is-locked) .lock-screen{display:none}
   .mail-paper-body{font-size:14.5px}
   .mail-stamp-btn{min-width:0;flex:1 1 84px}
 }
+/* =========================================================================
+   🎁 선물함 (쿠폰 관리) — v8
+   ========================================================================= */
+.gift-wrap{padding-top:16px;max-width:1040px;margin:0 auto}
+.gift-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:15px;padding:18px 20px;border-radius:26px;border:1.5px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#FFF3D6,#FFE2C2 45%,#FFD6DC 100%);box-shadow:0 14px 28px rgba(200,140,110,.20)}
+.gift-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.6),transparent 70%);pointer-events:none}
+.gift-hero-ico{width:64px;height:64px;flex:0 0 64px;border-radius:22px;display:grid;place-items:center;font-size:34px;background:rgba(255,255,255,.85);box-shadow:0 6px 14px rgba(170,110,90,.18)}
+.gift-hero-body{flex:1;min-width:0;position:relative;z-index:1}
+.gift-hero-kicker{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.8);color:#B4532C;font-weight:900;font-size:12px}
+.gift-hero-title{font-family:var(--round);font-weight:900;font-size:clamp(1.2rem,2.5vw,1.55rem);letter-spacing:-.02em;color:#5C3320;line-height:1.25;margin-top:5px;word-break:keep-all}
+.gift-hero-sub{margin-top:3px;color:#8A5B45;font-weight:700;font-size:.84rem;word-break:keep-all;line-height:1.45}
+.gift-hero-sub b{color:#B4532C}
+.gift-add-btn{position:relative;z-index:1;flex:0 0 auto;border:0;border-radius:18px;padding:12px 18px;background:linear-gradient(135deg,#F7A86B,#E8824C);color:#fff;font-weight:900;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;box-shadow:0 5px 0 #C56435,0 10px 18px rgba(190,110,70,.24);transition:transform .1s ease,box-shadow .1s ease}
+.gift-add-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C56435}
+.gift-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px;padding:32px 18px 30px;border-radius:22px;border:1.5px dashed #E4C6A4;background:rgba(255,251,244,.85);text-align:center;color:#7A5B45;font-weight:800;font-size:13.5px;line-height:1.65}
+.gift-empty-ico{font-size:42px;line-height:1.1}
+.gift-empty b{font-size:15px;color:#7A431F}
+.gift-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.gift-tile{display:flex;flex-direction:column;text-align:left;padding:0;border:1.5px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:var(--shadow-sm);overflow:hidden;min-width:0;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;font:inherit;color:inherit;cursor:pointer}
+.gift-tile:hover{transform:translateY(-2px);border-color:#E9BE9A;box-shadow:0 10px 20px rgba(160,110,70,.15)}
+.gift-tile:active{transform:translateY(0)}
+.gift-tile-img{position:relative;display:block;aspect-ratio:4/3;background:#F8EEDD;overflow:hidden;width:100%}
+.gift-tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gift-tile-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;font-size:34px;line-height:1.1;color:#C6A98A;background:linear-gradient(135deg,#FFF6E6,#FCE7D2)}
+.gift-tile-ph small{font-size:11px;font-weight:900;color:#A08467}
+.gift-tile.used .gift-tile-img img{filter:grayscale(.35) brightness(.72)}
+.gift-tile.used .gift-tile-img::after{content:"";position:absolute;inset:0;background:rgba(50,32,20,.30)}
+.gift-tile-stamp{position:absolute;top:50%;left:50%;z-index:2;transform:translate(-50%,-50%) rotate(-10deg);font-family:var(--round);font-weight:900;font-size:clamp(16px,4.8vw,21px);letter-spacing:.02em;color:#E4574F;border:3px double #E4574F;border-radius:10px;padding:4px 10px;background:rgba(255,252,248,.92);box-shadow:0 2px 8px rgba(120,40,30,.25);white-space:nowrap}
+.gift-remain-ribbon{position:absolute;left:8px;bottom:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#FFF8E8;border:1.5px solid #F0B166;color:#9A4E16;font-weight:900;font-size:11.5px;box-shadow:0 3px 8px rgba(140,90,40,.22);white-space:nowrap}
+.gift-tile-body{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px 11px 10px}
+.gift-tile-name{display:block;font-weight:900;font-size:.92rem;color:#453222;line-height:1.3;overflow-wrap:anywhere}
+.gift-tile-date{display:block;font-size:11px;font-weight:800;color:#8B7460;line-height:1.35;overflow-wrap:anywhere}
+.gift-list-card{margin-top:16px;padding:14px 14px 13px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);box-shadow:var(--shadow-sm)}
+.gift-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;border:1.5px solid var(--line2);background:#fff}
+.gift-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.gift-table th{padding:9px 8px;background:#F7EFE3;color:#7A6249;font-weight:900;font-size:12px;text-align:left;white-space:nowrap;border-bottom:1.5px solid var(--line)}
+.gift-table th:first-child{width:46%}
+.gift-table th:nth-child(2){width:24%}
+.gift-table th:nth-child(3){width:30%}
+.gift-table td{padding:10px 8px;border-bottom:1px solid var(--line2);vertical-align:middle;font-weight:800;color:#4A3B2E;overflow-wrap:anywhere}
+.gift-table tr:last-child td{border-bottom:0}
+.gift-table tbody tr{cursor:pointer;transition:background .12s ease}
+.gift-table tbody tr:hover{background:#FFF8EC}
+.gift-table tbody tr:focus-visible{background:#FFF3DF}
+.gift-name-cell{display:flex;align-items:center;gap:7px;min-width:0}
+.gift-name-emoji{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#FFF0DC;display:grid;place-items:center;font-size:16px;overflow:hidden}
+.gift-name-emoji img{width:100%;height:100%;object-fit:cover}
+.gift-name-txt{font-weight:900;font-size:.86rem;color:#3F2E20;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.gift-date-cell{font-size:11.5px;font-weight:800;color:#7A6A5A;white-space:nowrap}
+.gift-chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:900;line-height:1.3;max-width:100%}
+.gift-chip.unused{background:#E3F4EC;color:#2E6B55;border:1px solid #B9DACB}
+.gift-chip.partial{background:#FFF1D9;color:#8A5512;border:1px solid #F0D6A6}
+.gift-chip.used{background:#FBEAE8;color:#B23A32;border:1px solid #F0C6C2}
+.gift-chip small{font-size:10px;font-weight:900;opacity:.92;display:block;white-space:nowrap}
+.tab-badge.gift{background:#E8973E;box-shadow:0 2px 5px rgba(232,151,62,.35)}
+/* 쿠폰 크게 보기 모달 */
+.modal.gift-modal{max-width:520px}
+.gift-view-imgwrap{position:relative;border-radius:18px;overflow:hidden;border:1.5px solid var(--line);background:linear-gradient(135deg,#FFF6E6,#FCE7D2);display:grid;place-items:center;margin-top:4px}
+.gift-view-imgwrap img{display:block;width:100%;max-height:52vh;object-fit:contain;background:#fff}
+.gift-view-ph{padding:40px 12px;font-size:46px;line-height:1}
+.gift-view-imgwrap.used img{filter:grayscale(.3) brightness(.7)}
+.gift-view-imgwrap.used::after{content:"";position:absolute;inset:0;background:rgba(50,32,20,.25);pointer-events:none}
+.gift-big-stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-9deg);z-index:2;font-family:var(--round);font-weight:900;font-size:clamp(24px,7vw,34px);color:#E4574F;border:4px double #E4574F;border-radius:14px;padding:6px 16px;background:rgba(255,252,248,.92);box-shadow:0 4px 14px rgba(120,40,30,.28);white-space:nowrap;letter-spacing:.02em}
+.gift-big-ribbon{position:absolute;left:10px;bottom:10px;z-index:2;padding:6px 12px;border-radius:999px;background:#FFF8E8;border:1.5px solid #F0B166;color:#9A4E16;font-weight:900;font-size:12.5px;box-shadow:0 3px 8px rgba(140,90,40,.22)}
+.gift-meta{margin-top:12px;display:flex;flex-direction:column;gap:6px;border-radius:16px;border:1.5px solid var(--line2);background:#FFFBF4;padding:11px 13px}
+.gift-meta-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#4A3B2E;flex-wrap:wrap}
+.gift-meta-row .k{min-width:62px;color:#8B7460;font-size:12px;font-weight:900}
+.gift-meta-memo{margin-top:8px;border-radius:14px;background:#FFF4E4;border:1.5px dashed #EBCBA4;padding:9px 12px;font-size:12.5px;font-weight:700;color:#6E5138;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.gift-action-box{margin-top:12px;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:12px 13px;display:flex;flex-direction:column;gap:10px}
+.gift-action-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.gift-used-note{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 11px;border-radius:13px;background:#FBEDEA;border:1.5px solid #F2CBC6;color:#A23C34;font-weight:900;font-size:12.5px;line-height:1.45}
+.gift-partial-box{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1.5px dashed var(--line2)}
+.gift-partial-label{font-size:12px;font-weight:900;color:#8A5512}
+.gift-partial-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gift-partial-row input{flex:1;min-width:110px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#FFFDF8;font-weight:900;font-size:15px;text-align:right}
+.gift-partial-row .unit{font-weight:900;color:#7A6249;font-size:13px}
+.gift-partial-hint{font-size:11px;font-weight:800;color:#94806B;line-height:1.45}
+/* 쿠폰 등록·수정 모달 */
+.modal.gift-form-modal{max-width:520px}
+.gift-photo-drop{position:relative;display:flex;align-items:center;justify-content:center;min-height:150px;border-radius:16px;border:1.5px dashed #D7B789;background:#FFF9EF;overflow:hidden}
+.gift-photo-drop img{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff}
+.gift-photo-drop .ph{display:flex;flex-direction:column;align-items:center;gap:4px;color:#A08467;font-weight:900;font-size:12.5px;padding:20px}
+.gift-photo-drop .ph b{font-size:30px;line-height:1}
+.gift-photo-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,251,244,.82);font-weight:900;font-size:12.5px;color:#8A5526}
+.gift-photo-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.gift-file-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:12px;border:1.5px solid #E6C59B;background:#FFF3DF;color:#8A5526;font-weight:900;font-size:12.5px;cursor:pointer;min-height:40px;overflow:hidden}
+.gift-file-btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.gift-photo-hint{font-size:11px;font-weight:800;color:#94806B;line-height:1.45}
+/* 선물함 7탭/10탭 정리 — 서우 4+3, 엄마 5×2 */
+.mom-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kid-tab{position:relative}
+@media (max-width:760px){
+  .kid-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .kid-tab{font-size:12px;padding:9px 2px}
+  .kid-tab .tab-badge{position:absolute;top:3px;right:4px;margin:0;min-width:16px;height:16px;padding:0 4px;font-size:9.5px;box-shadow:0 1px 3px rgba(228,87,79,.3)}
+  .mom-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .mom-tab{padding:8px 2px;font-size:11.5px}
+}
+@media (max-width:560px){
+  .kid-tab{font-size:11px;padding:8px 1px;letter-spacing:-.04em;gap:2px;white-space:normal;line-height:1.15}
+  .mom-tab{font-size:10.5px;padding:7px 2px;line-height:1.2;letter-spacing:-.03em}
+  .gift-hero{flex-wrap:wrap;padding:15px;gap:11px}
+  .gift-hero-ico{width:50px;height:50px;flex-basis:50px;font-size:27px;border-radius:17px}
+  .gift-add-btn{width:100%;justify-content:center;font-size:14.5px;padding:12px 14px}
+  .gift-wrap{padding-top:12px}
+  .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .gift-tile-name{font-size:.86rem}
+  .gift-list-card{padding:11px 10px 10px}
+  .gift-table{font-size:12px}
+  .gift-table th{padding:8px 6px;font-size:11px}
+  .gift-table td{padding:9px 6px}
+  .gift-name-cell{gap:5px}
+  .gift-name-emoji{width:26px;height:26px;flex-basis:26px;border-radius:8px;font-size:14px}
+  .gift-name-txt{font-size:.8rem}
+  .gift-date-cell{font-size:10.5px}
+  .gift-chip{font-size:10.5px;padding:3px 6px}
+  .gift-chip small{font-size:9.5px}
+  .modal.gift-modal,.modal.gift-form-modal{border-radius:22px}
+  .gift-view-imgwrap img{max-height:44vh}
+  .gift-photo-drop{min-height:130px}
+  .gift-photo-drop img{max-height:180px}
+  .gift-action-row .mini-btn{flex:1 1 auto;min-height:42px}
+  .gift-partial-row .mini-btn{flex:1 1 100%}
+}
+@media (max-width:360px){
+  .gift-table th:first-child{width:44%}
+  .gift-table th:nth-child(2){width:26%}
+  .gift-table th:nth-child(3){width:30%}
+  .gift-name-emoji{display:none}
+}
 </style>
 </head>
 <body>
@@ -2017,7 +2147,8 @@ function createDefaultState(now){
     momLibrary: [],
     readingStamps: [],
     libStampPage: 1,
-    mailbox: { letters: [] }
+    mailbox: { letters: [] },
+    giftBox: { coupons: [] }
   };
   st.books.forEach(function(b){
     var arr = [];
@@ -2370,6 +2501,278 @@ function mailTabBadgeHTML(mode){
   return '<span class="tab-badge" data-mail-badge aria-label="안 읽은 편지 ' + n + '통">' + (n > 99 ? '99+' : n) + '</span>';
 }
 
+/* ---------- 🎁 선물함 (쿠폰 관리) ----------
+   - 쿠폰 메타데이터는 공유 state.giftBox.coupons (localStorage + Firestore seowoo-main)
+   - 쿠폰 사진은 메인 문서를 부풀리지 않도록 planners/giftimg-<couponId> 문서에 따로 저장
+     ( { couponId, dataUrl, updatedAt } → 기존 planners/{docId} 보안 규칙 그대로 허용 )
+   - 이미지 문서는 planners 컬렉션 실시간 리스너로 couponId → dataUrl 맵에 유지하고,
+     오프라인·오류일 때는 localStorage 캐시와 이전 메모리 맵으로 계속 보여 줘요 */
+var GIFT_IMG_PREFIX = 'giftimg-';
+var GIFT_IMG_CACHE_PREFIX = 'seowoo-giftimg-';
+var giftImgState = { map: {}, pending: {}, unsub: null };
+
+function giftParseAmount(v){
+  if (v === null || v === undefined || v === '') return null;
+  var n = Number(v);
+  if (!isFinite(n) || n < 0) return null;
+  if (n > 100000000) n = 100000000;
+  return Math.round(n);
+}
+function normalizeGiftBox(m){
+  var out = { coupons: [] };
+  if (!m || typeof m !== 'object' || !Array.isArray(m.coupons)) return out;
+  var seen = {};
+  m.coupons.forEach(function(c){
+    if (!c || typeof c !== 'object') return;
+    var id = String(c.id == null ? '' : c.id).trim();
+    if (!/^g_[A-Za-z0-9_]+$/.test(id) || seen[id] || id.length > 60) id = nextId('g_', function(x){ return !!seen[x]; });
+    seen[id] = true;
+    var name = String(c.name == null ? '' : c.name).replace(/\s+/g, ' ').trim().slice(0, 60) || '이름 없는 쿠폰';
+    var rd = String(c.receivedDate == null ? '' : c.receivedDate);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rd) || !parseYMD(rd)) rd = dateKey();
+    var amount = giftParseAmount(c.amount);
+    var remaining = giftParseAmount(c.remaining);
+    var status = (c.status === 'partial' || c.status === 'used') ? c.status : 'unused';
+    if (status === 'partial') {
+      if (amount != null && remaining != null && remaining > amount) remaining = amount;
+      if (!(remaining > 0)) { status = 'unused'; remaining = null; }
+      else remaining = Math.round(remaining);
+    } else {
+      remaining = null;
+    }
+    var memo = String(c.memo == null ? '' : c.memo).replace(/\r\n/g, '\n').slice(0, 200);
+    var createdAt = Number(c.createdAt); if (!isFinite(createdAt) || createdAt <= 0) createdAt = Date.now();
+    var updatedAt = Number(c.updatedAt); if (!isFinite(updatedAt) || updatedAt <= 0) updatedAt = createdAt;
+    out.coupons.push({ id:id, name:name, receivedDate:rd, amount:amount, remaining:remaining, status:status, memo:memo, createdAt:createdAt, updatedAt:updatedAt });
+  });
+  return out;
+}
+function giftCouponsArr(){
+  if (!state || !state.giftBox || !Array.isArray(state.giftBox.coupons)) return [];
+  return state.giftBox.coupons;
+}
+function giftFind(id){
+  var a = giftCouponsArr();
+  for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === id) return a[i];
+  return null;
+}
+function giftSorted(){
+  return giftCouponsArr().slice().sort(function(a, b){
+    var rd = String(b.receivedDate || '').localeCompare(String(a.receivedDate || ''));
+    if (rd) return rd;
+    return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+  });
+}
+function newGiftCouponId(){
+  var used = {};
+  giftCouponsArr().forEach(function(c){ if (c && c.id) used[c.id] = true; });
+  var base = 'g_' + Date.now().toString(36) + '_';
+  var id = base + Math.random().toString(36).slice(2, 6), n = 0;
+  while (used[id] && n < 50) { id = base + Math.random().toString(36).slice(2, 6); n++; }
+  return id;
+}
+function fmtGiftDate(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return esc(s || '');
+  return m[1] + '.' + m[2] + '.' + m[3];
+}
+function giftStatusText(c){
+  if (!c) return '';
+  if (c.status === 'used') return '사용완료';
+  if (c.status === 'partial') return '일부 사용(남은 ' + fmtWon(c.remaining) + '원)';
+  return '사용가능';
+}
+function giftStatusChipHTML(c){
+  if (!c) return '';
+  if (c.status === 'used') return '<span class="gift-chip used">사용완료</span>';
+  if (c.status === 'partial') return '<span class="gift-chip partial">일부 사용<small>(남은 ' + fmtWon(c.remaining) + '원)</small></span>';
+  return '<span class="gift-chip unused">사용가능</span>';
+}
+function giftUsableCount(){
+  return giftCouponsArr().filter(function(c){ return c && c.status !== 'used'; }).length;
+}
+function giftTabBadgeHTML(mode){
+  if (mode !== 'kid') return '';
+  var n = giftUsableCount();
+  if (!n) return '';
+  return '<span class="tab-badge gift" data-gift-badge aria-label="사용 가능한 쿠폰 ' + n + '장">' + (n > 99 ? '99+' : n) + '</span>';
+}
+function giftImageURL(id){
+  if (!id) return '';
+  var v = giftImgState.map[id];
+  return (typeof v === 'string' && v.indexOf('data:image') === 0) ? v : '';
+}
+function loadGiftImageCache(){
+  try {
+    if (typeof localStorage === 'undefined') return;
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(GIFT_IMG_CACHE_PREFIX) === 0) {
+        var v = localStorage.getItem(k);
+        if (typeof v === 'string' && v.indexOf('data:image') === 0) giftImgState.map[k.slice(GIFT_IMG_CACHE_PREFIX.length)] = v;
+      }
+    }
+  } catch (e) {}
+}
+function cacheGiftImage(couponId, dataUrl){
+  try {
+    if (typeof localStorage === 'undefined' || !couponId) return;
+    var k = GIFT_IMG_CACHE_PREFIX + couponId;
+    if (dataUrl) localStorage.setItem(k, dataUrl); else localStorage.removeItem(k);
+  } catch (e) { /* 용량 초과 등은 조용히 무시 — 메모리 맵·Firestore로 계속 표시 */ }
+}
+function giftImgDocRef(couponId){
+  try {
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return null;
+    return firebase.firestore().collection(SYNC_COLLECTION).doc(GIFT_IMG_PREFIX + couponId);
+  } catch (e) { return null; }
+}
+function giftImageStore(couponId, dataUrl){
+  if (!couponId || !dataUrl) return;
+  giftImgState.map[couponId] = dataUrl;
+  delete giftImgState.pending[couponId];
+  cacheGiftImage(couponId, dataUrl);
+  var ref = giftImgDocRef(couponId);
+  if (!ref) { giftImgState.pending[couponId] = dataUrl; return; }
+  try {
+    var p = ref.set({ couponId: couponId, dataUrl: dataUrl, updatedAt: Date.now() });
+    if (p && typeof p.then === 'function') {
+      p.then(function(){ delete giftImgState.pending[couponId]; }, function(err){
+        giftImgState.pending[couponId] = dataUrl;
+        try { console.warn('[seowoo-gift] 쿠폰 이미지 저장 실패:', cloudErrorCode(err)); } catch (e) {}
+      });
+    }
+  } catch (e) {
+    giftImgState.pending[couponId] = dataUrl;
+    try { console.warn('[seowoo-gift] 쿠폰 이미지 저장 오류:', cloudErrorCode(e)); } catch (e2) {}
+  }
+}
+function giftImageRemove(couponId){
+  if (!couponId) return;
+  delete giftImgState.map[couponId];
+  delete giftImgState.pending[couponId];
+  cacheGiftImage(couponId, '');
+  var ref = giftImgDocRef(couponId);
+  if (!ref) return;
+  try {
+    var p = ref.delete();
+    if (p && typeof p.then === 'function') p.then(null, function(err){
+      try { console.warn('[seowoo-gift] 쿠폰 이미지 삭제 실패:', cloudErrorCode(err)); } catch (e) {}
+    });
+  } catch (e) {}
+}
+function flushPendingGiftImages(){
+  var keys = Object.keys(giftImgState.pending);
+  for (var i = 0; i < keys.length; i++) {
+    var cid = keys[i], url = giftImgState.pending[cid];
+    var alive = giftCouponsArr().some(function(c){ return c && c.id === cid; });
+    if (url && alive) { giftImageStore(cid, url); }
+    else delete giftImgState.pending[cid];
+  }
+}
+function attachGiftImageListener(){
+  if (typeof window === 'undefined' || !window.firebase || typeof firebase.initializeApp !== 'function' || !firebase.firestore) return false;
+  if (giftImgState.unsub) { try { giftImgState.unsub(); } catch (e0) {} giftImgState.unsub = null; }
+  try {
+    var db = firebase.firestore();
+    giftImgState.unsub = db.collection(SYNC_COLLECTION).onSnapshot(function(snap){
+      var map = {};
+      snap.forEach(function(doc){
+        var id = doc.id || '';
+        if (id.indexOf(GIFT_IMG_PREFIX) !== 0) return; /* seowoo-main 등 다른 문서는 무시 */
+        var d = doc.data() || {};
+        var cid = String(d.couponId || id.slice(GIFT_IMG_PREFIX.length));
+        if (typeof d.dataUrl === 'string' && d.dataUrl.indexOf('data:image') === 0) map[cid] = d.dataUrl;
+      });
+      Object.keys(giftImgState.pending).forEach(function(cid){ if (!map[cid]) map[cid] = giftImgState.pending[cid]; });
+      var prev = giftImgState.map || {};
+      var changed = Object.keys(map).length !== Object.keys(prev).length;
+      if (!changed) { for (var k in map) { if (map[k] !== prev[k]) { changed = true; break; } } }
+      if (changed) {
+        Object.keys(prev).forEach(function(cid){ if (!map[cid]) cacheGiftImage(cid, ''); });
+        Object.keys(map).forEach(function(cid){ if (prev[cid] !== map[cid]) cacheGiftImage(cid, map[cid]); });
+        giftImgState.map = map;
+        var giftTabOn = (typeof ui !== 'undefined') && ((ui.mode === 'kid' && ui.kidTab === 'giftbox') || (ui.mode === 'mom' && ui.momTab === 'giftbox') || !!ui.giftOpen || !!ui.giftForm);
+        if (giftTabOn && !isUserTyping()) { try { safeRenderForRemote(); } catch (e) {} }
+      }
+    }, function(err){
+      try { console.warn('[seowoo-gift] 쿠폰 이미지 목록 오류:', cloudErrorCode(err)); } catch (e) {}
+    });
+    flushPendingGiftImages();
+    return true;
+  } catch (e) {
+    try { console.warn('[seowoo-gift] 쿠폰 이미지 연결 실패:', cloudErrorCode(e)); } catch (e2) {}
+    return false;
+  }
+}
+function compressGiftImage(source){
+  return loadImageEl(source).then(function(img){
+    var w0 = img.naturalWidth || img.width || 1000;
+    var h0 = img.naturalHeight || img.height || 1000;
+    var tries = [ { side:1100, q:0.72 }, { side:900, q:0.62 }, { side:720, q:0.55 }, { side:560, q:0.5 } ];
+    var last = null;
+    for (var i = 0; i < tries.length; i++) {
+      var a = tries[i];
+      var scale = Math.min(1, a.side / Math.max(w0, h0));
+      var cw = Math.max(1, Math.round(w0 * scale)), ch = Math.max(1, Math.round(h0 * scale));
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+      var url = cv.toDataURL('image/jpeg', a.q);
+      last = { dataUrl: url, width: cw, height: ch };
+      if (url.length <= 420000) break;
+    }
+    return last;
+  });
+}
+function createGiftCoupon(d){
+  d = d || {};
+  var now = Date.now();
+  var c = {
+    id: newGiftCouponId(),
+    name: String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 60) || '이름 없는 쿠폰',
+    receivedDate: (d.receivedDate && parseYMD(d.receivedDate)) ? d.receivedDate : dateKey(),
+    amount: giftParseAmount(d.amount),
+    remaining: null,
+    status: 'unused',
+    memo: String(d.memo || '').replace(/\r\n/g, '\n').slice(0, 200),
+    createdAt: now, updatedAt: now
+  };
+  if (!state.giftBox || !Array.isArray(state.giftBox.coupons)) state.giftBox = { coupons: [] };
+  state.giftBox.coupons.push(c);
+  if (d.image) giftImageStore(c.id, d.image);
+  return c;
+}
+function updateGiftCoupon(id, d){
+  var c = giftFind(id);
+  if (!c) return null;
+  d = d || {};
+  if (d.name !== undefined) {
+    var nm = String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (nm) c.name = nm;
+  }
+  if (d.receivedDate !== undefined && parseYMD(d.receivedDate)) c.receivedDate = d.receivedDate;
+  if (d.amount !== undefined) c.amount = giftParseAmount(d.amount);
+  if (d.memo !== undefined) c.memo = String(d.memo || '').replace(/\r\n/g, '\n').slice(0, 200);
+  if (c.status === 'partial' && c.amount != null && c.remaining != null && c.remaining > c.amount) c.remaining = c.amount;
+  if (d.imageDataUrl) giftImageStore(id, d.imageDataUrl);
+  else if (d.removeImage) giftImageRemove(id);
+  c.updatedAt = Date.now();
+  return c;
+}
+function deleteGiftCoupon(id){
+  var arr = giftCouponsArr();
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i] && arr[i].id === id) {
+      var c = arr.splice(i, 1)[0];
+      giftImageRemove(c.id);
+      return c;
+    }
+  }
+  return null;
+}
+
 function normalizeState(s){
   if (!s || typeof s !== 'object' || (s.v !== 2 && s.v !== 3)) return createDefaultState();
   var fresh = createDefaultState();
@@ -2481,6 +2884,8 @@ function normalizeState(s){
   s.libStampPage = normalizeStampPage(s.libStampPage, s.readingStamps);
   /* v7: 💌 우체통 — 예전 저장본에 없어도 빈 우체통으로 자동 생성, 손상된 값은 방어 */
   s.mailbox = normalizeMailbox(s.mailbox);
+  /* v8: 🎁 선물함(쿠폰) — 예전 저장본에 없어도 빈 선물함으로 자동 생성 */
+  s.giftBox = normalizeGiftBox(s.giftBox);
   s.v = 3;
   return s;
 }
@@ -2722,6 +3127,7 @@ function initFirebaseSync(){
     try {
       if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
       attachCloudListener();
+      attachGiftImageListener(); /* 🎁 쿠폰 이미지 문서(giftimg-*) 실시간 목록 */
     } catch (e) {
       handleCloudError(e);
     }
@@ -2733,12 +3139,15 @@ function initFirebaseSync(){
       if (!syncState.docRef) attachCloudListener();
       else if (syncState.dirtyLocal) { setSyncStatus('saving'); pushStateToCloud(); }
       else setSyncStatus('synced');
+      if (!giftImgState.unsub) attachGiftImageListener();
+      else flushPendingGiftImages();
     });
   }
   /* 권한/네트워크 오류로 리스너가 끊겼으면 15초마다 조용히 다시 연결 (규칙을 고치면 새로고침 없이도 복구) */
   if (!syncState.retryTimer && typeof setInterval === 'function') {
     syncState.retryTimer = setInterval(function(){
       if (!syncState.docRef && typeof navigator !== 'undefined' && navigator.onLine !== false) attachCloudListener();
+      if (!giftImgState.unsub && typeof navigator !== 'undefined' && navigator.onLine !== false) attachGiftImageListener();
     }, 15000);
   }
 }
@@ -6574,6 +6983,9 @@ var ui = {
   mailTab: 'inbox',
   mailOpen: null,
   mailWrite: null,
+  giftOpen: null,
+  giftForm: null,
+  giftConfirmDel: null,
   _modalKey: ''
 };
 var pendingFx = null;
@@ -7033,7 +7445,9 @@ function renderKid(){
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'library') + '" class="kid-tab' + (ui.kidTab === 'library' ? ' active' : '') + '" data-act="kidtab" data-tab="library">📚 서재</button>' +
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'money') + '" class="kid-tab' + (ui.kidTab === 'money' ? ' active' : '') + '" data-act="kidtab" data-tab="money">💰 용돈기입장</button>' +
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'room') + '" class="kid-tab' + (ui.kidTab === 'room' ? ' active' : '') + '" data-act="kidtab" data-tab="room">🏡 서우 방</button>' +
-    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'mailbox') + '" class="kid-tab' + (ui.kidTab === 'mailbox' ? ' active' : '') + '" data-act="kidtab" data-tab="mailbox">💌 우체통' + mailTabBadgeHTML('kid') + '</button></div>';
+    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'mailbox') + '" class="kid-tab' + (ui.kidTab === 'mailbox' ? ' active' : '') + '" data-act="kidtab" data-tab="mailbox">💌 우체통' + mailTabBadgeHTML('kid') + '</button>' +
+    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'giftbox') + '" class="kid-tab' + (ui.kidTab === 'giftbox' ? ' active' : '') + '" data-act="kidtab" data-tab="giftbox">🎁 선물함' + giftTabBadgeHTML('kid') + '</button></div>';
+  if (ui.kidTab === 'giftbox') { h += giftBoxHTML('kid'); h += '</div>'; return h; }
   if (ui.kidTab === 'mailbox') { h += mailboxHTML('kid'); h += '</div>'; return h; }
   if (ui.kidTab === 'p100') { h += kidMission100HTML(); h += '</div>'; return h; }
   if (ui.kidTab === 'library') { h += kidLibraryHTML(); h += '</div>'; return h; }
@@ -7227,6 +7641,227 @@ function mailWriteModalHTML(){
       '<div class="modal-actions"><button type="button" class="mini-btn teal" data-act="mail-send">💌 보내기</button><button type="button" class="mini-btn" data-act="closemodal">취소</button></div>' +
       '<div class="modal-hint">보낸 편지는 상대가 열어 볼 때까지 <b>안 읽음</b>으로 남고, 상대가 편지를 열면 <b>읽음</b>으로 바뀌어요.</div>' +
     '</div></div></div>';
+}
+
+/* =========================================================================
+   🎁 선물함 렌더링 (서우 모드 · 엄마 모드 공용)
+   ========================================================================= */
+function giftBoxHTML(mode){
+  var isMom = mode === 'mom';
+  var list = giftSorted();
+  var usable = 0, used = 0;
+  list.forEach(function(c){ if (c.status === 'used') used++; else usable++; });
+
+  var h = '<div class="gift-wrap">';
+  h += '<section class="gift-hero">' +
+    '<div class="gift-hero-ico" aria-hidden="true">🎁</div>' +
+    '<div class="gift-hero-body"><span class="gift-hero-kicker">선물함</span>' +
+    '<div class="gift-hero-title">' + (isMom ? '엄마의 선물함' : '서우의 선물함') + '</div>' +
+    '<div class="gift-hero-sub">' + (isMom
+      ? '리얼아카데미 학습 보상으로 받은 쿠폰을 등록하고, 서우가 사용하면 바로 표시돼요 · 사용 가능 <b>' + usable + '장</b> · 사용완료 ' + used + '장'
+      : '꾸준히 공부해서 받은 쿠폰을 모아 둔 곳이에요 · 사용 가능 <b>' + usable + '장</b> · 사용완료 ' + used + '장') + '</div></div>' +
+    (isMom ? '<button type="button" class="gift-add-btn" data-act="gift-add">➕ 쿠폰 등록</button>' : '') +
+  '</section>';
+
+  if (!list.length) {
+    h += '<div class="gift-empty"><div class="gift-empty-ico" aria-hidden="true">🎁</div>' +
+      '<b>' + (isMom ? '아직 등록한 쿠폰이 없어요' : '아직 받은 쿠폰이 없어요') + '</b>' +
+      '<div>' + (isMom
+        ? '서우가 리얼아카데미 태블릿 학습을 열흘 꾸준히 해서 받은 쿠폰 사진을 넣어 주세요.<br>사진·상품권명·받은날짜를 적으면 선물함에 차곡차곡 모여요.'
+        : '열흘마다 쿠폰을 받으면 선물함에 차곡차곡 모여요!<br>엄마가 쿠폰 사진을 넣어 주면 여기서 콕 눌러서 볼 수 있어요.') + '</div>' +
+      (isMom ? '<div style="margin-top:8px"><button type="button" class="add-btn" data-act="gift-add">➕ 첫 쿠폰 등록</button></div>' : '') +
+    '</div>';
+  } else {
+    h += '<div class="gift-grid" role="list" aria-label="쿠폰 바둑판 보기">';
+    list.forEach(function(c){
+      var img = giftImageURL(c.id);
+      var stCls = c.status === 'used' ? ' used' : (c.status === 'partial' ? ' partial' : ' unused');
+      var aria = c.name + ' · ' + giftStatusText(c) + ' · ' + fmtGiftDate(c.receivedDate) + ' 받음';
+      h += '<button type="button" class="gift-tile' + stCls + '" role="listitem" data-act="gift-open" data-id="' + esc(c.id) + '" aria-label="' + esc(aria) + '">' +
+        '<span class="gift-tile-img">' +
+          (img ? '<img src="' + esc(img) + '" alt="' + esc(c.name) + ' 쿠폰 사진" loading="lazy" data-gift-img="' + esc(c.id) + '">'
+               : '<span class="gift-tile-ph" aria-hidden="true"><span>🎫</span><small>사진 없음</small></span>') +
+          (c.status === 'partial' ? '<span class="gift-remain-ribbon">남은금액 ' + fmtWon(c.remaining) + '원</span>' : '') +
+          (c.status === 'used' ? '<span class="gift-tile-stamp">사용완료</span>' : '') +
+        '</span>' +
+        '<span class="gift-tile-body"><span class="gift-tile-name">' + esc(c.name) + '</span>' +
+        '<span class="gift-tile-date">🎁 ' + fmtGiftDate(c.receivedDate) + ' 받음</span></span>' +
+      '</button>';
+    });
+    h += '</div>';
+
+    h += '<section class="gift-list-card"><div class="sec-head"><div><div class="sec-title">📋 쿠폰 목록</div>' +
+      '<div class="sec-sub">최신 받은 날짜순 · 줄을 누르면 큰 사진으로 볼 수 있어요</div></div></div>' +
+      '<div class="gift-table-wrap"><table class="gift-table"><thead><tr><th>상품권명</th><th>받은날짜</th><th>사용여부</th></tr></thead><tbody>';
+    list.forEach(function(c){
+      var img = giftImageURL(c.id);
+      h += '<tr data-act="gift-open" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' + esc(c.name + ' · ' + giftStatusText(c)) + '">' +
+        '<td><div class="gift-name-cell"><span class="gift-name-emoji" aria-hidden="true">' + (img ? '<img src="' + esc(img) + '" alt="">' : '🎫') + '</span><span class="gift-name-txt">' + esc(c.name) + '</span></div></td>' +
+        '<td class="gift-date-cell">' + fmtGiftDate(c.receivedDate) + '</td>' +
+        '<td>' + giftStatusChipHTML(c) + '</td></tr>';
+    });
+    h += '</tbody></table></div></section>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function giftViewModalHTML(){
+  var c = giftFind(ui.giftOpen);
+  if (!c) return '';
+  var isMom = ui.mode === 'mom';
+  var img = giftImageURL(c.id);
+  var h = '<div class="modal-backdrop" data-act="backdrop"><div class="modal gift-modal" role="dialog" aria-modal="true" aria-label="' + esc(c.name) + ' 쿠폰 크게 보기">' +
+    '<div class="modal-head"><div><div class="modal-subj">🎁 선물함 쿠폰</div><div class="modal-title">' + esc(c.name) + '</div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="gift-view-imgwrap' + (c.status === 'used' ? ' used' : '') + '">' +
+        (img ? '<img src="' + esc(img) + '" alt="' + esc(c.name) + ' 쿠폰 큰 사진" data-gift-big-img>'
+             : '<div class="gift-view-ph" aria-hidden="true">🎫</div>') +
+        (c.status === 'partial' ? '<span class="gift-big-ribbon">남은금액 ' + fmtWon(c.remaining) + '원</span>' : '') +
+        (c.status === 'used' ? '<span class="gift-big-stamp">사용완료</span>' : '') +
+      '</div>' +
+      '<div class="gift-meta">' +
+        '<div class="gift-meta-row"><span class="k">받은날짜</span><span>' + fmtGiftDate(c.receivedDate) + '</span></div>' +
+        (c.amount != null ? '<div class="gift-meta-row"><span class="k">받은 금액</span><span>' + fmtWon(c.amount) + '원</span></div>' : '') +
+        '<div class="gift-meta-row"><span class="k">사용여부</span><span>' + giftStatusChipHTML(c) + '</span></div>' +
+      '</div>' +
+      (c.memo ? '<div class="gift-meta-memo">📝 ' + esc(c.memo) + '</div>' : '') +
+      '<div class="gift-action-box">';
+
+  if (c.status === 'used') {
+    h += '<div class="gift-used-note">✅ 이 쿠폰은 <b>사용완료</b> 처리됐어요.</div>' +
+      '<div class="gift-action-row"><button type="button" class="mini-btn soft" data-act="gift-unuse" data-id="' + esc(c.id) + '">↩ 사용 전으로</button></div>';
+  } else {
+    h += '<div class="gift-action-row">' +
+      '<button type="button" class="mini-btn teal" data-act="gift-used" data-id="' + esc(c.id) + '">✅ 사용완료</button>' +
+      (c.status === 'partial' ? '<button type="button" class="mini-btn soft" data-act="gift-unuse" data-id="' + esc(c.id) + '">↩ 사용 전으로</button>' : '') +
+      '</div>' +
+      '<div class="gift-partial-box">' +
+        '<label class="gift-partial-label" for="gift-remain">일부 사용 · 남은금액</label>' +
+        '<div class="gift-partial-row"><input id="gift-remain" type="number" inputmode="numeric" min="1" step="100" placeholder="예: 3000" value="' + (c.status === 'partial' && c.remaining != null ? esc(String(c.remaining)) : '') + '"><span class="unit">원</span>' +
+        '<button type="button" class="mini-btn primary" data-act="gift-partial-save" data-id="' + esc(c.id) + '">남은금액 저장</button></div>' +
+        '<div class="gift-partial-hint">쿠폰을 조금 써서 남은 금액이 있으면 적어 주세요.' + (c.amount != null ? ' 받은 금액은 ' + fmtWon(c.amount) + '원이에요.' : '') + '</div>' +
+      '</div>';
+  }
+  if (isMom) {
+    h += '<div class="gift-action-row" style="padding-top:10px;border-top:1.5px dashed var(--line2)">' +
+      '<button type="button" class="mini-btn soft" data-act="gift-edit" data-id="' + esc(c.id) + '">✏️ 수정</button>' +
+      '<button type="button" class="mini-btn danger" data-act="gift-del" data-id="' + esc(c.id) + '">🗑 삭제</button></div>';
+  }
+  h += '</div>' +
+    '<div class="modal-actions"><button type="button" class="mini-btn" data-act="closemodal">닫기</button></div>' +
+  '</div></div></div></div>';
+  return h;
+}
+
+function giftDeleteConfirmHTML(){
+  var c = giftFind(ui.giftConfirmDel);
+  if (!c) return '';
+  return '<div class="modal-backdrop" data-act="backdrop"><div class="modal" style="max-width:420px" role="dialog" aria-modal="true" aria-label="쿠폰 삭제">' +
+    '<div class="modal-head"><div><div class="modal-subj">🎁 선물함</div><div class="modal-title">‘' + esc(c.name) + '’ 쿠폰을 삭제할까요?</div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><p class="confirm-text">쿠폰과 쿠폰 사진이 선물함에서 함께 사라져요. 되돌릴 수 없어요.</p>' +
+    '<div class="modal-actions"><button type="button" class="mini-btn danger" data-act="gift-del-yes" data-id="' + esc(c.id) + '">삭제하기</button>' +
+    '<button type="button" class="mini-btn" data-act="closemodal">취소</button></div></div></div></div></div>';
+}
+
+function giftFormHTML(){
+  var f = ui.giftForm;
+  if (!f) return '';
+  var isEdit = f.mode === 'edit';
+  var photoInner = f.image
+    ? '<img src="' + esc(f.image) + '" alt="쿠폰 사진 미리보기" data-gift-preview>'
+    : '<div class="ph"><b>🎫</b><span>쿠폰 사진을 올려 주세요</span></div>';
+  var amountVal = (f.amount === null || f.amount === undefined) ? '' : String(f.amount);
+  return '<div class="modal-backdrop" data-act="backdrop"><div class="modal gift-form-modal" role="dialog" aria-modal="true" aria-label="' + (isEdit ? '쿠폰 수정' : '쿠폰 등록') + '">' +
+    '<div class="modal-head"><div><div class="modal-subj">🎁 선물함</div><div class="modal-title">' + (isEdit ? '✏️ 쿠폰 수정' : '➕ 새 쿠폰 등록') + '</div>' +
+    '<div class="modal-note">' + (isEdit ? '사진을 새로 고르면 사진도 바뀌어요.' : '받은 쿠폰 사진과 내용을 적으면 선물함에 바로 보여요.') + '</div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><div class="form-grid">' +
+      '<div class="form-field full"><label class="form-label" for="gift-photo">쿠폰 사진</label>' +
+        '<div class="gift-photo-drop">' + photoInner + (f.imageBusy ? '<span class="gift-photo-busy">📷 사진을 줄이는 중…</span>' : '') + '</div>' +
+        '<div class="gift-photo-tools">' +
+          '<label class="gift-file-btn">📷 사진 ' + (f.image ? '바꾸기' : '선택하기') + '<input id="gift-photo" type="file" accept="image/*"></label>' +
+          (f.image ? '<button type="button" class="mini-btn soft" data-act="gift-photo-clear">사진 빼기</button>' : '') +
+        '</div>' +
+        '<div class="gift-photo-hint">휴대폰 앨범이나 카메라에서 고를 수 있어요 · 자동으로 줄여서 저장해요.</div>' +
+      '</div>' +
+      '<div class="form-field full"><label class="form-label" for="gift-name">상품권명 <small>*</small></label><input id="gift-name" class="text-input" type="text" maxlength="60" placeholder="예: 다이소 5,000원권" autocomplete="off" value="' + esc(f.name || '') + '"></div>' +
+      '<div class="form-field"><label class="form-label" for="gift-date">받은날짜</label><input id="gift-date" class="date-input" type="date" value="' + esc(f.receivedDate || dateKey()) + '"></div>' +
+      '<div class="form-field"><label class="form-label" for="gift-amount">금액 <small>선택 · 원</small></label><input id="gift-amount" class="num-input" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 5000" value="' + esc(amountVal) + '"></div>' +
+      '<div class="form-field full"><label class="form-label" for="gift-memo">메모 <small>선택</small></label><textarea id="gift-memo" class="textarea-input" rows="2" maxlength="200" placeholder="예: 리얼아카데미 열흘 학습 보상">' + esc(f.memo || '') + '</textarea></div>' +
+    '</div>' +
+    '<div class="modal-form-actions"><button type="button" class="mini-btn teal" data-act="giftform-save">' + (isEdit ? '💾 수정 저장' : '🎁 쿠폰 등록') + '</button>' +
+      '<button type="button" class="mini-btn" data-act="closemodal">취소</button></div>' +
+    '</div></div></div></div>';
+}
+
+function syncGiftFormFromDOM(){
+  var f = ui.giftForm;
+  if (!f) return f;
+  var el;
+  el = document.getElementById('gift-name'); if (el) f.name = el.value;
+  el = document.getElementById('gift-date'); if (el) f.receivedDate = el.value;
+  el = document.getElementById('gift-amount'); if (el) f.amount = el.value;
+  el = document.getElementById('gift-memo'); if (el) f.memo = el.value;
+  return f;
+}
+function saveGiftForm(){
+  var f = ui.giftForm;
+  if (!f) return false;
+  syncGiftFormFromDOM();
+  var name = String(f.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!name) { showToast('상품권명을 입력해 주세요'); return false; }
+  var rd = String(f.receivedDate || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rd) || !parseYMD(rd)) rd = dateKey();
+  var amtRaw = String(f.amount == null ? '' : f.amount).trim();
+  var amount = null;
+  if (amtRaw !== '') {
+    var amtN = Number(amtRaw);
+    if (!isFinite(amtN) || amtN < 0) { showToast('금액은 0 이상의 숫자로 적어 주세요'); return false; }
+    amount = Math.min(100000000, Math.round(amtN));
+  }
+  var memo = String(f.memo || '').replace(/\r\n/g, '\n').slice(0, 200);
+  if (f.mode === 'edit') {
+    var up = updateGiftCoupon(f.id, {
+      name: name, receivedDate: rd, amount: amount, memo: memo,
+      imageDataUrl: (f.image && f.imageChanged) ? f.image : '',
+      removeImage: (!f.image && f.imageChanged)
+    });
+    if (!up) { showToast('쿠폰을 찾을 수 없어요'); ui.giftForm = null; return false; }
+    ui.giftForm = null;
+    saveState();
+    showToast('✏️ ‘' + up.name + '’ 쿠폰 정보를 저장했어요');
+  } else {
+    var made = createGiftCoupon({ name: name, receivedDate: rd, amount: amount, memo: memo, image: f.image || '' });
+    ui.giftForm = null;
+    saveState();
+    showToast('🎁 ‘' + made.name + '’ 쿠폰을 선물함에 등록했어요');
+  }
+  return true;
+}
+function handleGiftPhoto(file){
+  var f = ui.giftForm;
+  if (!f || !file) return;
+  if (file.type && file.type.indexOf('image/') !== 0) { showToast('사진 파일만 넣을 수 있어요'); return; }
+  f.imageBusy = true;
+  render();
+  readFileAsDataURL(file).then(function(src){
+    return compressGiftImage(src);
+  }).then(function(res){
+    if (ui.giftForm !== f) return;
+    f.imageBusy = false;
+    if (!res || !res.dataUrl) { showToast('😥 사진을 줄이지 못했어요. 다른 사진으로 다시 시도해 주세요'); render(); return; }
+    f.image = res.dataUrl; f.imageChanged = true; f.removeImage = false;
+    render();
+    showToast('📷 쿠폰 사진을 ' + res.width + '×' + res.height + 'px로 줄여서 넣었어요');
+  }).catch(function(){
+    if (ui.giftForm !== f) return;
+    f.imageBusy = false;
+    render();
+    showToast('😥 사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요');
+  });
 }
 
 /* =========================================================================
@@ -7851,6 +8486,7 @@ function renderMom(){
   else if (tab === 'm100') inner = momM100HTML();
   else if (tab === 'library') inner = momLibraryHTML();
   else if (tab === 'mailbox') inner = mailboxHTML('mom');
+  else if (tab === 'giftbox') inner = giftBoxHTML('mom');
   else inner = momCalcHTML();
 
   var tabs = [
@@ -7862,7 +8498,8 @@ function renderMom(){
     { id:'shop',  label:'⑥ 상점 편집' },
     { id:'m100',  label:'⑦ <span class="mt-hide">100원 미션·</span>용돈 설정' },
     { id:'library', label:'⑧ <span class="mt-hide">📚 </span>서재' },
-    { id:'mailbox', label:'💌 우체통' }
+    { id:'mailbox', label:'💌 우체통' },
+    { id:'giftbox', label:'🎁 선물함' }
   ];
 
   var h = '<div class="mom-wrap">';
@@ -7889,10 +8526,14 @@ function closeAllModals(){
   ui.moneyForm = null;
   ui.libForm = null; ui.confirmDeleteLib = null;
   ui.mailOpen = null; ui.mailWrite = null;
+  ui.giftOpen = null; ui.giftForm = null; ui.giftConfirmDel = null;
 }
 function modalKey(){
   if (ui.mailWrite) return 'mailwrite';
   if (ui.mailOpen) return 'mailopen:' + ui.mailOpen;
+  if (ui.giftForm) return 'giftform:' + ui.giftForm.mode + ':' + (ui.giftForm.id || 'new');
+  if (ui.giftConfirmDel) return 'giftdel:' + ui.giftConfirmDel;
+  if (ui.giftOpen) return 'giftopen:' + ui.giftOpen;
   if (ui.confirmReset) return 'reset';
   if (ui.bookForm) return 'bookform:' + ui.bookForm.mode + ':' + (ui.bookForm.id || 'new');
   if (ui.subjectForm) return 'subjectform:' + ui.subjectForm.mode + ':' + (ui.subjectForm.id || 'new');
@@ -8236,6 +8877,9 @@ function renderModal(){
   if (ui.confirmDeleteLib) return confirmDeleteLibHTML();
   if (ui.mailWrite) return mailWriteModalHTML();
   if (ui.mailOpen) return mailReadModalHTML();
+  if (ui.giftForm) return giftFormHTML();
+  if (ui.giftConfirmDel) return giftDeleteConfirmHTML();
+  if (ui.giftOpen) return giftViewModalHTML();
   if (ui.openBook) return bookModalHTML();
   return '';
 }
@@ -8650,6 +9294,79 @@ function onClick(e){
     case 'mail-send':
       sendMailDraft();
       break;
+
+    case 'gift-add': {
+      if (ui.mode !== 'mom') break;
+      closeAllModals();
+      ui.giftForm = { mode:'new', id:null, name:'', receivedDate: dateKey(), amount:'', memo:'', image:'', imageChanged:false, removeImage:false, imageBusy:false };
+      break;
+    }
+    case 'gift-open': {
+      var gOpenId = el.getAttribute('data-id');
+      if (giftFind(gOpenId)) { ui.giftConfirmDel = null; ui.giftOpen = gOpenId; }
+      break;
+    }
+    case 'gift-used': {
+      var gUsedC = giftFind(el.getAttribute('data-id'));
+      if (gUsedC && gUsedC.status !== 'used') {
+        gUsedC.status = 'used'; gUsedC.remaining = null; gUsedC.updatedAt = Date.now();
+        saveState();
+        showToast('✅ ‘' + gUsedC.name + '’ 쿠폰을 사용완료로 표시했어요');
+      }
+      break;
+    }
+    case 'gift-partial-save': {
+      var gPartC = giftFind(el.getAttribute('data-id'));
+      if (!gPartC) break;
+      var rawRem = String(readVal('gift-remain') || '').trim();
+      var gRem = Number(rawRem);
+      if (rawRem === '' || !isFinite(gRem) || gRem < 1) { showToast('남은 금액을 1원 이상 숫자로 적어 주세요'); break; }
+      gRem = Math.round(gRem);
+      if (gPartC.amount != null && gRem > gPartC.amount) { showToast('남은 금액은 받은 금액 ' + fmtWon(gPartC.amount) + '원보다 클 수 없어요'); break; }
+      if (gPartC.amount != null && gRem === gPartC.amount) { showToast('받은 금액과 같아요 — 아직 사용 전이면 그대로 두고, 조금 썼다면 남은 금액을 더 적게 적어 주세요'); break; }
+      gPartC.status = 'partial'; gPartC.remaining = gRem; gPartC.updatedAt = Date.now();
+      saveState();
+      showToast('🟡 일부 사용으로 표시했어요 · 남은금액 ' + fmtWon(gRem) + '원');
+      break;
+    }
+    case 'gift-unuse': {
+      var gUnC = giftFind(el.getAttribute('data-id'));
+      if (gUnC && gUnC.status !== 'unused') {
+        gUnC.status = 'unused'; gUnC.remaining = null; gUnC.updatedAt = Date.now();
+        saveState();
+        showToast('↩ ‘' + gUnC.name + '’ 쿠폰을 사용 전으로 되돌렸어요');
+      }
+      break;
+    }
+    case 'gift-edit': {
+      if (ui.mode !== 'mom') break;
+      var gEditC = giftFind(el.getAttribute('data-id'));
+      if (gEditC) {
+        ui.giftOpen = null; ui.giftConfirmDel = null;
+        ui.giftForm = { mode:'edit', id: gEditC.id, name: gEditC.name, receivedDate: gEditC.receivedDate || dateKey(), amount: gEditC.amount == null ? '' : gEditC.amount, memo: gEditC.memo || '', image: giftImageURL(gEditC.id), imageChanged:false, removeImage:false, imageBusy:false };
+      }
+      break;
+    }
+    case 'gift-del': {
+      if (ui.mode !== 'mom') break;
+      ui.giftConfirmDel = el.getAttribute('data-id');
+      break;
+    }
+    case 'gift-del-yes': {
+      if (ui.mode !== 'mom') break;
+      var gDelRes = deleteGiftCoupon(el.getAttribute('data-id'));
+      ui.giftConfirmDel = null; ui.giftOpen = null;
+      if (gDelRes) {
+        saveState();
+        showToast('🗑 ‘' + gDelRes.name + '’ 쿠폰을 선물함에서 삭제했어요');
+      }
+      break;
+    }
+    case 'gift-photo-clear': {
+      if (ui.giftForm) { ui.giftForm.image = ''; ui.giftForm.imageChanged = true; ui.giftForm.removeImage = true; }
+      break;
+    }
+    case 'giftform-save': saveGiftForm(); break;
 
     case 'subject': ui.subject = el.getAttribute('data-subject'); break;
     case 'openbook': ui.openBook = el.getAttribute('data-book'); break;
@@ -9182,6 +9899,7 @@ function onClick(e){
     }
 
     case 'reset-yes':
+      giftCouponsArr().forEach(function(gc){ if (gc && gc.id) giftImageRemove(gc.id); });
       state = createDefaultState(); syncData(); saveState();
       closeAllModals();
       ui.mode = CHILD_LOCKED ? 'kid' : 'mom'; ui.momTab = 'calc'; ui.subject = 'math'; ui.shopCat = 'wall';
@@ -9242,6 +9960,12 @@ function onChange(e){
     var lfFile = (t.files && t.files.length) ? t.files[0] : null;
     try { t.value = ''; } catch (e) {}
     if (lfFile) handleLibPhoto(lfFile);
+  } else if (t.id === 'gift-photo') {
+    var giftFile = (t.files && t.files.length) ? t.files[0] : null;
+    try { t.value = ''; } catch (e) {}
+    if (giftFile) handleGiftPhoto(giftFile);
+  } else if (t.id && t.id.indexOf('gift-') === 0) {
+    if (ui.giftForm) syncGiftFormFromDOM();
   } else if (t.id && t.id.indexOf('lf-') === 0) {
     if (ui.libForm) {
       syncLibFormFromDOM();
@@ -9267,6 +9991,13 @@ function onInput(e){
   if (ui.mailWrite && (t.id === 'ml-title' || t.id === 'ml-body')) {
     if (t.id === 'ml-title') ui.mailWrite.title = t.value;
     else ui.mailWrite.body = t.value;
+    return;
+  }
+  if (ui.giftForm && t.id.indexOf('gift-') === 0) {
+    if (t.id === 'gift-name') ui.giftForm.name = t.value;
+    else if (t.id === 'gift-date') ui.giftForm.receivedDate = t.value;
+    else if (t.id === 'gift-amount') ui.giftForm.amount = t.value;
+    else if (t.id === 'gift-memo') ui.giftForm.memo = t.value;
     return;
   }
   if (ui.libForm && t.id.indexOf('lf-') === 0) {
@@ -9327,6 +10058,17 @@ function onKeyDown(e){
     if (modalKey()) { closeAllModals(); render(); }
     return;
   }
+  if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-act') === 'gift-open') {
+    e.preventDefault();
+    if (e.target.click) e.target.click();
+    return;
+  }
+  if (e.key === 'Enter' && e.target && e.target.id === 'gift-remain') {
+    e.preventDefault();
+    var gpb = document.querySelector('[data-act="gift-partial-save"]');
+    if (gpb) gpb.click();
+    return;
+  }
   if (e.key === 'Enter' && e.target && e.target.id === 'lf-isbn') {
     e.preventDefault();
     var ibEl = document.querySelector('[data-act="lib-isbn"]');
@@ -9336,7 +10078,7 @@ function onKeyDown(e){
   if (e.key === 'Enter' && (ui.mode === 'mom' || ui.moneyForm || ui.libForm)) {
     var t = e.target;
     if (!t || !t.id || t.tagName !== 'INPUT' || t.id === 'shf-artq') return;
-    var map = { 'bf-': 'bookform-save', 'sf-': 'subjectform-save', 'rf-': 'routineform-save', 'shf-': 'shopform-save', 'mf-': 'moneyform-save', 'lf-': 'libform-save' };
+    var map = { 'bf-': 'bookform-save', 'sf-': 'subjectform-save', 'rf-': 'routineform-save', 'shf-': 'shopform-save', 'mf-': 'moneyform-save', 'lf-': 'libform-save', 'gift-': 'giftform-save' };
     var hit = null;
     Object.keys(map).forEach(function(p){ if (t.id.indexOf(p) === 0) hit = map[p]; });
     if (!hit) return;
@@ -9459,6 +10201,7 @@ function onLockKeyDown(e){
 }
 
 function boot(){
+  loadGiftImageCache(); /* 🎁 쿠폰 사진 캐시를 먼저 메모리에 올려 오프라인에서도 바로 보이게 */
   var loaded = loadState();
   state = loaded || createDefaultState();
   if (CHILD_LOCKED) ui.mode = 'kid';
@@ -9546,10 +10289,17 @@ if (typeof window !== 'undefined') {
     isLocked: isLocked, lockNow: lockNow, unlockNow: unlockNow, lockDigit: lockDigit, lockBackspace: lockBackspace, lockSubmit: lockSubmit, LOCK_KEY: LOCK_KEY,
     isChildLocked: function(){ return CHILD_LOCKED; }, setMode: setMode,
     getInstallState: function(){ return { available: !!installPromptEvt, standalone: installStandalone, hasButton: !!document.querySelector('.install-btn') }; }, onInstallClick: onInstallClick,
-    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, mailSnapshotSeen: !!syncState.mailSnapshotSeen, sdk: (typeof firebase !== 'undefined') }; },
+    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, giftAttached: !!giftImgState.unsub, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, mailSnapshotSeen: !!syncState.mailSnapshotSeen, sdk: (typeof firebase !== 'undefined') }; },
     mailboxHTML: mailboxHTML, normalizeMailbox: normalizeMailbox, mailUnreadCount: mailUnreadCount, mailFind: mailFind, mailSorted: mailSorted,
     mailLettersArr: mailLettersArr, sendMailDraft: sendMailDraft, fmtMailFull: fmtMailFull, fmtMailListDate: fmtMailListDate, MAIL_STAMPS: MAIL_STAMPS, MAIL_STAMP_IDS: MAIL_STAMP_IDS,
-    pushSyncNow: pushStateToCloud, applyRemoteState: applyRemoteState, initFirebaseSync: initFirebaseSync
+    pushSyncNow: pushStateToCloud, applyRemoteState: applyRemoteState, initFirebaseSync: initFirebaseSync,
+    normalizeGiftBox: normalizeGiftBox, giftCouponsArr: giftCouponsArr, giftFind: giftFind, giftSorted: giftSorted,
+    giftStatusText: giftStatusText, giftStatusChipHTML: giftStatusChipHTML, giftUsableCount: giftUsableCount, giftTabBadgeHTML: giftTabBadgeHTML,
+    fmtGiftDate: fmtGiftDate, giftImageURL: giftImageURL, compressGiftImage: compressGiftImage, giftImageStore: giftImageStore, giftImageRemove: giftImageRemove,
+    createGiftCoupon: createGiftCoupon, updateGiftCoupon: updateGiftCoupon, deleteGiftCoupon: deleteGiftCoupon,
+    giftBoxHTML: giftBoxHTML, giftViewModalHTML: giftViewModalHTML, giftFormHTML: giftFormHTML, giftDeleteConfirmHTML: giftDeleteConfirmHTML,
+    saveGiftForm: saveGiftForm, handleGiftPhoto: handleGiftPhoto, attachGiftImageListener: attachGiftImageListener,
+    getGiftImgState: function(){ return { map: giftImgState.map, pending: giftImgState.pending, attached: !!giftImgState.unsub }; }
   };
 }
 
