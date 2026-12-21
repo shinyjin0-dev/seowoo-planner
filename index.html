@@ -7906,7 +7906,7 @@ var ui = {
   giftOpen: null,
   giftForm: null,
   giftConfirmDel: null,
-  schoolKind: 'annual',
+  schoolKind: 'weekly',   /* 🏫 학교 탭 기본 서브탭: 🗓️ 주간계획표 */
   schoolSel: {},
   schoolMainPage: 0,
   schoolOpen: null,
@@ -8901,7 +8901,7 @@ function schoolListHTML(mode, kind, list, currentId){
 }
 function schoolHTML(mode){
   var isMom = mode === 'mom';
-  var kind = ui.schoolKind === 'weekly' ? 'weekly' : 'annual';
+  var kind = ui.schoolKind === 'annual' ? 'annual' : 'weekly';   /* 기본: 🗓️ 주간계획표 */
   var list = schoolSorted(kind);
   var cur = schoolCurrentOf(kind);
   var annualN = schoolItemsOf('annual').length, weeklyN = schoolItemsOf('weekly').length;
@@ -8911,13 +8911,13 @@ function schoolHTML(mode){
     '<div class="school-hero-body"><span class="school-hero-kicker">학교 일정표</span>' +
     '<div class="school-hero-title">' + (isMom ? '엄마의 학교 일정표' : '서우의 학교 일정표') + '</div>' +
     '<div class="school-hero-sub">' + (isMom
-      ? '학교에서 받은 연간일정표·주간계획표(사진·PDF)를 올리면 서우 모드 🏫 학교 탭에 바로 보여요.'
-      : '학교에서 받은 연간일정표와 주간계획표를 여기서 바로 확인해요!') + '</div></div>' +
+      ? '학교에서 받은 주간계획표·연간일정표(사진·PDF)를 올리면 서우 모드 🏫 학교 탭에 바로 보여요.'
+      : '학교에서 받은 주간계획표와 연간일정표를 여기서 바로 확인해요!') + '</div></div>' +
     (isMom ? '<button type="button" class="school-add-btn" data-act="school-add">➕ 일정표 등록</button>' : '') +
   '</section>';
   h += '<div class="school-subtabs" role="tablist" aria-label="학교 일정표 종류">' +
-    '<button type="button" role="tab" aria-selected="' + (kind === 'annual') + '" class="school-subtab' + (kind === 'annual' ? ' active' : '') + '" data-act="school-kind" data-kind="annual">📅 연간일정표' + (annualN ? ' <small>' + annualN + '</small>' : '') + '</button>' +
     '<button type="button" role="tab" aria-selected="' + (kind === 'weekly') + '" class="school-subtab' + (kind === 'weekly' ? ' active' : '') + '" data-act="school-kind" data-kind="weekly">🗓️ 주간계획표' + (weeklyN ? ' <small>' + weeklyN + '</small>' : '') + '</button>' +
+    '<button type="button" role="tab" aria-selected="' + (kind === 'annual') + '" class="school-subtab' + (kind === 'annual' ? ' active' : '') + '" data-act="school-kind" data-kind="annual">📅 연간일정표' + (annualN ? ' <small>' + annualN + '</small>' : '') + '</button>' +
   '</div>';
   if (!cur) {
     h += '<div class="school-empty"><div class="school-empty-ico" aria-hidden="true">' + (kind === 'weekly' ? '🗓️' : '📅') + '</div>' +
@@ -9001,7 +9001,7 @@ function schoolFormHTML(){
   var pageNote = '';
   if (f.pages && f.pages.length) pageNote = f.pages.length > 1 ? ('PDF ' + f.pages.length + '쪽을 이미지로 바꿨어요') : '파일을 이미지로 준비했어요';
   else if (it) pageNote = it.pageCount > 1 ? ('지금 PDF ' + it.pageCount + '쪽') : '지금 이미지';
-  var kind = f.kind === 'weekly' ? 'weekly' : 'annual';
+  var kind = f.kind === 'annual' ? 'annual' : 'weekly';   /* 기본: 🗓️ 주간계획표 */
   var fileLabel = (f.pages && f.pages.length) ? '바꾸기' : (it ? '새 파일로 바꾸기' : '선택하기');
   return '<div class="modal-backdrop" data-act="backdrop"><div class="modal gift-form-modal school-form-modal" role="dialog" aria-modal="true" aria-label="' + (isEdit ? '일정표 수정' : '일정표 등록') + '">' +
     '<div class="modal-head"><div><div class="modal-subj">🏫 학교 일정표</div><div class="modal-title">' + (isEdit ? '✏️ 일정표 수정' : '➕ 새 일정표 등록') + '</div>' +
@@ -9009,8 +9009,8 @@ function schoolFormHTML(){
     '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
     '<div class="modal-body"><div class="form-grid">' +
       '<div class="form-field full"><span class="form-label">구분</span><div class="school-kind-pick">' +
-        '<button type="button" class="school-kind-btn' + (kind === 'annual' ? ' sel' : '') + '" data-act="school-form-kind" data-kind="annual" aria-pressed="' + (kind === 'annual') + '">📅 연간일정표</button>' +
         '<button type="button" class="school-kind-btn' + (kind === 'weekly' ? ' sel' : '') + '" data-act="school-form-kind" data-kind="weekly" aria-pressed="' + (kind === 'weekly') + '">🗓️ 주간계획표</button>' +
+        '<button type="button" class="school-kind-btn' + (kind === 'annual' ? ' sel' : '') + '" data-act="school-form-kind" data-kind="annual" aria-pressed="' + (kind === 'annual') + '">📅 연간일정표</button>' +
       '</div></div>' +
       '<div class="form-field full"><label class="form-label" for="school-file">일정표 파일 <small>이미지(JPG·PNG) 또는 PDF</small></label>' +
         '<div class="gift-photo-drop school-photo-drop">' + schoolFormPreviewHTML(f) + (f.busy ? '<span class="gift-photo-busy" id="school-busy-msg">' + esc(f.busyMsg || '파일을 준비하는 중…') + '</span>' : '') + '</div>' +
@@ -10766,7 +10766,7 @@ function onClick(e){
     case 'giftform-save': saveGiftForm(); break;
 
     case 'school-kind':
-      ui.schoolKind = el.getAttribute('data-kind') === 'weekly' ? 'weekly' : 'annual';
+      ui.schoolKind = el.getAttribute('data-kind') === 'annual' ? 'annual' : 'weekly';
       ui.schoolMainPage = 0;
       break;
     case 'school-pick': {
@@ -10843,7 +10843,7 @@ function onClick(e){
     case 'school-form-kind': {
       if (ui.schoolForm) {
         syncSchoolFormFromDOM();
-        ui.schoolForm.kind = el.getAttribute('data-kind') === 'weekly' ? 'weekly' : 'annual';
+        ui.schoolForm.kind = el.getAttribute('data-kind') === 'annual' ? 'annual' : 'weekly';
       }
       break;
     }
@@ -11428,7 +11428,7 @@ function onClick(e){
       ui.moneyType = 'in'; ui.moneyDraft = { date: '', content: '', amount: '' }; ui.moneyForm = null;
       ui.mailTab = 'inbox'; ui.mailOpen = null; ui.mailWrite = null; ui.mailConfirmDel = null;
       ui.resetSel = null; ui.resetAllConfirm = false;
-      ui.schoolKind = 'annual'; ui.schoolSel = {}; ui.schoolMainPage = 0; ui.schoolOpen = null; ui.schoolOpenPage = 0; ui.schoolOpenZoom = 0; ui.schoolForm = null; ui.schoolConfirmDel = null;
+      ui.schoolKind = 'weekly'; ui.schoolSel = {}; ui.schoolMainPage = 0; ui.schoolOpen = null; ui.schoolOpenPage = 0; ui.schoolOpenZoom = 0; ui.schoolForm = null; ui.schoolConfirmDel = null;
       ui.routineEditor = { selItems: {}, selDays: {}, block: 'a' };
       showToast('처음 기본값으로 되돌렸어요 🌱');
       break;
