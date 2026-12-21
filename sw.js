@@ -6,7 +6,7 @@
 'use strict';
 
 var CACHE_PREFIX = 'seowoo-planner-';
-var CACHE_VERSION = 'v4';
+var CACHE_VERSION = 'v5';
 var CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
 var INDEX_URL = new URL('./index.html', self.location).href;
@@ -64,7 +64,7 @@ self.addEventListener('fetch', function(event){
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
 
-  /* 다른 출처(Firebase CDN gstatic, Firestore, Google Books/Open Library 등)는 가로채지 않아요 */
+  /* 다른 출처(Firebase CDN gstatic, Firestore, Google Books/Open Library, Open-Meteo 날씨 API 등)는 가로채지 않아요 */
   if (url.origin !== self.location.origin) return;
 
   var isNavigation = req.mode === 'navigate' ||

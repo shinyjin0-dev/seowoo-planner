@@ -221,6 +221,7 @@ ul{margin:0;padding:0;list-style:none}
 .room-lock{margin-top:8px;display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:14px;background:#F4EBDD;color:#7A6249;font-weight:800;font-size:12px;line-height:1.35}
 .room-lock b{color:#A05F2B}
 .room-unlocked-tag{position:absolute;right:9px;top:9px;padding:5px 10px;border-radius:999px;background:rgba(255,253,248,.9);color:#3F6B42;font-weight:900;font-size:11px;box-shadow:0 3px 8px rgba(60,40,20,.15)}
+.room-sky-chip{position:absolute;left:9px;top:9px;max-width:62%;padding:4px 9px;border-radius:999px;background:rgba(255,253,248,.86);color:#3F556B;font-weight:900;font-size:10.5px;line-height:1.25;box-shadow:0 3px 8px rgba(60,40,20,.15);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:0 3px;font-size:11.5px;font-weight:700;color:var(--ink2)}
 .room-outfit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding:7px 10px;border-radius:13px;background:#FFF6E9;border:1.5px solid var(--line);font-size:11.5px;font-weight:800;color:var(--ink2)}
 .room-outfit b{color:#7A5A3C}
@@ -398,6 +399,12 @@ ul{margin:0;padding:0;list-style:none}
 .room-svg .sway{transform-origin:70px 160px;animation:sway 3.4s ease-in-out infinite}
 .room-svg .bob{animation:bob 2.8s ease-in-out infinite}
 .room-svg .sway,.room-svg .bob{transform-box:fill-box}
+@keyframes wxFall{0%{transform:translate(5px,-12px);opacity:0}18%{opacity:.9}82%{opacity:.85}100%{transform:translate(-11px,28px);opacity:0}}
+@keyframes wxSnow{0%{transform:translate(0,-12px);opacity:0}16%{opacity:.95}84%{opacity:.9}100%{transform:translate(7px,30px);opacity:0}}
+@keyframes wxFlash{0%,86%,100%{opacity:.25}89%{opacity:1}91%{opacity:.35}94%{opacity:1}}
+.room-svg .wx-drop{animation:wxFall 1.05s linear infinite}
+.room-svg .wx-flake{animation:wxSnow 4.2s linear infinite}
+.room-svg .wx-bolt{animation:wxFlash 4.4s ease-in-out infinite}
 
 /* ---------- responsive ---------- */
 @media (max-width:1080px){
@@ -467,6 +474,7 @@ ul{margin:0;padding:0;list-style:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .room-svg .wx-drop,.room-svg .wx-flake,.room-svg .wx-bolt{animation:none !important}
 }
 
 /* ---------- v2: 편집 UI · 완북 · 폼 ---------- */
@@ -2035,6 +2043,7 @@ var SHOP_CATS = [
   { id:'food', name:'음식',           emoji:'🍰' },
   { id:'acc',  name:'소품',           emoji:'🎀' },
   { id:'cloth',name:'서우 옷',         emoji:'👗' },
+  { id:'hair', name:'헤어스타일',       emoji:'💇‍♀️' },
   { id:'season',name:'시즌상품',       emoji:'🎄' },
   { id:'pet',  name:'캐릭터',         emoji:'👨‍👩‍👧' },
   { id:'space',name:'리모델링·확장',   emoji:'🏗️' }
@@ -2113,6 +2122,13 @@ var DEFAULT_SHOP_ITEMS = [
   { id:'cloth_school_uniform',cat:'cloth',  name:'단정한 학교 교복',  price:5, emoji:'🎒', desc:'나비 리본이 달린 교복 원피스', art:'outfit_school_uniform' },
   { id:'cloth_sportswear',    cat:'cloth',  name:'발랄 체육복',      price:4, emoji:'👟', desc:'줄무늬 트랙복과 운동화', art:'outfit_sportswear' },
   { id:'cloth_winter_coat',   cat:'cloth',  name:'따뜻한 겨울 코트',  price:5, emoji:'🧥', desc:'하얀 털 장식이 예쁜 겨울 코트', art:'outfit_winter_coat' },
+  /* --- 💇‍♀️ 서우 헤어스타일 (상점에서 바꾸면 어느 공간에서든 서우가 그 머리로 있어요) --- */
+  { id:'hair_bob',      cat:'hair', name:'찰랑 단발머리',    price:3, emoji:'💇‍♀️', desc:'턱선에서 찰랑거리는 단발머리', art:'hair_bob' },
+  { id:'hair_long',     cat:'hair', name:'긴 생머리',        price:4, emoji:'💇‍♀️', desc:'어깨 아래로 길게 흐르는 생머리', art:'hair_long' },
+  { id:'hair_ponytail', cat:'hair', name:'발랄 포니테일',    price:3, emoji:'💇‍♀️', desc:'한쪽으로 높이 묶은 발랄한 포니테일', art:'hair_ponytail' },
+  { id:'hair_braid',    cat:'hair', name:'양갈래 뚝은 머리', price:4, emoji:'💇‍♀️', desc:'양쪽으로 뚝은 귀여운 두 갈래 머리', art:'hair_braid' },
+  { id:'hair_bun',      cat:'hair', name:'귀여운 당고머리',  price:4, emoji:'💇‍♀️', desc:'머리 위 동그란 당고를 얹은 머리', art:'hair_bun' },
+  { id:'hair_wave',     cat:'hair', name:'풍성 웨이브 머리', price:5, emoji:'💇‍♀️', desc:'풍성하게 찰랑이는 웨이브 머리', art:'hair_wave' },
   /* --- 🎄 시즌상품 (다가오는 크리스마스) --- */
   { id:'season_tree',         cat:'season', name:'반짝 크리스마스 트리', price:6, emoji:'🎄', desc:'불빛이 반짝이는 크리스마스 트리', art:'season_tree' },
   { id:'season_santa_dress',  cat:'season', name:'산타 원피스',        price:5, emoji:'🎅', desc:'하얀 털 장식이 달린 산타 원피스', art:'outfit_santa_dress' },
@@ -2347,6 +2363,7 @@ function createDefaultState(now){
     v: 3,
     acorns: 0,
     outfit: null,          /* 👗 서우 옷 — null이면 기본옷(하얀 나시·팬티·맨발), 옷 아이템 id면 그 옷 착용 */
+    hair: null,            /* 💇‍♀️ 서우 헤어스타일 — null이면 기본 머리, 헤어 아이템 id면 그 헤어스타일 착용 */
     owned: ['wp_basic', BASE_SPACE_ID],
     activeSpace: BASE_SPACE_ID,
     spacePlaced: { space_room: [] },
@@ -2618,7 +2635,8 @@ function normalizeShopItems(arr, fresh){
     var freshDef = null;
     for (var fi = 0; fi < (fresh || []).length; fi++) if (fresh[fi] && fresh[fi].id === id) { freshDef = fresh[fi]; break; }
     var healChar = !!(freshDef && freshDef.cat === 'pet' && id.indexOf('char_') === 0);
-    if (freshDef && (freshDef.cat === 'cloth' || freshDef.cat === 'season' || healChar)) {
+    var healHair = !!(freshDef && freshDef.cat === 'hair' && id.indexOf('hair_') === 0);
+    if (freshDef && (freshDef.cat === 'cloth' || freshDef.cat === 'season' || healChar || healHair)) {
       if (cat === 'furn' || !SHOP_CAT_MAP[it.cat]) cat = freshDef.cat;
       if (!art && freshDef.art) art = freshDef.art;
     }
@@ -3494,6 +3512,8 @@ function normalizeState(s){
   if (shopMap[BASE_SPACE_ID] && s.owned.indexOf(BASE_SPACE_ID) < 0) s.owned.push(BASE_SPACE_ID);
   /* v10: 👗 서우 옷 착용 상태 — 예전 저장본에는 없으니 기본옷(null)으로 시작하고, 없는 옷·옷이 아닌 아이템이면 기본옷으로 */
   if (typeof s.outfit !== 'string' || !shopMap[s.outfit] || s.owned.indexOf(s.outfit) < 0 || !itemIsOutfit(shopMap[s.outfit])) s.outfit = null;
+  /* 💇‍♀️ 헤어스타일 착용 상태 — 예전 저장본에는 없으니 기본 머리(null)로 시작하고, 없는 헤어·헤어가 아닌 아이템이면 기본 머리로 */
+  if (typeof s.hair !== 'string' || !shopMap[s.hair] || s.owned.indexOf(s.hair) < 0 || !itemIsHair(shopMap[s.hair])) s.hair = null;
   if (!shopMap[s.wallpaper] || shopMap[s.wallpaper].cat !== 'wall') {
     var w = null;
     for (var i = 0; i < s.owned.length; i++) if (shopMap[s.owned[i]] && shopMap[s.owned[i]].cat === 'wall') { w = s.owned[i]; break; }
@@ -3831,6 +3851,7 @@ function sanitizeShopState(){
   state.owned = state.owned.filter(function(id){ return !!map[id]; });
   if (map[BASE_SPACE_ID] && state.owned.indexOf(BASE_SPACE_ID) < 0) state.owned.push(BASE_SPACE_ID);
   if (typeof state.outfit !== 'string' || !map[state.outfit] || state.owned.indexOf(state.outfit) < 0 || !itemIsOutfit(map[state.outfit])) state.outfit = null;
+  if (typeof state.hair !== 'string' || !map[state.hair] || state.owned.indexOf(state.hair) < 0 || !itemIsHair(map[state.hair])) state.hair = null;
   if (!map[state.wallpaper] || map[state.wallpaper].cat !== 'wall') {
     var w = null;
     for (var i = 0; i < state.owned.length; i++) if (map[state.owned[i]] && map[state.owned[i]].cat === 'wall') { w = state.owned[i]; break; }
@@ -4331,6 +4352,9 @@ function buyItem(itemId){
   } else if (itemIsOutfit(it)) {
     /* 👗 서우 옷 — 사면 바로 갈아입혀요 (어느 공간에서든 입고 있어요) */
     state.outfit = itemId;
+  } else if (itemIsHair(it)) {
+    /* 💇‍♀️ 서우 헤어스타일 — 사면 바로 바꿔요 (어느 공간에서든 그 머리로 있어요) */
+    state.hair = itemId;
   } else {
     var list = spacePlacedList(currentSpaceId());
     if (list.indexOf(itemId) < 0) list.push(itemId);
@@ -4347,6 +4371,12 @@ function useItem(itemId){
     if (state.outfit === itemId) { state.outfit = null; return { ok:true, item:it, kind:'outfit', worn:false, placed:false }; }
     state.outfit = itemId;
     return { ok:true, item:it, kind:'outfit', worn:true, placed:true };
+  }
+  if (itemIsHair(it)) {
+    /* 💇‍♀️ 서우 헤어스타일 — 바꾸기 / 기본 머리로 토글 (모든 공간 공용) */
+    if (state.hair === itemId) { state.hair = null; return { ok:true, item:it, kind:'hair', worn:false, placed:false }; }
+    state.hair = itemId;
+    return { ok:true, item:it, kind:'hair', worn:true, placed:true };
   }
   var list = spacePlacedList(currentSpaceId());
   var i = list.indexOf(itemId);
@@ -4794,6 +4824,271 @@ function wallpaperKey(){
   return 'wp_basic';
 }
 
+/* =========================================================================
+   🌤️ 창밖 풍경 — 기기 시각(시간대) + 안산 실시간 날씨(Open-Meteo)
+   - 시간대: 낮 06~16 · 노을 17~18 · 밤 19~05 (기기 현재 시각 기준)
+   - 날씨: weather_code → 맑음(0,1) · 흐림(2,3,45,48) · 눈(71~77,85,86) · 비·천둥(51~67,80~82,95~99)
+   - 앱 로드 시 1회 + 15분마다 갱신, 오프라인·실패 시에는 기기 시각 기준 시간대로 조용히 폴백
+   ========================================================================= */
+var SKY_ANSAN = { name:'안산', lat:37.3219, lon:126.8309 };
+var SKY_API_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.3219&longitude=126.8309&current=weather_code,is_day,temperature_2m&timezone=Asia%2FSeoul';
+var SKY_REFRESH_MS = 15 * 60 * 1000;
+var SKY_TIME_META = {
+  day:    { label:'낮',   emoji:'☀️' },
+  sunset: { label:'노을', emoji:'🌇' },
+  night:  { label:'밤',   emoji:'🌙' }
+};
+var SKY_WEATHER_META = {
+  clear:  { label:'맑음' },
+  cloudy: { label:'흐림' },
+  rain:   { label:'비' },
+  snow:   { label:'눈' }
+};
+var SKY_PALETTES = {
+  day: {
+    clear:  { skyA:'#8FD3F8', skyB:'#E1F6FF' },
+    cloudy: { skyA:'#B3CBDD', skyB:'#EAF2F8', cloud:'#FFFFFF', cloudOp:0.94, cloudShade:'#C9D8E5' },
+    rain:   { skyA:'#738CA1', skyB:'#B4C5D4', cloud:'#5C7087', cloudOp:0.96, cloudShade:'#4A5D73', rain:'#E3F1FF' },
+    snow:   { skyA:'#A9C4DB', skyB:'#EEF5FA', cloud:'#F7FAFD', cloudOp:0.96, cloudShade:'#C9D9E7', flake:'#FFFFFF' }
+  },
+  sunset: {
+    clear:  { skyA:'#F4976B', skyB:'#FFE2BC' },
+    cloudy: { skyA:'#C08D8E', skyB:'#F4D4C5', cloud:'#FCE6DC', cloudOp:0.92, cloudShade:'#D7ADA6' },
+    rain:   { skyA:'#7A637C', skyB:'#BE96A2', cloud:'#5E4C68', cloudOp:0.96, cloudShade:'#4B3C55', rain:'#F4E3F0' },
+    snow:   { skyA:'#B490A7', skyB:'#F1DAE2', cloud:'#F9E9EE', cloudOp:0.95, cloudShade:'#D1B2BF', flake:'#FFFFFF' }
+  },
+  night: {
+    clear:  { skyA:'#1B2654', skyB:'#3E4C86' },
+    cloudy: { skyA:'#2B3551', skyB:'#565F7B', cloud:'#7C88A3', cloudOp:0.72, cloudShade:'#5C6883' },
+    rain:   { skyA:'#182035', skyB:'#39445F', cloud:'#3F4B66', cloudOp:0.96, cloudShade:'#2E394F', rain:'#D7E6FA' },
+    snow:   { skyA:'#232E56', skyB:'#586896', cloud:'#93A0BD', cloudOp:0.70, cloudShade:'#6E7B99', flake:'#FFFFFF' }
+  }
+};
+var skyWeather = { kind:'clear', code:null, tempC:null, isDay:null, source:'clock', fetchedAt:0 };
+var skyManual = null;     /* 테스트용 수동 고정값 { time, kind, tempC, code } */
+var skyFetchTimer = null, skyFetching = false;
+
+function skyPeriodForHour(hour){
+  var h = Number(hour);
+  if (!isFinite(h)) h = new Date().getHours();
+  h = ((Math.floor(h) % 24) + 24) % 24;
+  if (h >= 6 && h <= 16) return 'day';
+  if (h >= 17 && h <= 18) return 'sunset';
+  return 'night';
+}
+function skyWeatherFromCode(code){
+  if (code === null || code === undefined || code === '' || isNaN(Number(code))) return null;
+  var c = Math.round(Number(code));
+  if (c === 0 || c === 1) return 'clear';
+  if (c === 2 || c === 3 || c === 45 || c === 48) return 'cloudy';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || (c >= 95 && c <= 99)) return 'rain';
+  return 'cloudy';
+}
+function skyNow(){
+  var base = skyWeather || { kind:'clear', code:null, tempC:null, source:'clock' };
+  var time = (skyManual && skyManual.time) ? skyManual.time : skyPeriodForHour(new Date().getHours());
+  var kind = (skyManual && skyManual.kind) ? skyManual.kind : (base.kind || 'clear');
+  var tempC = (skyManual && skyManual.tempC !== undefined) ? skyManual.tempC : base.tempC;
+  var source = skyManual ? (skyManual.source || 'manual') : (base.source || 'clock');
+  var code = (skyManual && skyManual.code !== undefined) ? skyManual.code : base.code;
+  return { time:time, kind:kind, tempC:tempC, source:source, code:code, isDay:(skyManual && skyManual.isDay !== undefined) ? skyManual.isDay : base.isDay };
+}
+function skyChipText(){
+  var st = skyNow();
+  var tm = SKY_TIME_META[st.time] || SKY_TIME_META.day;
+  var wm = SKY_WEATHER_META[st.kind] || SKY_WEATHER_META.clear;
+  var parts = [tm.emoji + ' ' + tm.label];
+  if (st.source === 'open-meteo' || st.source === 'manual') {
+    parts.push(wm.label);
+    var t = (st.tempC === null || st.tempC === undefined || st.tempC === '' || !isFinite(Number(st.tempC))) ? null : Math.round(Number(st.tempC));
+    parts.push(SKY_ANSAN.name + (t === null ? '' : ' ' + t + '°C'));
+  } else {
+    parts.push(SKY_ANSAN.name);
+  }
+  return parts.join(' · ');
+}
+function skyChipHTML(){
+  var st = skyNow();
+  return '<span class="room-sky-chip" data-sky-chip data-sky-time="' + esc(st.time) + '" data-sky-weather="' + esc(st.kind) + '" title="창밖 풍경 · 기기 시각 기준 시간대와 안산 실시간 날씨(Open-Meteo)">' + esc(skyChipText()) + '</span>';
+}
+function skyTheme(){
+  var st = skyNow();
+  var p = (SKY_PALETTES[st.time] && SKY_PALETTES[st.time][st.kind]) ? SKY_PALETTES[st.time][st.kind] : SKY_PALETTES.day.clear;
+  return { time:st.time, kind:st.kind, tempC:st.tempC, source:st.source, code:st.code,
+    skyA:p.skyA, skyB:p.skyB, cloud:p.cloud || '#FFFFFF', cloudOp:p.cloudOp || .94, cloudShade:p.cloudShade || '', rain:p.rain || '#E3F1FF', flake:p.flake || '#FFFFFF' };
+}
+function skyRng(seed){
+  var s = (seed || 1) >>> 0;
+  return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function skyCloudCluster(cx, cy, k, fill, opacity, shade){
+  var s = '<g class="wx-cloud" fill="' + fill + '" opacity="' + opacity + '">' +
+    '<ellipse cx="' + fmtNum(cx - 22*k) + '" cy="' + fmtNum(cy + 2*k) + '" rx="' + fmtNum(24*k) + '" ry="' + fmtNum(10*k) + '"/>' +
+    '<ellipse cx="' + fmtNum(cx) + '" cy="' + fmtNum(cy - 6*k) + '" rx="' + fmtNum(20*k) + '" ry="' + fmtNum(13*k) + '"/>' +
+    '<ellipse cx="' + fmtNum(cx + 22*k) + '" cy="' + fmtNum(cy + 2*k) + '" rx="' + fmtNum(22*k) + '" ry="' + fmtNum(10*k) + '"/>' +
+    '<ellipse cx="' + fmtNum(cx) + '" cy="' + fmtNum(cy + 5*k) + '" rx="' + fmtNum(34*k) + '" ry="' + fmtNum(8*k) + '"/>' +
+    '</g>';
+  if (shade) s += '<ellipse class="wx-cloud-shade" cx="' + fmtNum(cx) + '" cy="' + fmtNum(cy + 7.5*k) + '" rx="' + fmtNum(26*k) + '" ry="' + fmtNum(4*k) + '" fill="' + shade + '" opacity=".5"/>';
+  return s;
+}
+function skyMoonSVG(cx, cy, r){
+  var k = r / 15;
+  return '<circle cx="' + fmtNum(cx) + '" cy="' + fmtNum(cy) + '" r="' + fmtNum(r*1.6) + '" fill="#FFF2B8" opacity=".18"/>' +
+    '<g class="wx-moon" transform="translate(' + fmtNum(cx) + ' ' + fmtNum(cy) + ') scale(' + fmtNum(k) + ') translate(-560 -70)"><path d="M 548 56 a 17 17 0 1 0 16 30 a 14 14 0 1 1 -16 -30 z" fill="#FFE9A8"/></g>';
+}
+function skySunSVG(cx, cy, r, sunset){
+  var glow = sunset ? '#FFD2A0' : '#FFF2B8';
+  var disc = sunset ? '#FF9A5E' : '#FFE27A';
+  var ring = sunset ? '#EE7448' : '#F2C14E';
+  return '<circle class="wx-sun-glow" cx="' + fmtNum(cx) + '" cy="' + fmtNum(cy) + '" r="' + fmtNum(r*1.65) + '" fill="' + glow + '" opacity=".42"/>' +
+    '<circle class="wx-sun" cx="' + fmtNum(cx) + '" cy="' + fmtNum(cy) + '" r="' + fmtNum(r) + '" fill="' + disc + '" stroke="' + ring + '" stroke-width="' + fmtNum(Math.max(1.6, r*0.12)) + '"/>';
+}
+function skySceneBackSVG(x, y, w, h, opts){
+  opts = opts || {};
+  var th = skyTheme();
+  var time = th.time, kind = th.kind, outdoor = !!opts.outdoor;
+  var rng = skyRng(opts.seed || (Math.round(x + y + w + h) || 7));
+  var m = Math.min(w, h);
+  var areaK = Math.max(.75, Math.min(2.8, (w * h) / (148 * 112)));
+  var s = '<g class="room-sky-scene" data-sky-time="' + esc(time) + '" data-sky-weather="' + esc(kind) + '">';
+  var body = '';
+  if (time === 'day') {
+    var bfx = opts.bodyFx !== undefined ? opts.bodyFx : (outdoor ? .86 : .79);
+    var bfy = opts.bodyFy !== undefined ? opts.bodyFy : (outdoor ? .24 : .25);
+    var br = outdoor ? 34 : Math.max(9, m * (opts.bodyScale || .16));
+    body = skySunSVG(x + w * bfx, y + h * bfy, br, false);
+  } else if (time === 'sunset') {
+    var sfx = opts.bodyFx !== undefined ? opts.bodyFx : (outdoor ? .84 : .80);
+    var sfy = opts.bodyFy !== undefined ? opts.bodyFy : (outdoor ? .60 : .56);
+    var sr = outdoor ? 38 : Math.max(10, m * (opts.bodyScale || .19));
+    body = skySunSVG(x + w * sfx, y + h * sfy, sr, true);
+  } else {
+    var mfx = opts.bodyFx !== undefined ? opts.bodyFx : (outdoor ? .86 : .79);
+    var mfy = opts.bodyFy !== undefined ? opts.bodyFy : (outdoor ? .25 : .26);
+    var mr = outdoor ? 26 : Math.max(8.5, m * (opts.bodyScale || .155));
+    body = skyMoonSVG(x + w * mfx, y + h * mfy, mr);
+  }
+  /* 별 — 밤에만 (맑음은 또렷하게, 흐림·눈은 옅게) */
+  var stars = '';
+  if (time === 'night') {
+    var baseStars = kind === 'clear' ? (outdoor ? 26 : 9) : (kind === 'cloudy' ? (outdoor ? 9 : 3) : (kind === 'snow' ? (outdoor ? 8 : 3) : 0));
+    var nStars = Math.round(baseStars * Math.min(1.5, areaK));
+    for (var i = 0; i < nStars; i++) {
+      var sx = x + w * (.07 + rng() * .86);
+      var sy = y + h * (.08 + rng() * .62);
+      var srad = (rng() < .28 ? 1.9 : 1.3) * Math.max(.8, Math.min(1.5, m / 112));
+      stars += '<circle class="wx-star tw" cx="' + fmtNum(sx) + '" cy="' + fmtNum(sy) + '" r="' + fmtNum(srad) + '" fill="#FFF6CC" style="animation-delay:-' + fmtNum(rng() * 3) + 's"/>';
+    }
+  }
+  /* 해·달은 맑음·흐림에서 보이고, 비·눈에서는 구름 뒤로 숨어요 */
+  if (kind === 'clear' || kind === 'cloudy') s += '<g class="wx-body" opacity="' + (kind === 'cloudy' ? '.75' : '1') + '">' + body + '</g>';
+  if (stars) s += '<g class="wx-stars">' + stars + '</g>';
+  /* 구름 — 흐림은 뭉게구름, 비는 먹구름, 눈은 옅은 눈구름 */
+  var clouds = '';
+  var kBase = outdoor ? 1.5 : Math.max(.62, m / 112);
+  if (kind === 'cloudy') {
+    clouds += skyCloudCluster(x + w * .27, y + h * .30, kBase, th.cloud, th.cloudOp, th.cloudShade);
+    clouds += skyCloudCluster(x + w * .66, y + h * .52, kBase * .78, th.cloud, th.cloudOp, th.cloudShade);
+    if (outdoor) clouds += skyCloudCluster(x + w * .90, y + h * .30, kBase * .6, th.cloud, th.cloudOp, th.cloudShade);
+  } else if (kind === 'rain') {
+    clouds += skyCloudCluster(x + w * .20, y + h * .17, kBase * 1.15, th.cloud, th.cloudOp, th.cloudShade);
+    clouds += skyCloudCluster(x + w * .52, y + h * .15, kBase * 1.25, th.cloud, th.cloudOp, th.cloudShade);
+    clouds += skyCloudCluster(x + w * .84, y + h * .19, kBase * 1.1, th.cloud, th.cloudOp, th.cloudShade);
+    if (outdoor) {
+      clouds += skyCloudCluster(x + w * .36, y + h * .26, kBase, th.cloud, th.cloudOp, th.cloudShade);
+      clouds += skyCloudCluster(x + w * .70, y + h * .25, kBase, th.cloud, th.cloudOp, th.cloudShade);
+    }
+  } else if (kind === 'snow') {
+    clouds += skyCloudCluster(x + w * .28, y + h * .20, kBase * .95, th.cloud, th.cloudOp, th.cloudShade);
+    clouds += skyCloudCluster(x + w * .68, y + h * .27, kBase * .80, th.cloud, th.cloudOp, th.cloudShade);
+    if (outdoor) clouds += skyCloudCluster(x + w * .50, y + h * .14, kBase * .85, th.cloud, th.cloudOp, th.cloudShade);
+  }
+  if (clouds) s += '<g class="wx-clouds">' + clouds + '</g>';
+  /* 천둥번개(95~99) — 작은 번쩍임 */
+  var codeNum = (th.code === null || th.code === undefined || th.code === '') ? NaN : Number(th.code);
+  if (kind === 'rain' && isFinite(codeNum) && codeNum >= 95) {
+    var bx = x + w * (opts.boltFx !== undefined ? opts.boltFx : .30);
+    var by = y + h * .42;
+    var bs = Math.max(.45, Math.min(1.4, m / 112)) * (outdoor ? .8 : 1);
+    s += '<g class="wx-bolt" transform="translate(' + fmtNum(bx) + ' ' + fmtNum(by) + ') scale(' + fmtNum(bs) + ')"><path d="M 4 -16 L -6 1 L 1 1 L -3 16 L 9 -3 L 2 -3 Z" fill="#FFE066" stroke="#F2B33C" stroke-width="1.4" stroke-linejoin="round"/></g>';
+  }
+  s += '</g>';
+  return s;
+}
+function skyScenePrecipSVG(x, y, w, h, opts){
+  opts = opts || {};
+  var th = skyTheme();
+  if (th.kind !== 'rain' && th.kind !== 'snow') return '';
+  var rng = skyRng((opts.seed || 7) + 99);
+  var outdoor = !!opts.outdoor;
+  var n = Math.max(outdoor ? 34 : 10, Math.min(outdoor ? 64 : 34, Math.round((w * h) / (outdoor ? 1800 : 620))));
+  var s = '<g class="room-sky-precip" data-sky-time="' + esc(th.time) + '" data-sky-weather="' + esc(th.kind) + '">';
+  for (var i = 0; i < n; i++) {
+    var fx = .04 + rng() * .94;
+    var fy = .04 + rng() * .92;
+    var px = x + w * fx, py = y + h * fy;
+    var delay = rng() * 2.4, dur = 0.85 + rng() * 0.5;
+    if (th.kind === 'rain') {
+      var len = 6.5 + rng() * 6;
+      s += '<line class="wx-drop" x1="' + fmtNum(px) + '" y1="' + fmtNum(py) + '" x2="' + fmtNum(px - len * .36) + '" y2="' + fmtNum(py + len) + '" stroke="' + th.rain + '" stroke-width="1.7" stroke-linecap="round" opacity=".85" style="animation-delay:-' + fmtNum(delay) + 's;animation-duration:' + fmtNum(dur) + 's"/>';
+    } else {
+      var rr = 1.1 + rng() * 1.3;
+      s += '<circle class="wx-flake" cx="' + fmtNum(px) + '" cy="' + fmtNum(py) + '" r="' + fmtNum(rr) + '" fill="#FFFFFF" stroke="#C9DBEA" stroke-width=".45" opacity=".95" style="animation-delay:-' + fmtNum(delay * 2) + 's;animation-duration:' + fmtNum(2.8 + rng() * 2.4) + 's"/>';
+    }
+  }
+  s += '</g>';
+  return s;
+}
+function skySceneSVG(x, y, w, h, opts){
+  return skySceneBackSVG(x, y, w, h, opts) + skyScenePrecipSVG(x, y, w, h, opts);
+}
+function skyRefreshRoomDOM(){
+  if (typeof document === 'undefined' || !document.querySelector) return;
+  var st = skyNow();
+  var chips = document.querySelectorAll('[data-sky-chip]');
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].setAttribute('data-sky-time', st.time);
+    chips[i].setAttribute('data-sky-weather', st.kind);
+    chips[i].textContent = skyChipText();
+  }
+  if (typeof dragState !== 'undefined' && dragState) return; /* 끄는 중에는 다음 렌더에서 */
+  var stage = document.querySelector('.room-stage');
+  if (!stage) return;
+  var oldSvg = stage.querySelector('svg.room-svg');
+  if (!oldSvg) return;
+  var tmp = document.createElement('div');
+  tmp.innerHTML = buildRoomSVG();
+  var newSvg = tmp.querySelector('svg.room-svg');
+  if (newSvg && oldSvg.parentNode) oldSvg.parentNode.replaceChild(newSvg, oldSvg);
+}
+function skyFetchWeather(){
+  if (skyFetching || typeof fetch !== 'function') return;
+  skyFetching = true;
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var to = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 8000) : null;
+  var req = { method:'GET', cache:'no-store', credentials:'omit' };
+  if (ctrl) req.signal = ctrl.signal;
+  fetch(SKY_API_URL, req)
+    .then(function(r){ return (r && r.ok) ? r.json() : null; })
+    .then(function(j){
+      skyFetching = false; if (to) clearTimeout(to);
+      var cur = j && j.current; if (!cur) return;
+      var kind = skyWeatherFromCode(cur.weather_code) || 'clear';
+      var temp = (typeof cur.temperature_2m === 'number' && isFinite(cur.temperature_2m)) ? cur.temperature_2m : null;
+      var isDay = (cur.is_day === 0 ? 0 : (cur.is_day === 1 ? 1 : null));
+      skyWeather = { kind:kind, code:cur.weather_code, tempC:temp, isDay:isDay, source:'open-meteo', fetchedAt:Date.now() };
+      skyRefreshRoomDOM();
+    })
+    .catch(function(){ skyFetching = false; if (to) clearTimeout(to); /* 오프라인/실패 → 기기 시각 기준 시간대로 조용히 폴백 */ });
+}
+function startSkyWeather(){
+  if (skyFetchTimer) { clearInterval(skyFetchTimer); skyFetchTimer = null; }
+  skyFetchWeather();
+  skyFetchTimer = setInterval(skyFetchWeather, SKY_REFRESH_MS);
+}
+function setSkyManual(v){ skyManual = v || null; skyRefreshRoomDOM(); }
+
 function wallArtSVG(wp){
   var s = '', i, x, y;
   if (wp === 'wp_basic') {
@@ -4849,33 +5144,8 @@ function windowSVG(wp){
   var s = '<g>';
   s += '<rect x="420" y="28" width="176" height="148" rx="18" fill="#FFF8EC" stroke="' + w.frame + '" stroke-width="5"/>';
   s += '<rect x="434" y="42" width="148" height="112" rx="10" fill="url(#sky-' + wp + ')"/>';
-  s += '<g clip-path="url(#clip-' + wp + ')">';
-  if (wp === 'wp_basic') {
-    s += '<circle cx="552" cy="64" r="22" fill="#FFE7A0" opacity=".45"/><circle cx="552" cy="64" r="14" fill="#FFD45C"/>';
-    s += '<g fill="#FFFFFF" opacity=".92"><ellipse cx="470" cy="88" rx="22" ry="10"/><ellipse cx="488" cy="79" rx="17" ry="12"/><ellipse cx="506" cy="90" rx="19" ry="9"/></g>';
-    s += '<g fill="#FFFFFF" opacity=".8"><ellipse cx="462" cy="132" rx="17" ry="8"/><ellipse cx="477" cy="125" rx="13" ry="9"/><ellipse cx="491" cy="133" rx="14" ry="7"/></g>';
-    s += '<path d="M 448 104 q 6 -6 12 0 q 6 -6 12 0" fill="none" stroke="#7FA9C9" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
-  } else if (wp === 'wp_spring') {
-    s += '<circle cx="550" cy="62" r="12" fill="#FFD9C2" opacity=".9"/>';
-    s += '<path d="M 434 158 Q 484 118 530 146 T 582 136 L 582 158 Z" fill="#B9DFA9"/>';
-    s += '<path d="M 434 158 Q 490 132 540 152 T 582 148 L 582 158 Z" fill="#9ACB8A"/>';
-    for (var i = 0; i < 9; i++) {
-      var bx = 448 + (i * 29) % 122, by = 58 + (i * 17) % 60;
-      s += '<circle cx="' + bx + '" cy="' + by + '" r="3.2" fill="#FFB3C6"/><circle cx="' + (bx+3) + '" cy="' + (by+3) + '" r="2.6" fill="#FFDDE6"/>';
-    }
-    s += '<path d="M 558 86 q 6 -6 12 0 M 566 86 q 6 -6 12 0" fill="none" stroke="#7E9B78" stroke-width="2" stroke-linecap="round"/>';
-  } else if (wp === 'wp_night') {
-    s += '<circle cx="552" cy="70" r="26" fill="#FFF2B8" opacity=".16"/>';
-    s += '<path d="M 548 56 a 17 17 0 1 0 16 30 a 14 14 0 1 1 -16 -30 z" fill="#FFE9A8"/>';
-    var ws = [[452,60],[476,54],[498,76],[452,100],[482,118],[512,92],[470,136],[540,112],[566,140],[520,134]];
-    for (var k = 0; k < ws.length; k++) s += '<circle cx="' + ws[k][0] + '" cy="' + ws[k][1] + '" r="' + (k % 2 ? 1.6 : 2.2) + '" fill="#FFF6CC"/>';
-    s += '<path d="M 560 126 q 8 -10 16 0 q -8 12 -16 0 z" fill="#A9B6E8" opacity=".65"/>';
-  } else if (wp === 'wp_strawberry') {
-    s += '<g fill="#FFFFFF" opacity=".9"><ellipse cx="472" cy="78" rx="22" ry="10"/><ellipse cx="490" cy="70" rx="16" ry="12"/><ellipse cx="507" cy="80" rx="18" ry="9"/></g>';
-    s += '<g fill="#F58AA4" opacity=".85"><path d="M 470 118 c -6 -8 -18 0 -6 12 l 6 6 l 6 -6 c 12 -12 0 -20 -6 -12 z"/><path d="M 548 104 c -5 -7 -15 0 -5 10 l 5 5 l 5 -5 c 10 -10 0 -17 -5 -10 z" opacity=".7"/><path d="M 522 134 c -4 -6 -12 0 -4 8 l 4 4 l 4 -4 c 8 -8 0 -14 -4 -8 z" opacity=".6"/></g>';
-    s += '<circle cx="456" cy="58" r="3" fill="#FFFFFF"/><circle cx="540" cy="128" r="3" fill="#FFFFFF"/><circle cx="566" cy="56" r="2.4" fill="#FFFFFF"/>';
-  }
-  s += '</g>';
+  /* 창밖 풍경 — 기기 시각(낮·노을·밤)과 안산 실시간 날씨(맑음·흐림·비·눈)에 맞춰 바뀌어요 */
+  s += '<g clip-path="url(#clip-' + wp + ')">' + skySceneSVG(434, 42, 148, 112, { seed: 11 }) + '</g>';
   s += '<rect x="503" y="42" width="9" height="112" fill="#FFF8EC"/><rect x="434" y="94" width="148" height="8" fill="#FFF8EC"/>';
   s += '<rect x="434" y="42" width="148" height="112" rx="10" fill="none" stroke="' + w.frame + '" stroke-width="3" opacity=".55"/>';
   s += '<rect x="414" y="168" width="188" height="13" rx="5" fill="#EBD2AA" stroke="' + w.frame + '" stroke-width="2"/>';
@@ -5185,6 +5455,98 @@ var OUTFIT_CLOTHES = {
 };
 function outfitClothesSVG(art){ return (OUTFIT_CLOTHES[art] ? OUTFIT_CLOTHES[art]() : ''); }
 
+/* =========================================================================
+   💇‍♀️ 서우 헤어스타일 (6종 + 기본 머리) — 120×160 꼬마 서우 좌표계
+   - seowooHairBackSVG(hair): 얼굴·몸 뒤에 깔리는 뒷머리
+   - seowooHairFrontSVG(hair): 얼굴 위 앞머리·옆머리·묶은 머리 장식
+   ========================================================================= */
+var HAIR_COLOR = '#96613C', HAIR_EDGE = '#6E4226', HAIR_HI = '#B07A52';
+var HAIR_TIE = '#F27A8A', HAIR_TIE_EDGE = '#C94F63', HAIR_TIE_HI = '#FFD3DA';
+
+function seowooHairBackSVG(hair){
+  var H = HAIR_COLOR, E = HAIR_EDGE, s = '';
+  if (hair === 'hair_bob') {
+    /* 찰랑 단발머리 — 턱선 아래로 둥글게 감싸며 끝이 살짝 안으로 말려요 */
+    s = '<path d="M 60 25 C 89 25 108 42 108 68 C 108 88 104 103 96 112 C 90 118 79 115 79 105 L 41 105 C 41 115 30 118 24 112 C 16 103 12 88 12 68 C 12 42 31 25 60 25 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  } else if (hair === 'hair_long') {
+    /* 긴 생머리 — 등 뒤로 길게 흐르는 머리 */
+    s = '<path d="M 60 25 C 90 25 108 42 108 68 C 108 90 113 118 110 146 C 109 155 96 156 94 146 C 92 130 90 112 86 100 L 34 100 C 30 112 28 130 26 146 C 24 156 11 155 10 146 C 7 118 12 90 12 68 C 12 42 30 25 60 25 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  } else if (hair === 'hair_ponytail') {
+    /* 발랄 포니테일 — 한쪽 위로 높이 묶어 밖으로 휘어지는 꼬리 */
+    s = '<path d="M 60 28 C 86 28 103 43 102 68 C 101 82 95 92 86 100 L 34 100 C 25 92 19 82 18 68 C 17 43 34 28 60 28 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M 88 33 C 102 21 118 29 118 48 C 118 67 114 85 104 99 C 99 106 90 103 92 94 C 98 82 101 68 99 54 C 97 46 92 44 87 42 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M 105 43 C 110 54 110 70 104 85" fill="none" stroke="' + HAIR_HI + '" stroke-width="2" stroke-linecap="round" opacity=".75"/>';
+  } else if (hair === 'hair_braid') {
+    /* 양갈래 뚝은 머리 — 뒤통수 머리는 단정하게 모아요 */
+    s = '<path d="M 60 28 C 86 28 103 43 102 68 C 101 82 95 92 86 100 L 34 100 C 25 92 19 82 18 68 C 17 43 34 28 60 28 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  } else if (hair === 'hair_bun') {
+    /* 귀여운 당고머리 — 위로 올려 묶은 뒤통수 */
+    s = '<path d="M 60 30 C 86 30 104 44 103 68 C 102 84 95 94 86 100 L 34 100 C 25 94 18 84 17 68 C 16 44 34 30 60 30 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  } else if (hair === 'hair_wave') {
+    /* 풍성 웨이브 머리 — 물결치는 큰 뒷머리 */
+    s = '<path d="M 60 22 C 92 22 112 40 112 67 C 112 78 118 86 114 96 C 110 106 118 115 112 125 C 108 133 116 139 108 145 C 101 150 92 145 93 136 C 94 128 88 122 90 112 L 30 112 C 32 122 26 128 27 136 C 28 145 19 150 12 145 C 4 139 12 133 8 125 C 2 115 10 106 6 96 C 2 86 8 78 8 67 C 8 40 28 22 60 22 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M 12 72 C 10 84 15 92 11 104 M 17 113 C 15 123 21 129 19 137 M 108 72 C 110 84 105 92 109 104 M 103 113 C 105 123 99 129 101 137" fill="none" stroke="' + HAIR_HI + '" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
+  } else {
+    /* 기본 머리 (null) — 갈색 짧은 양갈래 */
+    s = '<path d="M 60 30 C 87 30 105 44 104 68 C 103 84 96 94 86 100 L 34 100 C 24 94 17 84 16 68 C 15 44 33 30 60 30 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6"/>';
+  }
+  return '<g class="seowoo-hair seowoo-hair-back" data-hair="' + (hair || 'default') + '">' + s + '</g>';
+}
+
+function seowooHairFrontSVG(hair){
+  var H = HAIR_COLOR, E = HAIR_EDGE, s = '';
+  /* 지그재그 앞머리 (모든 헤어스타일 공통) */
+  var bangs = '<path d="M 19 66 C 16 43 35 27 60 27 C 85 27 104 43 101 66 C 97 58 92 54 87 53 L 81 64 L 75 51 L 68 62 L 60 48 L 52 62 L 45 51 L 39 64 L 33 53 C 28 54 23 59 19 66 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  var sideDefault = '<path d="M 19 65 C 14 72 15 81 21 88 C 23 80 24 73 27 66 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<path d="M 101 65 C 106 72 105 81 99 88 C 97 80 96 73 93 66 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  if (hair === 'hair_bob') {
+    /* 볼 옆에서 턱선까지 찰랑거리는 단발 옆머리 (끝이 안쪽으로 말림) */
+    s = bangs +
+      '<path d="M 19 64 C 12 74 12 92 17 102 C 20 108 27 110 31 105 C 26 99 24 90 26 81 C 27 74 25 68 23 64 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M 101 64 C 108 74 108 92 103 102 C 100 108 93 110 89 105 C 94 99 96 90 94 81 C 93 74 95 68 97 64 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M 35 38 Q 42 32 51 30 M 72 32 Q 79 34 84 39" fill="none" stroke="' + HAIR_HI + '" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
+  } else if (hair === 'hair_long') {
+    /* 어깨 앞으로 길게 흐르는 생머리 앞머리 가닥 */
+    s = bangs +
+      '<path d="M 19 64 C 13 76 12 100 14 122 C 15 132 16 139 19 142 C 22 143 27 140 26 133 C 23 120 24 102 26 86 C 27 76 25 68 23 64 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M 101 64 C 107 76 108 100 106 122 C 105 132 104 139 101 142 C 98 143 93 140 94 133 C 97 120 96 102 94 86 C 93 76 95 68 97 64 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M 20 86 C 18 102 18 120 20 135 M 100 86 C 102 102 102 120 100 135" fill="none" stroke="' + HAIR_HI + '" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>';
+  } else if (hair === 'hair_ponytail') {
+    /* 한쪽 위로 묶은 자리에 연분홍 머리끈 */
+    s = bangs + sideDefault +
+      '<ellipse cx="96" cy="39" rx="5.6" ry="3.7" transform="rotate(-32 96 39)" fill="' + HAIR_TIE + '" stroke="' + HAIR_TIE_EDGE + '" stroke-width="1.8"/>' +
+      '<path d="M 93.6 37 Q 96 38.6 97.6 41.4" fill="none" stroke="' + HAIR_TIE_HI + '" stroke-width="1.2" stroke-linecap="round"/>';
+  } else if (hair === 'hair_braid') {
+    /* 양쪽으로 뚝은 두 갈래 머리 (머리끈 + 끝 머리카락) */
+    var braid = '<ellipse cx="26.6" cy="89" rx="7" ry="5.2" transform="rotate(32 26.6 89)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<ellipse cx="24" cy="97.4" rx="6.6" ry="5" transform="rotate(-28 24 97.4)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<ellipse cx="22.4" cy="105.8" rx="6.2" ry="4.7" transform="rotate(32 22.4 105.8)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<ellipse cx="21.6" cy="113.8" rx="5.8" ry="4.4" transform="rotate(-28 21.6 113.8)" fill="' + H + '" stroke="' + E + '" stroke-width="2.2"/>' +
+      '<path d="M 17.6 120 Q 15.6 127 20 132 Q 24.4 127 24 120 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<ellipse cx="20.8" cy="118.8" rx="4.9" ry="2.7" fill="' + HAIR_TIE + '" stroke="' + HAIR_TIE_EDGE + '" stroke-width="1.6"/>';
+    s = bangs + sideDefault + braid + '<g transform="translate(120,0) scale(-1,1)">' + braid + '</g>';
+  } else if (hair === 'hair_bun') {
+    /* 머리 위 동그란 당고 + 연분홍 머리끈 */
+    s = bangs + sideDefault +
+      '<circle cx="60" cy="14" r="12.6" fill="' + H + '" stroke="' + E + '" stroke-width="2.6"/>' +
+      '<path d="M 52 15 Q 58 8 66 12.6" fill="none" stroke="' + HAIR_HI + '" stroke-width="2" stroke-linecap="round" opacity=".8"/>' +
+      '<ellipse cx="60" cy="27" rx="10.6" ry="4.4" fill="' + HAIR_TIE + '" stroke="' + HAIR_TIE_EDGE + '" stroke-width="1.8"/>' +
+      '<path d="M 54 26.4 Q 60 28.6 66 26.4" fill="none" stroke="' + HAIR_TIE_HI + '" stroke-width="1.2" stroke-linecap="round"/>';
+  } else if (hair === 'hair_wave') {
+    /* 물결치는 풍성한 옆머리 */
+    s = bangs +
+      '<path d="M 19 64 C 11 74 15 84 11 94 C 8 102 14 109 12 117 C 11 123 17 127 22 123 C 26 119 24 113 22 108 C 19 100 23 92 23 84 C 23 77 24 70 23 64 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M 101 64 C 109 74 105 84 109 94 C 112 102 106 109 108 117 C 109 123 103 127 98 123 C 94 119 96 113 98 108 C 101 100 97 92 97 84 C 97 77 96 70 97 64 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M 34 38 Q 43 31 54 30 M 66 30 Q 78 32 86 40 M 16 76 C 13 84 16 92 13 100 M 104 76 C 107 84 104 92 107 100" fill="none" stroke="' + HAIR_HI + '" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
+  } else {
+    /* 기본 머리 — 짧은 양갈래 삼각형 */
+    s = bangs + sideDefault +
+      '<path d="M 16 24 L 2 39 L 30 41 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M 104 24 L 118 39 L 90 41 Z" fill="' + H + '" stroke="' + E + '" stroke-width="2.6" stroke-linejoin="round"/>';
+  }
+  return '<g class="seowoo-hair seowoo-hair-front" data-hair="' + (hair || 'default') + '">' + s + '</g>';
+}
+
 /* 꼬마 서우 몸 그리기(가로 0..120 × 세로 0..160) — outfitArt 가 있으면 기본옷 대신 그 옷을 입혀요.
    opts.noAcc = true 면 액세서리·상점 상태를 읽지 않아요(그림 도감 썸네일 만들 때) */
 function seowooBodySVG(outfitArt, opts){
@@ -5193,9 +5555,11 @@ function seowooBodySVG(outfitArt, opts){
   var ribbon = !opts.noAcc && worn('acc_ribbon'), glasses = !opts.noAcc && worn('acc_glasses'), crown = !opts.noAcc && worn('acc_crown'),
       scarf = !opts.noAcc && worn('acc_scarf'), rudolph = !opts.noAcc && worn('acc_rudolph');
   var hasOutfit = !!outfitArt;
+  /* 💇‍♀️ 헤어스타일 — opts.hair 가 주어지면 그 머리, 아니면 state.hair(currentHairArt) */
+  var hairArt = (opts.hair !== undefined) ? (opts.hair || '') : currentHairArt();
   var s = '';
-  /* 뒤통수 머리 */
-  s += '<path d="M 60 30 C 87 30 105 44 104 68 C 103 84 96 94 86 100 L 34 100 C 24 94 17 84 16 68 C 15 44 33 30 60 30 Z" fill="#96613C" stroke="#6E4226" stroke-width="2.6"/>';
+  /* 뒤통수 머리 (헤어스타일별) */
+  s += seowooHairBackSVG(hairArt);
   /* 짧은 다리 */
   s += '<rect x="46" y="136" width="11" height="18" rx="5.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
   s += '<rect x="63" y="136" width="11" height="18" rx="5.5" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.2"/>';
@@ -5225,14 +5589,8 @@ function seowooBodySVG(outfitArt, opts){
   }
   /* 얼굴 — 가로로 넓고 아래쪽 볼이 통통하게 퍼진 둥근 콩떡/호빵 모양 */
   s += '<path d="M 60 42 C 81 42 96 52 99 68 C 103 86 88 103 60 103 C 32 103 17 86 21 68 C 24 52 39 42 60 42 Z" fill="#FDE6D4" stroke="#D7A986" stroke-width="2.6"/>';
-  /* 지그재그 앞머리 */
-  s += '<path d="M 19 66 C 16 43 35 27 60 27 C 85 27 104 43 101 66 C 97 58 92 54 87 53 L 81 64 L 75 51 L 68 62 L 60 48 L 52 62 L 45 51 L 39 64 L 33 53 C 28 54 23 59 19 66 Z" fill="#96613C" stroke="#6E4226" stroke-width="2.6" stroke-linejoin="round"/>';
-  /* 옆머리 — 턱 아래로 길게 내려오지 않고 볼 위쪽에서 얼굴 윤곽을 따라 멈춤 */
-  s += '<path d="M 19 65 C 14 72 15 81 21 88 C 23 80 24 73 27 66 Z" fill="#96613C" stroke="#6E4226" stroke-width="2.4" stroke-linejoin="round"/>';
-  s += '<path d="M 101 65 C 106 72 105 81 99 88 C 97 80 96 73 93 66 Z" fill="#96613C" stroke="#6E4226" stroke-width="2.4" stroke-linejoin="round"/>';
-  /* 양갈래 삼각형은 머리 카락 위에 그려서 접힌 선이 또렷하게 보이게 */
-  s += '<path d="M 16 24 L 2 39 L 30 41 Z" fill="#96613C" stroke="#6E4226" stroke-width="2.6" stroke-linejoin="round"/>';
-  s += '<path d="M 104 24 L 118 39 L 90 41 Z" fill="#96613C" stroke="#6E4226" stroke-width="2.6" stroke-linejoin="round"/>';
+  /* 앞머리·옆머리·묶은 머리 (헤어스타일별) */
+  s += seowooHairFrontSVG(hairArt);
   /* 점 눈 두 개 (작고 동그란 깔끔한 점, 넓게 벌어짐) */
   s += '<circle cx="42" cy="79" r="4.4" fill="#3B2618"/><circle cx="78" cy="79" r="4.4" fill="#3B2618"/>';
   /* 작은 v/ω 입 (코 없음) */
@@ -5274,38 +5632,61 @@ function seowooSVG(){
   return '<g transform="translate(272,214)"><g class="bob">' + seowooBodySVG(currentOutfitArt(), {}) + '</g></g>';
 }
 
-/* --- 사탕이: 하얀색 미니말티즈 --- */
+/* --- 사탕이: 하얀색 미니말티즈 (정면 · 양갈래 귀털) --- */
 function satangSVG(){
-  var s = '<g transform="translate(432,360)">';
-  s += '<ellipse cx="56" cy="44" rx="46" ry="7" fill="rgba(80,60,40,.14)"/>';
-  /* 복슬복슬 꼬리 */
-  s += '<path d="M 90 21 q 15 -13 17 0 q 3 11 -8 12 q -6 1 -8 -4 z" fill="#FFFFFF" stroke="#C3CDD8" stroke-width="2.2" stroke-linejoin="round"/>';
-  s += '<path d="M 94 21 q 6 -5 8 0" fill="none" stroke="#DCE4EC" stroke-width="2" stroke-linecap="round"/>';
-  /* 몸통 (흰 털, 살짝 크림빛 그림자) */
-  s += '<ellipse cx="55" cy="29" rx="41" ry="18" fill="#FFFFFF" stroke="#C3CDD8" stroke-width="2.5"/>';
-  s += '<ellipse cx="64" cy="36" rx="26" ry="7.5" fill="#F3EEE5" opacity=".85"/>';
-  s += '<path d="M 40 13 q 4 -5 9 -2 M 52 11 q 4 -4 8 -1 M 66 12 q 4 -4 8 -1" fill="none" stroke="#DCE4EC" stroke-width="2" stroke-linecap="round"/>';
-  /* 다리 발톱 */
-  s += '<ellipse cx="36" cy="43" rx="9.5" ry="4.8" fill="#FFFFFF" stroke="#C3CDD8" stroke-width="2"/>';
-  s += '<ellipse cx="66" cy="43" rx="9.5" ry="4.8" fill="#FFFFFF" stroke="#C3CDD8" stroke-width="2"/>';
-  s += '<path d="M 32 44 l 1 2 M 36 44.5 l 0 2 M 40 44 l -1 2" stroke="#C3CDD8" stroke-width="1.4" stroke-linecap="round"/>';
-  /* 머리 */
-  s += '<circle cx="22" cy="21" r="17" fill="#FFFFFF" stroke="#C3CDD8" stroke-width="2.5"/>';
-  /* 늘어진 귀 (크림빛) */
-  s += '<ellipse cx="7.5" cy="25" rx="6.5" ry="10.5" transform="rotate(-18 7.5 25)" fill="#F3EEE5" stroke="#C3CDD8" stroke-width="2"/>';
-  s += '<ellipse cx="35" cy="16" rx="6" ry="9.5" transform="rotate(22 35 16)" fill="#F3EEE5" stroke="#C3CDD8" stroke-width="2"/>';
-  /* 머리 위 복슬 털 */
-  s += '<path d="M 13 7 q 3 -6 7 -2 q 3 -5 7 -1 q 4 -3 6 3" fill="#FFFFFF" stroke="#C3CDD8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-  /* 검은 눈 · 코 · 입 · 분홍 혀 */
-  s += '<circle cx="15.5" cy="19.5" r="2.7" fill="#2F2A26"/><circle cx="28.5" cy="19.5" r="2.7" fill="#2F2A26"/>';
-  s += '<circle cx="16.5" cy="18.5" r=".9" fill="#FFFFFF"/><circle cx="29.5" cy="18.5" r=".9" fill="#FFFFFF"/>';
-  s += '<ellipse cx="22" cy="25" rx="3.3" ry="2.5" fill="#2F2A26"/>';
-  s += '<path d="M 22 27.5 q -3 4 -6 2 M 22 27.5 q 3 4 6 2" stroke="#5B4A3E" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
-  s += '<path d="M 20 30.5 q 2 4.5 4 0 z" fill="#F58AA4" stroke="#D9657F" stroke-width="1" stroke-linejoin="round"/>';
-  s += '<ellipse cx="10" cy="27" rx="3.5" ry="2.5" fill="#F6B0B0" opacity=".55"/>';
-  /* 목걸이 & 이름표 */
-  s += '<path d="M 30 32 Q 37 38 45 32" stroke="#E4574F" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="37.5" cy="37.5" r="2.6" fill="#FFD45E" stroke="#D99A1F" stroke-width="1"/>';
-  s += '<text x="58" y="57" text-anchor="middle" font-size="11.5" font-weight="900" fill="#8C6A4A">사탕이</text>';
+  var S1 = '#7C8DA3';   /* 부드러운 슬레이트 윤곽선 */
+  var S2 = '#D5DEE9';   /* 옅은 털결 · 안쪽 선 */
+  var s = '<g transform="translate(436,314)">';
+  /* 바닥 그림자 */
+  s += '<ellipse cx="50" cy="88.4" rx="28.5" ry="3.8" fill="rgba(60,80,110,.14)"/>';
+  /* 양갈래 귀털 — 왼쪽을 그리고 좌우 반전 */
+  var tail =
+    '<path d="M 17.8 29.6 C 13 26.6 6.2 27.8 2.6 32.8 C -1 38 -0.4 45.4 3 49.6 C 5.8 53 10.6 53.6 13.8 51 C 11.2 51 9.2 49 9.8 45.8 C 12.2 49.2 16.4 49 18.6 45.8 C 21 42.2 21.2 35.4 19.4 31.8 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M 7.2 34.4 C 4.4 38 4 42.6 5.8 46.4 M 12.6 33.4 C 9.6 37.4 9.2 42.2 11 46 M 16 36.4 C 14.4 39.2 14.4 42 15.8 44.2" fill="none" stroke="' + S2 + '" stroke-width="1.7" stroke-linecap="round"/>';
+  s += '<g>' + tail + '</g>';
+  s += '<g transform="translate(100,0) scale(-1,1)">' + tail + '</g>';
+  /* 복슬 늘어진 귀 — 머리 뒤쪽에 */
+  var ear =
+    '<path d="M 28.6 7.4 C 21.8 9.4 16.4 15.6 14.2 23.4 C 13 27.4 13.4 30.8 15.4 32.8 C 17.6 34.9 21 34.4 22.8 31.8 C 23.6 28.2 23.6 22.8 25.6 18.2 C 26.8 14.8 28.8 11.6 31.4 9.4 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M 21.6 16.4 C 18.6 20.2 17.4 25 18.2 29.2" fill="none" stroke="' + S2 + '" stroke-width="1.7" stroke-linecap="round"/>';
+  s += ear + '<g transform="translate(100,0) scale(-1,1)">' + ear + '</g>';
+  /* 복슬복슬 몸통 + 나란히 선 앞다리 두 개 */
+  s += '<path d="M 35 41.5 C 28.4 44.5 25 52.4 25.2 61 C 25.4 69.4 28 76.4 32.2 82.8 C 34.2 86.4 38.6 88.6 42.6 87.8 C 46.2 87 48.4 84.2 49.2 80.6 L 50 77.6 L 50.8 80.6 C 51.6 84.2 53.8 87 57.4 87.8 C 61.4 88.6 65.8 86.4 67.8 82.8 C 72 76.4 74.6 69.4 74.8 61 C 75 52.4 71.6 44.5 65 41.5 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  /* 몸통 털결 · 턱 아래 옅은 크림 그림자 */
+  s += '<path d="M 36.4 47.2 Q 50 54.4 63.6 47.2 Q 58.8 52.8 50 53.6 Q 41.2 52.8 36.4 47.2 Z" fill="#F3EEE5" opacity=".95"/>';
+  s += '<path d="M 32.8 61.4 q 2.6 3 5.4 .8 M 43.2 63.6 q 2.8 3 5.6 .6 M 57.6 61.8 q 2.6 3 5.2 .8 M 36.6 73 q 2.4 2.8 5 .6 M 55 73.6 q 2.4 2.8 5 .6 M 30.4 71.6 q 2 2.6 4.4 .8 M 64.4 69.8 q 2 2.6 4.4 .8 M 46 78.6 q 2.2 2.4 4.4 .4 M 62.8 79 q 2 2 4 -.2" fill="none" stroke="' + S2 + '" stroke-width="1.7" stroke-linecap="round"/>';
+  /* 앞다리 사이 홈 · 발가락 결 */
+  s += '<path d="M 50 78.8 L 50 82.6" stroke="#B6C3D3" stroke-width="1.8" stroke-linecap="round"/>';
+  s += '<path d="M 38.6 87 l 1 1.8 M 42.4 87.6 l .2 1.8 M 58 87.6 l .6 1.8 M 61.6 87 l 1 1.8" stroke="#B6C3D3" stroke-width="1.4" stroke-linecap="round"/>';
+  /* 복슬한 둥근 머리 */
+  s += '<path d="M 50 3.6 C 60 3 68.4 6 73.4 12 C 78.4 17.8 79.4 25 76.8 32 C 74.6 40.6 66.8 47.4 57.4 49.2 C 53.4 49.9 46.6 49.9 42.6 49.2 C 33.2 47.4 25.4 40.6 22.8 32 C 20.6 24.8 21.6 17.8 26.6 12 C 31.6 6 40 3 50 3.6 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  /* 머리 위 복슬 털 뭉치 */
+  s += '<path d="M 42.8 5.4 Q 44.6 1.4 47.8 3.2 Q 50.2 -0.6 53.4 2.8 Q 56.6 .8 58.4 5.2 Q 50.6 4 42.8 5.4 Z" fill="#FFFFFF" stroke="' + S1 + '" stroke-width="2.1" stroke-linejoin="round"/>';
+  /* 이마 털결 */
+  s += '<path d="M 35.6 11.4 q 2.8 -3.2 6.2 -2.4 M 44.4 7.2 q 3 -2 6 -1 M 53.6 6.4 q 3.4 -1.8 6.4 .4 M 61.6 8.6 q 2.8 .4 4.8 2.6" fill="none" stroke="' + S2 + '" stroke-width="1.6" stroke-linecap="round"/>';
+  s += '<path d="M 40.4 16.6 q 3 -2.2 6.2 -.8 M 49.6 13.4 q 3.2 -2.2 6.4 -.4 M 58.2 16 q 2.6 -.8 4.8 .6" fill="none" stroke="' + S2 + '" stroke-width="1.5" stroke-linecap="round"/>';
+  /* 볼 옆 복슬 털결 */
+  s += '<path d="M 27.6 36.8 q -1.4 3 .6 5.4 M 30.8 41.6 q 1.6 2.4 4.2 3.4 M 72.4 36.8 q 1.4 3 -.6 5.4 M 69.2 41.6 q -1.6 2.4 -4.2 3.4" fill="none" stroke="' + S2 + '" stroke-width="1.6" stroke-linecap="round"/>';
+  /* 얼굴 아랫쪽 옅은 크림 그림자 */
+  s += '<path d="M 34.4 42.8 Q 50 49.4 65.6 42.8 Q 59.8 47 50 48 Q 40.2 47 34.4 42.8 Z" fill="#F3EEE5" opacity=".8"/>';
+  /* 양볼 발그레 */
+  s += '<ellipse cx="34.6" cy="34" rx="3.4" ry="2.1" fill="#F6B0B0" opacity=".42"/><ellipse cx="65.4" cy="34" rx="3.4" ry="2.1" fill="#F6B0B0" opacity=".42"/>';
+  /* 크고 까만 동그란 두 눈 + 흰 하이라이트 */
+  s += '<circle cx="39.6" cy="27.6" r="4.4" fill="#2B2622"/><circle cx="60.4" cy="27.6" r="4.4" fill="#2B2622"/>';
+  s += '<circle cx="38.2" cy="25.9" r="1.5" fill="#FFFFFF"/><circle cx="58.9" cy="25.9" r="1.5" fill="#FFFFFF"/>';
+  s += '<circle cx="41.6" cy="29.4" r=".7" fill="#FFFFFF" opacity=".8"/><circle cx="62.4" cy="29.4" r=".7" fill="#FFFFFF" opacity=".8"/>';
+  /* 까만 동그란 코 */
+  s += '<path d="M 50 32.4 C 52.8 32.4 54.6 33.6 54.3 35.4 C 54 37.3 52.2 38.7 50 38.7 C 47.8 38.7 46 37.3 45.7 35.4 C 45.4 33.6 47.2 32.4 50 32.4 Z" fill="#2B2622"/>';
+  s += '<ellipse cx="48.2" cy="34.2" rx="1.2" ry=".75" transform="rotate(-22 48.2 34.2)" fill="#FFFFFF" opacity=".55"/>';
+  /* ㅅ 모양 입선 */
+  s += '<path d="M 50 38.6 L 50 40.4" stroke="#3F3A36" stroke-width="1.8" stroke-linecap="round"/>';
+  s += '<path d="M 50 40.4 Q 46.4 44.4 42.8 42.4 M 50 40.4 Q 53.6 44.4 57.2 42.4" fill="none" stroke="#3F3A36" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>';
+  /* 입가 복슬 수염 털결 */
+  s += '<path d="M 42.6 37.4 q -3.6 1.2 -5.2 3.8 M 57.4 37.4 q 3.6 1.2 5.2 3.8 M 44.2 45.6 q 2.4 1.8 4.6 .8 M 55.8 45.6 q -2.4 1.8 -4.6 .8" fill="none" stroke="' + S2 + '" stroke-width="1.5" stroke-linecap="round"/>';
+  /* 귀 밑 머리끈 — 연분홍 포인트 (귀털과 귀를 묶는 자리) */
+  var band = '<ellipse cx="17" cy="32.4" rx="2.5" ry="4.6" transform="rotate(-30 17 32.4)" fill="#F7A8B8" stroke="#C96B80" stroke-width="1.6"/>' +
+    '<path d="M 15.3 30.6 Q 17 32.5 17.8 35.3" fill="none" stroke="#FBD3DA" stroke-width="1.2" stroke-linecap="round"/>';
+  s += band + '<g transform="translate(100,0) scale(-1,1)">' + band + '</g>';
   return s + '</g>';
 }
 
@@ -5326,6 +5707,7 @@ var ART_GROUPS = [
   { id:'food',   name:'음식' },
   { id:'prop',   name:'소품' },
   { id:'cloth',  name:'서우 옷' },
+  { id:'hair',   name:'헤어스타일' },
   { id:'season', name:'시즌상품' },
   { id:'char',   name:'캐릭터' },
   { id:'plant',  name:'식물' },
@@ -6478,7 +6860,21 @@ var OUTFIT_CATALOG_DEFS = [
 ];
 OUTFIT_CATALOG_DEFS.forEach(function(o){
   ART_CATALOG.push({ id:o.id, name:o.name, group:'cloth', cat:o.cat, zone:'floor', w:120, h:160, emoji:o.emoji, outfit:true,
-    svg: seowooBodySVG(o.id, { noAcc:true }) });
+    svg: seowooBodySVG(o.id, { noAcc:true, hair:'' }) });
+});
+
+/* ---------- 💇‍♀️ 서우 헤어스타일 그림 도감 (6종) — 서우가 그 헤어스타일을 한 모습 ---------- */
+var HAIR_CATALOG_DEFS = [
+  { id:'hair_bob',      name:'찰랑 단발머리',    emoji:'💇‍♀️' },
+  { id:'hair_long',     name:'긴 생머리',        emoji:'💇‍♀️' },
+  { id:'hair_ponytail', name:'발랄 포니테일',    emoji:'💇‍♀️' },
+  { id:'hair_braid',    name:'양갈래 뚝은 머리', emoji:'💇‍♀️' },
+  { id:'hair_bun',      name:'귀여운 당고머리',  emoji:'💇‍♀️' },
+  { id:'hair_wave',     name:'풍성 웨이브 머리', emoji:'💇‍♀️' }
+];
+HAIR_CATALOG_DEFS.forEach(function(h){
+  ART_CATALOG.push({ id:h.id, name:h.name, group:'hair', cat:'hair', zone:'floor', w:120, h:160, emoji:h.emoji, hair:true,
+    svg: seowooBodySVG('', { noAcc:true, hair:h.id }) });
 });
 
 /* ---------- 👨‍👩‍👧 캐릭터 그림 도감 (6종) — 꼬마 서우·사탕이와 같은 그림체의 가족·친구·선생님 ----------
@@ -6657,21 +7053,15 @@ function spaceCloudsSVG(){
 
 /* 거실 — 아늑한 거실 벽 + 큰 창문 + 넓은 거실 바닥 */
 function spaceBgLiving(){
-  var s = '<defs>' + spaceGrad('sp-living-wall', '#F8F1E5', '#EFE1CB') + spaceGrad('sp-living-floor', '#DDB98F', '#C79C6D') + spaceGrad('sp-living-sky', '#BEE7FC', '#ECFAFF') +
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-living-wall', '#F8F1E5', '#EFE1CB') + spaceGrad('sp-living-floor', '#DDB98F', '#C79C6D') + spaceGrad('sp-living-sky', sk.skyA, sk.skyB) +
     '<clipPath id="sp-living-clip"><rect x="166" y="50" width="308" height="152" rx="12"/></clipPath></defs>';
   s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-living-wall)"/>';
   for (var x = 40; x < 640; x += 80) s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="300" stroke="#E5D5BC" stroke-width="2" opacity=".45"/>';
   /* 큰 창문 */
   s += '<rect x="150" y="34" width="340" height="196" rx="20" fill="#FFF8EC" stroke="#C9A77C" stroke-width="7"/>';
   s += '<rect x="166" y="50" width="308" height="152" rx="12" fill="url(#sp-living-sky)"/>';
-  s += '<g clip-path="url(#sp-living-clip)">' +
-       '<circle cx="428" cy="92" r="30" fill="#FFE7A0" opacity=".5"/><circle cx="428" cy="92" r="20" fill="#FFD45C"/>' +
-       '<g fill="#FFFFFF" opacity=".95"><ellipse cx="215" cy="84" rx="32" ry="12"/><ellipse cx="240" cy="76" rx="22" ry="15"/><ellipse cx="266" cy="86" rx="25" ry="10"/></g>' +
-       '<g fill="#FFFFFF" opacity=".85"><ellipse cx="330" cy="150" rx="26" ry="10"/><ellipse cx="350" cy="143" rx="18" ry="12"/><ellipse cx="370" cy="152" rx="20" ry="9"/></g>' +
-       '<path d="M 200 150 Q 240 120 290 146 T 400 138 L 474 138 L 474 202 L 166 202 L 166 168 Z" fill="#B9DFA9"/>' +
-       '<path d="M 166 202 Q 250 168 340 190 T 474 176 L 474 202 Z" fill="#9ACB8A"/>' +
-       '<path d="M 290 108 q 8 -8 16 0 q 8 -8 16 0 M 318 112 q 8 -8 16 0" fill="none" stroke="#7FA9C9" stroke-width="2.4" stroke-linecap="round"/>' +
-       '</g>';
+  s += '<g clip-path="url(#sp-living-clip)">' + skySceneSVG(166, 50, 308, 152, { seed: 21 }) + '</g>';
   s += '<rect x="316" y="50" width="10" height="152" fill="#FFF8EC"/><rect x="166" y="122" width="308" height="9" fill="#FFF8EC"/>';
   s += '<rect x="150" y="230" width="340" height="14" rx="6" fill="#E7D2B0" stroke="#C9A77C" stroke-width="2.5"/>';
   /* 넓은 거실 바닥 */
@@ -6691,7 +7081,8 @@ function spaceBgLiving(){
 
 /* 주방 — 타일 벽 + 주방 창문 + 밝은 주방 바닥 */
 function spaceBgKitchen(){
-  var s = '<defs>' + spaceGrad('sp-kitchen-wall', '#ECF7F2', '#DCEFE7') + spaceGrad('sp-kitchen-floor', '#F8F2E4', '#EFE5CF') + spaceGrad('sp-kitchen-sky', '#BEE7FC', '#ECFAFF') +
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-kitchen-wall', '#ECF7F2', '#DCEFE7') + spaceGrad('sp-kitchen-floor', '#F8F2E4', '#EFE5CF') + spaceGrad('sp-kitchen-sky', sk.skyA, sk.skyB) +
     '<clipPath id="sp-kitchen-clip"><rect x="438" y="52" width="134" height="102" rx="10"/></clipPath></defs>';
   s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-kitchen-wall)"/>';
   /* 타일 벽 */
@@ -6700,7 +7091,7 @@ function spaceBgKitchen(){
   /* 주방 창문 */
   s += '<rect x="430" y="44" width="150" height="118" rx="14" fill="#FFF8EC" stroke="#7FB3A0" stroke-width="6"/>';
   s += '<rect x="438" y="52" width="134" height="102" rx="10" fill="url(#sp-kitchen-sky)"/>';
-  s += '<g clip-path="url(#sp-kitchen-clip)"><circle cx="544" cy="76" r="14" fill="#FFD45C"/><g fill="#FFFFFF" opacity=".95"><ellipse cx="470" cy="96" rx="22" ry="9"/><ellipse cx="486" cy="89" rx="15" ry="10"/><ellipse cx="504" cy="97" rx="17" ry="8"/></g></g>';
+  s += '<g clip-path="url(#sp-kitchen-clip)">' + skySceneSVG(438, 52, 134, 102, { seed: 31 }) + '</g>';
   s += '<rect x="501" y="52" width="8" height="102" fill="#FFF8EC"/><rect x="438" y="100" width="134" height="7" fill="#FFF8EC"/>';
   s += '<rect x="420" y="160" width="170" height="12" rx="6" fill="#E7D2B0" stroke="#7FB3A0" stroke-width="2"/>';
   /* 벽 선반 + 컵 */
@@ -6724,7 +7115,8 @@ function spaceBgKitchen(){
 
 /* 서재 — 따뜻한 서재 벽 + 높은 창문 + 우드 바닥 */
 function spaceBgStudy(){
-  var s = '<defs>' + spaceGrad('sp-study-wall', '#EBD8BC', '#DBC19A') + spaceGrad('sp-study-floor', '#A97C52', '#8A5F3B') + spaceGrad('sp-study-sky', '#C6E9FC', '#F0FBFF') +
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-study-wall', '#EBD8BC', '#DBC19A') + spaceGrad('sp-study-floor', '#A97C52', '#8A5F3B') + spaceGrad('sp-study-sky', sk.skyA, sk.skyB) +
     '<clipPath id="sp-study-clip"><rect x="444" y="34" width="116" height="208" rx="8"/></clipPath></defs>';
   s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-study-wall)"/>';
   for (var x = 46; x < 640; x += 46) s += '<line x1="' + x + '" y1="14" x2="' + x + '" y2="300" stroke="#8A5F3B" stroke-width="2" opacity=".16"/>';
@@ -6732,9 +7124,7 @@ function spaceBgStudy(){
   /* 높은 창문 */
   s += '<rect x="436" y="26" width="132" height="224" rx="12" fill="#FFF8EC" stroke="#8A6A45" stroke-width="7"/>';
   s += '<rect x="444" y="34" width="116" height="208" rx="8" fill="url(#sp-study-sky)"/>';
-  s += '<g clip-path="url(#sp-study-clip)"><circle cx="534" cy="70" r="16" fill="#FFE7A0" opacity=".55"/><circle cx="534" cy="70" r="11" fill="#FFD45C"/>' +
-       '<g fill="#FFFFFF" opacity=".95"><ellipse cx="474" cy="96" rx="22" ry="9"/><ellipse cx="490" cy="88" rx="15" ry="11"/><ellipse cx="508" cy="97" rx="17" ry="8"/></g>' +
-       '<path d="M 444 242 Q 486 176 530 214 T 560 200 L 560 242 Z" fill="#B9DFA9"/><path d="M 444 242 Q 492 200 536 226 T 560 220 L 560 242 Z" fill="#9ACB8A"/></g>';
+  s += '<g clip-path="url(#sp-study-clip)">' + skySceneSVG(444, 34, 116, 208, { seed: 41 }) + '</g>';
   s += '<rect x="498" y="34" width="8" height="208" fill="#FFF8EC"/><rect x="444" y="104" width="116" height="8" fill="#FFF8EC"/><rect x="444" y="172" width="116" height="8" fill="#FFF8EC"/>';
   s += '<rect x="426" y="250" width="152" height="13" rx="6" fill="#D4B48C" stroke="#8A6A45" stroke-width="2.5"/>';
   /* 우드 바닥 */
@@ -6753,10 +7143,10 @@ function spaceBgStudy(){
 
 /* 마당 — 푸른 하늘 + 구름 + 잔디밭 + 하얀 울타리 */
 function spaceBgYard(){
-  var s = '<defs>' + spaceGrad('sp-yard-sky', '#8FD3F8', '#E1F6FF') + spaceGrad('sp-yard-grass', '#A4D88F', '#7CBD68') + '</defs>';
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-yard-sky', sk.skyA, sk.skyB) + spaceGrad('sp-yard-grass', '#A4D88F', '#7CBD68') + '</defs>';
   s += '<rect x="0" y="0" width="640" height="300" fill="url(#sp-yard-sky)"/>';
-  s += '<circle cx="560" cy="70" r="52" fill="#FFF0A8" opacity=".45"/><circle cx="560" cy="70" r="34" fill="#FFE27A" stroke="#F2C14E" stroke-width="4"/>';
-  s += spaceCloudsSVG();
+  s += skySceneBackSVG(0, 0, 640, 300, { seed: 71, outdoor: true });
   s += '<rect x="0" y="288" width="640" height="132" fill="url(#sp-yard-grass)"/>';
   s += '<path d="M 0 300 Q 160 280 320 296 T 640 292 L 640 320 L 0 320 Z" fill="#8FCB7E" opacity=".7"/>';
   /* 잔디 풀결 */
@@ -6773,12 +7163,15 @@ function spaceBgYard(){
   s += '<rect x="0" y="264" width="640" height="11" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.4"/>';
   /* 꽃 포인트 */
   s += '<circle cx="86" cy="348" r="5" fill="#F58AA4"/><circle cx="86" cy="348" r="2" fill="#FFE27A"/><circle cx="540" cy="360" r="5" fill="#FFD86B"/><circle cx="540" cy="360" r="2" fill="#F28B5A"/><circle cx="470" cy="394" r="4" fill="#C7A8E0"/>';
+  /* 야외 — 비·눈은 마당 전체에 내려요 */
+  s += skyScenePrecipSVG(0, 0, 640, 420, { seed: 71, outdoor: true });
   return s;
 }
 
 /* 학교 — 교실 벽 + 초록 칠판/시계 + 교실 창문 + 복도 바닥 */
 function spaceBgSchool(){
-  var s = '<defs>' + spaceGrad('sp-school-wall', '#F8F5EA', '#ECE7D3') + spaceGrad('sp-school-floor', '#DCE5EA', '#C3D1DA') + spaceGrad('sp-school-sky', '#BEE7FC', '#ECFAFF') +
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-school-wall', '#F8F5EA', '#ECE7D3') + spaceGrad('sp-school-floor', '#DCE5EA', '#C3D1DA') + spaceGrad('sp-school-sky', sk.skyA, sk.skyB) +
     '<clipPath id="sp-school-clip"><rect x="480" y="158" width="128" height="98" rx="8"/></clipPath></defs>';
   s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-school-wall)"/>';
   /* 초록 칠판 */
@@ -6798,7 +7191,7 @@ function spaceBgSchool(){
   /* 교실 창문 */
   s += '<rect x="472" y="150" width="144" height="114" rx="10" fill="#FFF8EC" stroke="#A9C6DD" stroke-width="6"/>';
   s += '<rect x="480" y="158" width="128" height="98" rx="8" fill="url(#sp-school-sky)"/>';
-  s += '<g clip-path="url(#sp-school-clip)"><circle cx="574" cy="180" r="12" fill="#FFD45C"/><g fill="#FFFFFF" opacity=".95"><ellipse cx="514" cy="196" rx="20" ry="8"/><ellipse cx="528" cy="190" rx="13" ry="9"/><ellipse cx="544" cy="197" rx="15" ry="7"/></g></g>';
+  s += '<g clip-path="url(#sp-school-clip)">' + skySceneSVG(480, 158, 128, 98, { seed: 51 }) + '</g>';
   s += '<rect x="540" y="158" width="8" height="98" fill="#FFF8EC"/><rect x="480" y="203" width="128" height="7" fill="#FFF8EC"/>';
   s += '<rect x="462" y="258" width="164" height="12" rx="5" fill="#E7D2B0" stroke="#A9C6DD" stroke-width="2"/>';
   /* 복도 바닥 */
@@ -6813,7 +7206,8 @@ function spaceBgSchool(){
 
 /* 피아노학원 — 음표 포인트 벽 + 아치 창문 + 무대 느낌 바닥 */
 function spaceBgPiano(){
-  var s = '<defs>' + spaceGrad('sp-piano-wall', '#F6EDFB', '#EBDCF4') + spaceGrad('sp-piano-floor', '#D9B07A', '#BE8A55') + spaceGrad('sp-piano-sky', '#BFE7FC', '#EEF9FF') +
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-piano-wall', '#F6EDFB', '#EBDCF4') + spaceGrad('sp-piano-floor', '#D9B07A', '#BE8A55') + spaceGrad('sp-piano-sky', sk.skyA, sk.skyB) +
     '<clipPath id="sp-piano-clip"><path d="M 262 220 L 262 106 Q 262 46 320 46 Q 378 46 378 106 L 378 220 Z"/></clipPath></defs>';
   s += '<rect x="0" y="0" width="640" height="312" fill="url(#sp-piano-wall)"/>';
   /* 음표 포인트 */
@@ -6822,7 +7216,7 @@ function spaceBgPiano(){
   /* 아치 창문 */
   s += '<path d="M 250 232 L 250 104 Q 250 34 320 34 Q 390 34 390 104 L 390 232 Z" fill="#FFF8EC" stroke="#D9B36A" stroke-width="7"/>';
   s += '<path d="M 262 220 L 262 106 Q 262 46 320 46 Q 378 46 378 106 L 378 220 Z" fill="url(#sp-piano-sky)"/>';
-  s += '<g clip-path="url(#sp-piano-clip)"><circle cx="348" cy="92" r="14" fill="#FFD45C"/><g fill="#FFFFFF" opacity=".95"><ellipse cx="296" cy="120" rx="22" ry="9"/><ellipse cx="310" cy="112" rx="14" ry="10"/><ellipse cx="328" cy="121" rx="16" ry="8"/></g></g>';
+  s += '<g clip-path="url(#sp-piano-clip)">' + skySceneSVG(262, 46, 116, 174, { seed: 61, bodyFx: .62, bodyFy: .31 }) + '</g>';
   s += '<rect x="316" y="46" width="8" height="174" fill="#FFF8EC"/><rect x="262" y="128" width="116" height="8" fill="#FFF8EC"/>';
   s += '<rect x="238" y="232" width="164" height="14" rx="6" fill="#E7D2B0" stroke="#D9B36A" stroke-width="2.5"/>';
   /* 무대 느낌 바닥 */
@@ -6841,10 +7235,10 @@ function spaceBgPiano(){
 
 /* 수영장 — 야외 하늘 + 타일 풀장(맑은 파란 물) + 풀사이드 데크 */
 function spaceBgPool(){
-  var s = '<defs>' + spaceGrad('sp-pool-sky', '#8FD3F8', '#E1F6FF') + spaceGrad('sp-pool-deck', '#F5ECDA', '#E7D9BD') + spaceGrad('sp-pool-water', '#63C9EF', '#2F97CB') + '</defs>';
+  var sk = skyTheme();
+  var s = '<defs>' + spaceGrad('sp-pool-sky', sk.skyA, sk.skyB) + spaceGrad('sp-pool-deck', '#F5ECDA', '#E7D9BD') + spaceGrad('sp-pool-water', '#63C9EF', '#2F97CB') + '</defs>';
   s += '<rect x="0" y="0" width="640" height="300" fill="url(#sp-pool-sky)"/>';
-  s += '<circle cx="552" cy="66" r="52" fill="#FFF0A8" opacity=".45"/><circle cx="552" cy="66" r="34" fill="#FFE27A" stroke="#F2C14E" stroke-width="4"/>';
-  s += spaceCloudsSVG();
+  s += skySceneBackSVG(0, 0, 640, 300, { seed: 81, outdoor: true });
   /* 풀사이드 데크 */
   s += '<rect x="0" y="282" width="640" height="138" fill="url(#sp-pool-deck)"/>';
   s += '<line x1="0" y1="282" x2="640" y2="282" stroke="#D9C9A8" stroke-width="2"/>';
@@ -6858,6 +7252,8 @@ function spaceBgPool(){
   s += '<circle cx="150" cy="360" r="4" fill="#FFFFFF" opacity=".7"/><circle cx="480" cy="350" r="3.4" fill="#FFFFFF" opacity=".65"/><circle cx="560" cy="392" r="4" fill="#FFFFFF" opacity=".6"/>';
   /* 풀장 사다리 */
   s += '<path d="M 580 318 v 30 M 600 318 v 30 M 578 328 h 24 M 578 340 h 24" fill="none" stroke="#DCE7F1" stroke-width="5" stroke-linecap="round"/>';
+  /* 야외 — 비·눈은 수영장 전체에 내려요 */
+  s += skyScenePrecipSVG(0, 0, 640, 420, { seed: 81, outdoor: true });
   return s;
 }
 
@@ -6885,7 +7281,7 @@ var BUILTIN_ART_META = {
   bookshelf: { name:'나무 책장',  zone:'floor', w:114, h:214, ax:80,  ay:300, def:[80,300],  preview:'20 84 120 220' },
   bed:       { name:'포근한 침대', zone:'floor', w:162, h:104, ax:94,  ay:398, def:[94,398],  preview:'10 292 168 110' },
   flower:    { name:'창가 화분',  zone:'wall',  w:46,  h:80,  ax:560, ay:170, def:[560,170], preview:'538 88 48 88' },
-  pet_satang:{ name:'사탕이',     zone:'floor', w:108, h:48,  ax:486, ay:404, def:[486,404], preview:'430 356 112 64' }
+  pet_satang:{ name:'사탕이',     zone:'floor', w:104, h:92,  ax:486, ay:404, def:[486,404], preview:'430 309 112 103' }
 };
 var BUILTIN_DRAW = { desk:deskSVG, piano:pianoSVG, bookshelf:bookshelfSVG, bed:bedSVG, flower:flowerSVG, pet_satang:satangSVG };
 var WORN_ART_META = { acc_ribbon:{ name:'빨간 리본', emoji:'🎀' }, acc_glasses:{ name:'동그란 안경', emoji:'👓' }, acc_crown:{ name:'반짝 왕관', emoji:'👑' }, acc_scarf:{ name:'겨울 목도리', emoji:'🧣' }, acc_rudolph:{ name:'루돌프 머리띠', emoji:'🦌' } };
@@ -6897,6 +7293,12 @@ function itemIsOutfitArt(a){ return !!(a && OUTFIT_ARTS[a]); }
 function itemIsOutfit(it){ return !!(it && itemIsOutfitArt(it.art)); }
 function currentOutfitItem(){ if (!state || !state.outfit) return null; var it = SHOP_MAP[state.outfit]; return (it && itemIsOutfit(it)) ? it : null; }
 function currentOutfitArt(){ var it = currentOutfitItem(); return it ? it.art : ''; }
+/* 💇‍♀️ 서우 헤어스타일 — state.hair(헤어 아이템 id)로 바꿔요. null이면 기본 갈색 짧은 양갈래 머리 */
+var HAIR_ARTS = { hair_bob:1, hair_long:1, hair_ponytail:1, hair_braid:1, hair_bun:1, hair_wave:1 };
+function itemIsHairArt(a){ return !!(a && HAIR_ARTS[a]); }
+function itemIsHair(it){ return !!(it && itemIsHairArt(it.art)); }
+function currentHairItem(){ if (!state || !state.hair) return null; var it = SHOP_MAP[state.hair]; return (it && itemIsHair(it)) ? it : null; }
+function currentHairArt(){ var it = currentHairItem(); return it ? it.art : ''; }
 function itemIsWornArt(a){ return a === 'acc_ribbon' || a === 'acc_glasses' || a === 'acc_crown' || a === 'acc_scarf' || a === 'acc_rudolph'; }
 function itemIsWorn(it){ return !!(it && itemIsWornArt(it.art)); }
 function isCatalogArt(a){ return !!(a && ART_MAP[a]); }
@@ -6936,7 +7338,7 @@ function fmtNum(n){ return Math.round(n * 10) / 10; }
 
 /* 방에 놓인 아이템 하나의 그림 정보(meta) — 기본그림 / 도감그림 / 이모지 구분 */
 function roomMetaFor(it){
-  if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsWorn(it) || itemIsOutfit(it)) return null;
+  if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsWorn(it) || itemIsOutfit(it) || itemIsHair(it)) return null;
   if (isBuiltinRoomArt(it.art)) {
     var b = BUILTIN_ART_META[it.art];
     return { kind:'builtin', art:it.art, name:b.name, zone:b.zone, w:b.w, h:b.h, ax:b.ax, ay:b.ay,
@@ -6990,9 +7392,8 @@ function roomObjSVG(o){
   var oy = (m.kind === 'builtin' || m.kind === 'seowoo') ? m.ay : (m.kind === 'catalog' ? m.h : 0);
   var rx = fmtNum(ox + m.box.l - pad), ry = fmtNum(oy + m.box.t - pad);
   var rw = fmtNum((m.box.r - m.box.l) + pad * 2), rh = fmtNum((m.box.b - m.box.t) + pad * 2);
-  var extra = (m.kind === 'seowoo') ? '<ellipse class="seo-shadow" cx="60" cy="172" rx="58" ry="9" fill="rgba(70,40,20,.16)" pointer-events="none"/>' : '';
   return '<g class="room-obj' + (m.kind === 'seowoo' ? ' room-seowoo' : '') + '" data-drag-id="' + esc(o.id) + '" data-art="' + esc(o.item.art || '') + '" data-x="' + fmtNum(o.x) + '" data-y="' + fmtNum(o.y) + '" transform="' + roomObjTransform(m, o.x, o.y) + '" aria-label="' + esc(o.item.name) + ' 옮기기">' +
-    extra +
+    /* 서우 캐릭터 발밑 그림자 없음 — 바닥에 그림자 없이 깔끔하게 서요 */
     '<rect class="obj-ring" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" pointer-events="none"/>' +
     '<rect class="obj-hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" fill="transparent" pointer-events="all"/>' +
     '<g class="obj-art">' + roomObjArtSVG(m, o.item) + '</g></g>';
@@ -7105,10 +7506,11 @@ function buildRoomSVG(){
   if (spKey === 'room') {
     var wp = wallpaperKey();
     var w = WALLPAPERS[wp];
+    var skyTh = skyTheme();
     s += '<defs>';
     s += '<linearGradient id="wall-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.wallA + '"/><stop offset="1" stop-color="' + w.wallB + '"/></linearGradient>';
     s += '<linearGradient id="floor-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.floorA + '"/><stop offset="1" stop-color="' + w.floorB + '"/></linearGradient>';
-    s += '<linearGradient id="sky-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.skyA + '"/><stop offset="1" stop-color="' + w.skyB + '"/></linearGradient>';
+    s += '<linearGradient id="sky-' + wp + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + skyTh.skyA + '"/><stop offset="1" stop-color="' + skyTh.skyB + '"/></linearGradient>';
     s += '<clipPath id="clip-' + wp + '"><rect x="434" y="42" width="148" height="112" rx="10"/></clipPath>';
     s += '</defs>';
     /* 배경 — 벽 · 벽무늬 · 창문 · 바닥 (끌 수 없음). 초기 방에는 가랜드·커튼이 없어요 */
@@ -8663,11 +9065,12 @@ function shopItemHTML(it, unlocked){
   var isWall = it.cat === 'wall';
   var isSpace = it.cat === 'space';
   var outfitKind = itemIsOutfit(it);
+  var hairKind = itemIsHair(it);
   var wornKind = itemIsWorn(it);
   var curSp = currentSpaceId();
   var placed = isWall ? state.wallpaper === it.id
     : (isSpace ? curSp === it.id
-      : (outfitKind ? state.outfit === it.id : spacePlacedList(curSp).indexOf(it.id) >= 0));
+      : (outfitKind ? state.outfit === it.id : (hairKind ? state.hair === it.id : spacePlacedList(curSp).indexOf(it.id) >= 0)));
   var cls = 'item' + (owned ? ' owned' : '') + (placed ? ' placed' : '') + (isSpace ? ' space-item' : '');
   var btnLabel = '', btnCls = 'item-btn', attr = '', disabled = false;
   if (!unlocked) {
@@ -8686,6 +9089,9 @@ function shopItemHTML(it, unlocked){
     if (outfitKind) {
       if (placed) { btnLabel = '↩ 기본옷으로'; btnCls += ' alt'; attr = ' data-act="use"'; }
       else { btnLabel = '👕 입히기'; attr = ' data-act="use"'; }
+    } else if (hairKind) {
+      if (placed) { btnLabel = '↩ 기본 머리로'; btnCls += ' alt'; attr = ' data-act="use"'; }
+      else { btnLabel = '💇‍♀️ 바꾸기'; attr = ' data-act="use"'; }
     } else if (placed) {
       btnLabel = wornKind ? '벗기기' : ((it.cat === 'pet' && it.id.indexOf('char_') !== 0) ? '쉬게 하기' : '치우기');
       btnCls += ' alt'; attr = ' data-act="use"';
@@ -8711,13 +9117,16 @@ function roomPanelHTML(info){
   var s = '<aside class="kid-right room-card" aria-label="서우의 방과 꾸미기 상점">';
   s += '<div class="room-head"><div class="room-title">' + roomTitle + '</div><div class="room-status ' + (unlocked ? 'open' : 'locked') + '">' +
     (unlocked ? '✨ 오늘 꾸미기 열림!' : '🔒 오늘 코어 ' + core.doneCount + '/' + core.total) + '</div></div>';
-  s += '<div class="room-stage">' + buildRoomSVG();
+  s += '<div class="room-stage">' + buildRoomSVG() + skyChipHTML();
   if (unlocked) s += '<span class="room-unlocked-tag">✨ 상점 열림</span>';
   s += '</div>';
   s += spaceTabsHTML();
   var outfitIt = currentOutfitItem();
   if (outfitIt) s += '<div class="room-outfit" data-current-outfit="' + esc(outfitIt.id) + '"><span>👗 <b>입은 옷</b> <span class="ro-name">' + esc(outfitIt.name) + '</span></span><button type="button" data-act="use" data-item="' + esc(outfitIt.id) + '">↩ 기본옷으로</button></div>';
   else s += '<div class="room-outfit" data-current-outfit=""><span>👗 <b>입은 옷</b> 기본 하얀 나시·팬티</span><span style="margin-left:auto">상점 👗 서우 옷에서 갈아입혀요</span></div>';
+  var hairIt = currentHairItem();
+  if (hairIt) s += '<div class="room-outfit room-hair" data-current-hair="' + esc(hairIt.id) + '"><span>💇‍♀️ <b>헤어스타일</b> <span class="ro-name">' + esc(hairIt.name) + '</span></span><button type="button" data-act="use" data-item="' + esc(hairIt.id) + '">↩ 기본 머리로</button></div>';
+  else s += '<div class="room-outfit room-hair" data-current-hair=""><span>💇‍♀️ <b>헤어스타일</b> 기본 양갈래 머리</span><span style="margin-left:auto">상점 💇‍♀️ 헤어스타일에서 바꿔요</span></div>';
   if (!state.roomHintSeen) s += '<div class="room-hint"><span>👆 서우·친구·사물을 끌어서 옮겨 봐!</span><button type="button" class="room-hint-x" data-act="room-hint-close" aria-label="안내 닫기">✕</button></div>';
   if (!unlocked) s += '<div class="room-lock"><span>🔒 오늘 코어 ' + core.total + '개를 모두 하면 상점과 방 꾸미기가 열려요! (<b>' + core.doneCount + '/' + core.total + '</b>)</span></div>';
   s += '<div class="room-foot"><span>내 ' + CUR_NAME + ' <b>🌟 ' + state.acorns + '</b></span><span>' +
@@ -10533,6 +10942,7 @@ function applyPartialReset(sel){
     state.spacePositions = { space_room: {} };
     state.wallpaper = 'wp_basic';
     state.outfit = null;
+    state.hair = null;
     state.roomHintSeen = false;
     applied.push('room');
   }
@@ -11407,6 +11817,7 @@ function onClick(e){
         if (bres.item.cat === 'wall') showToast('🛍️ ' + bres.item.name + ' 구매 완료! 벽지를 바로 바꿨어요.');
         else if (bres.item.cat === 'space') showToast('🏗️ ‘' + bres.item.emoji + ' ' + bres.item.name + '’ 공간이 열렸어요! 방 아래 공간 버튼에서 언제든 오갈 수 있어요 · 🌟');
         else if (itemIsOutfit(bres.item)) showToast('👗 ‘' + bres.item.name + '’ 구매 완료! 서우가 바로 갈아입었어요.');
+        else if (itemIsHair(bres.item)) showToast('💇‍♀️ ‘' + bres.item.name + '’ 구매 완료! 서우가 바로 머리를 바꿨어요.');
         else showToast('🛍️ ' + bres.item.name + ' 구매 완료! 지금 공간에 바로 놓았어요.');
       } else if (bres.reason === 'poor') {
         showToast(CUR_NAME + '가 조금 부족해요 🌟 미션을 하나 더 끝내 볼까요?');
@@ -11422,6 +11833,7 @@ function onClick(e){
         if (ures.kind === 'wall') showToast('🖼️ 벽지를 ' + ures.item.name + '으로 바꿨어요!');
         else if (ures.kind === 'space') showToast(ures.item.emoji + ' ‘' + ures.item.name + '’ 공간으로 이동했어요!');
         else if (ures.kind === 'outfit') showToast(ures.worn ? '👗 ‘' + ures.item.name + '’을(를) 입었어요!' : '↩ 기본옷으로 갈아입었어요!');
+        else if (ures.kind === 'hair') showToast(ures.worn ? '💇‍♀️ ‘' + ures.item.name + '’으로 머리를 바꿨어요!' : '↩ 기본 머리로 돌아왔어요!');
         else showToast((ures.placed ? '✨ ' : '🧺 ') + ures.item.name + (ures.placed ? ' 지금 공간에 놓았어요!' : ' 치웠어요!'));
       }
       break;
@@ -12635,6 +13047,7 @@ function boot(){
     if (tg && tg.classList && tg.classList.contains('lib-cover-img') && tg.parentNode) tg.parentNode.removeChild(tg);
   }, true);
   render();
+  startSkyWeather(); /* 🌤️ 창밖 풍경 — 앱 로드 시 1회 + 15분마다 안산 날씨(Open-Meteo) 갱신 */
   setInterval(function(){
     if (ui.mode === 'kid' && !ui.openBook && !modalKey() && !dragState) render();
   }, 60000);
@@ -12673,6 +13086,10 @@ if (typeof window !== 'undefined') {
     spaceBgParts: spaceBgParts, spaceTabsHTML: spaceTabsHTML, shopItemHTML: shopItemHTML, renderTopbar: renderTopbar,
     itemIsWorn: itemIsWorn, itemIsWornArt: itemIsWornArt, itemIsOutfit: itemIsOutfit, itemIsOutfitArt: itemIsOutfitArt,
     currentOutfitItem: currentOutfitItem, currentOutfitArt: currentOutfitArt, OUTFIT_ARTS: OUTFIT_ARTS,
+    seowooBodySVG: seowooBodySVG, currentHairItem: currentHairItem, currentHairArt: currentHairArt, itemIsHair: itemIsHair, itemIsHairArt: itemIsHairArt, HAIR_ARTS: HAIR_ARTS,
+    getSky: skyNow, skyTheme: skyTheme, skyChipText: skyChipText, skyPeriodForHour: skyPeriodForHour, skyWeatherFromCode: skyWeatherFromCode,
+    setSkyManual: setSkyManual, skyFetchWeather: skyFetchWeather, skyRefreshRoomDOM: skyRefreshRoomDOM, SKY_API_URL: SKY_API_URL, SKY_REFRESH_MS: SKY_REFRESH_MS,
+    getSkyWeatherRaw: function(){ return skyWeather; },
     isCatalogArt: isCatalogArt, isBuiltinRoomArt: isBuiltinRoomArt,
     validRoomArtFor: validRoomArtFor, catalogThumbSVG: catalogThumbSVG, builtinArtThumbSVG: builtinArtThumbSVG,
     selectedArtName: selectedArtName, itemVisualHTML: itemVisualHTML, buildRoomSVG: buildRoomSVG,
