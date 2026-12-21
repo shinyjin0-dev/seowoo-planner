@@ -1660,6 +1660,116 @@ html:not(.is-locked) .lock-screen{display:none}
   .gift-table th:nth-child(3){width:30%}
   .gift-name-emoji{display:none}
 }
+/* ---------- 🏫 학교 일정표 탭 (연간 · 주간) ---------- */
+/* 서우 모드 8탭: 데스크톱 한 줄 8칸, 태블릿·모바일 4×2 */
+@media (max-width:1024px){
+  .kid-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .kid-tab{font-size:12.5px;padding:9px 2px}
+}
+@media (max-width:560px){
+  .kid-tab{font-size:11px;padding:8px 1px;letter-spacing:-.04em;white-space:normal;line-height:1.15}
+}
+/* 엄마 모드 11탭: 데스크톱 6칸(6+5 가운데 정렬), 좁은 화면 4칸(4+4+3 가운데 정렬) */
+.mom-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;overflow:visible;padding:2px 0 4px}
+.mom-tab{flex:1 1 calc((100% - 35px) / 6);max-width:calc((100% - 35px) / 6);white-space:normal;line-height:1.25;padding:10px 6px;font-size:13px;border-radius:14px;text-align:center;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center}
+@media (max-width:900px){
+  .mom-tab{flex-basis:calc((100% - 21px) / 4);max-width:calc((100% - 21px) / 4);padding:8px 4px;font-size:12px}
+}
+@media (max-width:560px){
+  .mom-tabs{gap:6px}
+  .mom-tab{flex-basis:calc((100% - 18px) / 4);max-width:calc((100% - 18px) / 4);padding:8px 3px;font-size:11px;line-height:1.2;letter-spacing:-.03em}
+}
+.school-wrap{padding-top:14px;max-width:1040px;margin:0 auto}
+.school-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:15px;padding:18px 20px;border-radius:26px;border:1.5px solid rgba(255,255,255,.85);background:linear-gradient(135deg,#E7F4FE,#D2EAFB 48%,#C3E3F8 100%);box-shadow:0 14px 28px rgba(84,144,198,.20)}
+.school-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.6),transparent 70%);pointer-events:none}
+.school-hero-ico{width:64px;height:64px;flex:0 0 64px;border-radius:22px;display:grid;place-items:center;font-size:34px;background:rgba(255,255,255,.85);box-shadow:0 6px 14px rgba(70,120,170,.18)}
+.school-hero-body{flex:1;min-width:0;position:relative;z-index:1}
+.school-hero-kicker{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.8);color:#22608C;font-weight:900;font-size:12px}
+.school-hero-title{font-family:var(--round);font-weight:900;font-size:clamp(1.2rem,2.5vw,1.55rem);letter-spacing:-.02em;color:#1C466A;line-height:1.25;margin-top:5px;word-break:keep-all}
+.school-hero-sub{margin-top:3px;color:#4A6D8A;font-weight:700;font-size:.84rem;word-break:keep-all;line-height:1.45}
+.school-add-btn{position:relative;z-index:1;flex:0 0 auto;border:0;border-radius:18px;padding:12px 18px;background:linear-gradient(135deg,#6FB2E0,#3F86BD);color:#fff;font-weight:900;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;box-shadow:0 5px 0 #2F6B99,0 10px 18px rgba(60,115,165,.24);transition:transform .1s ease,box-shadow .1s ease}
+.school-add-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2F6B99}
+.school-subtabs{display:flex;gap:6px;margin:12px 0;padding:5px;border-radius:18px;background:#E3EDF6}
+.school-subtab{flex:1;border:0;border-radius:14px;padding:11px 8px;font-weight:900;font-size:14px;color:#5E7389;background:transparent;min-height:46px;line-height:1.2}
+.school-subtab small{display:inline-block;margin-left:3px;padding:1px 6px;border-radius:999px;background:rgba(47,127,184,.12);font-size:11px;font-weight:900}
+.school-subtab.active{background:#fff;color:#1F4A6B;box-shadow:0 3px 10px rgba(70,110,150,.16)}
+.school-subtab.active small{background:#E1F0FB;color:#22608C}
+.school-card{margin-top:12px;padding:14px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);box-shadow:var(--shadow-sm)}
+.school-stage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.school-stage-kicker{font-size:12px;font-weight:900;color:#2F7FB8;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.school-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;line-height:1.35}
+.school-badge.latest{background:#DFF0D6;color:#3F6B42;border:1px solid #BCD9B1}
+.school-badge.old{background:#EEF3F8;color:#6B8094;border:1px solid #D8E4EE}
+.school-stage-title{font-family:var(--round);font-weight:900;font-size:clamp(1.08rem,2.4vw,1.36rem);color:#21445F;line-height:1.28;margin-top:4px;word-break:keep-all}
+.school-stage-meta{font-size:12px;font-weight:800;color:#6A8195;margin-top:3px;line-height:1.45;word-wrap:anywhere}
+.school-stage-tools{display:flex;gap:6px;flex-wrap:wrap}
+.school-stage-imgbtn{position:relative;display:block;width:100%;margin-top:11px;padding:0;border:1.5px solid #C7DDEF;border-radius:16px;overflow:hidden;background:#fff;cursor:zoom-in;box-shadow:0 4px 14px rgba(70,115,155,.10)}
+.school-stage-imgbtn img{display:block;width:100%;height:auto}
+.school-stage-zoomhint{position:absolute;right:8px;bottom:8px;padding:4px 9px;border-radius:999px;background:rgba(30,66,96,.72);color:#fff;font-size:11px;font-weight:900;pointer-events:none}
+.school-stage-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:180px;padding:44px 14px;color:#6C8498;font-weight:800;font-size:13px;text-align:center;background:linear-gradient(135deg,#F5FAFE,#E8F2FA)}
+.school-stage-ph b{font-size:30px;line-height:1}
+.school-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:11px}
+.school-pager-btn{width:44px;height:44px;border-radius:13px;border:1.5px solid #C7DDEF;background:#fff;color:#2F6E9E;font-weight:900;font-size:17px;line-height:1;padding:0;display:grid;place-items:center;box-shadow:0 3px 0 #D5E5F2}
+.school-pager-btn.sm{width:38px;height:38px;font-size:15px;box-shadow:0 2px 0 #D5E5F2}
+.school-pager-btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.school-pager-btn:disabled{opacity:.38;box-shadow:none}
+.school-pager-num{font-weight:900;font-size:14px;color:#2F5D82;min-width:64px;text-align:center}
+.school-stage-memo{margin-top:10px;border-radius:14px;background:#F1F7FC;border:1.5px dashed #C7DDEF;padding:9px 12px;font-size:12.5px;font-weight:700;color:#41617D;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.school-list-card{padding:14px 14px 12px}
+.school-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border-radius:16px;border:1.5px solid var(--line);background:#fff;margin-top:8px}
+.school-row.active{border-color:#5AA6DB;background:#F2F9FE;box-shadow:0 0 0 2px rgba(90,166,219,.15)}
+.school-row-main{flex:1 1 200px;display:flex;align-items:center;gap:10px;min-width:0;border:0;background:transparent;padding:0;text-align:left}
+.school-row-thumb{width:56px;height:56px;flex:0 0 56px;border-radius:12px;overflow:hidden;background:#EEF5FB;display:grid;place-items:center;font-size:24px;border:1px solid #D8E7F4}
+.school-row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.school-row-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.school-row-title{font-weight:900;font-size:.92rem;color:#28465E;overflow-wrap:anywhere;line-height:1.3}
+.school-row-sub{font-size:11.5px;font-weight:800;color:#72889B;line-height:1.4;overflow-wrap:anywhere}
+.school-mini-badge{font-style:normal;display:inline-block;padding:1px 6px;border-radius:999px;background:#DFF0D6;color:#3F6B42;font-size:10px;font-weight:900;vertical-align:middle}
+.school-row-acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.school-row-acts .mini-btn{min-height:38px;padding:7px 10px;font-size:12px}
+.school-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px;padding:32px 18px 30px;border-radius:22px;border:1.5px dashed #B9D4E8;background:rgba(247,251,254,.9);text-align:center;color:#54708A;font-weight:800;font-size:13.5px;line-height:1.65}
+.school-empty-ico{font-size:42px;line-height:1.1}
+.school-empty b{font-size:15px;color:#21445F}
+/* 확대 모달 */
+.modal.school-view-modal{max-width:1100px;width:100%;max-height:96vh}
+.school-view-head{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1.5px solid var(--line2);background:#FFFDF8}
+.school-view-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 14px;border-bottom:1.5px solid var(--line2);background:#F1F7FC}
+.school-view-toolbar .spacer{flex:1}
+.school-view-sep{width:1px;height:22px;background:#D2E2EF;margin:0 3px}
+.school-zoom-pct{font-weight:900;font-size:12.5px;color:#2F5D82;min-width:42px;text-align:center}
+.school-view-canvas{position:relative;flex:1;min-height:200px;overflow:auto;-webkit-overflow-scrolling:touch;background:#E7F0F8;padding:12px;text-align:center}
+.school-view-img{display:block;height:auto;margin:0 auto;max-width:none;border-radius:10px;background:#fff;box-shadow:0 4px 16px rgba(50,90,130,.20)}
+.school-view-memo{padding:9px 16px;font-size:12.5px;font-weight:700;color:#41617D;background:#F7FBFE;border-top:1.5px solid var(--line2);white-space:pre-wrap;word-break:break-word}
+.school-view-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:10px 14px;border-top:1.5px solid var(--line2);background:#FFFDF8}
+.school-view-tip{margin-right:auto;font-size:11.5px;font-weight:800;color:#72889B;line-height:1.45}
+/* 등록·수정 폼 */
+.modal.gift-form-modal.school-form-modal{max-width:560px}
+.school-kind-pick{display:flex;gap:7px;flex-wrap:wrap}
+.school-kind-btn{flex:1 1 140px;border:1.5px solid #C7DDEF;border-radius:13px;padding:10px 10px;background:#fff;font-weight:900;font-size:13px;color:#5E7389;min-height:44px}
+.school-kind-btn.sel{border-color:#3F86BD;background:#E7F4FE;color:#1F4A6B;box-shadow:0 0 0 2px rgba(63,134,189,.16)}
+.school-photo-drop{position:relative;min-height:170px;border-color:#B9D4E8;background:#F5FAFE}
+.school-photo-drop img{display:block;width:100%;max-height:300px;object-fit:contain;background:#fff}
+.school-photo-drop .ph{display:flex;flex-direction:column;align-items:center;gap:4px;color:#5F7E98;font-weight:900;font-size:12.5px;padding:24px}
+.school-photo-drop .ph b{font-size:32px;line-height:1}
+.school-form-filebadge{position:absolute;left:8px;top:8px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.92);border:1.5px solid #C7DDEF;color:#22608C;font-weight:900;font-size:11px;box-shadow:0 2px 6px rgba(60,110,150,.14)}
+.school-photo-drop .gift-photo-busy{background:rgba(245,250,254,.88);color:#22608C;text-align:center;padding:10px;font-size:13px}
+@media (max-width:760px){
+  .school-wrap{padding-top:12px}
+  .school-hero{flex-wrap:wrap;padding:15px;gap:11px}
+  .school-hero-ico{width:50px;height:50px;flex-basis:50px;font-size:27px;border-radius:17px}
+  .school-add-btn{width:100%;justify-content:center;font-size:14.5px;padding:12px 14px}
+  .school-subtab{font-size:13px;padding:10px 4px}
+  .school-card{padding:12px;border-radius:18px}
+  .school-stage-tools .mini-btn{min-height:40px}
+  .modal.school-view-modal{border-radius:20px;max-height:97vh}
+  .school-view-toolbar{padding:7px 9px;gap:5px}
+  .school-view-toolbar .mini-btn{padding:7px 9px;font-size:12px;min-height:38px}
+  .school-view-foot{padding:8px 10px}
+  .school-view-tip{flex:1 1 100%;font-size:11px}
+  .school-row-acts{flex:1 1 100%;justify-content:flex-start}
+  .school-row-acts .mini-btn{flex:1 1 auto}
+}
+
 </style>
 </head>
 <body>
@@ -2148,7 +2258,8 @@ function createDefaultState(now){
     readingStamps: [],
     libStampPage: 1,
     mailbox: { letters: [] },
-    giftBox: { coupons: [] }
+    giftBox: { coupons: [] },
+    school: { items: [] }
   };
   st.books.forEach(function(b){
     var arr = [];
@@ -2773,6 +2884,420 @@ function deleteGiftCoupon(id){
   return null;
 }
 
+
+/* ---------- 🏫 학교 일정표 (연간일정표 · 주간계획표) ----------
+   - 메타데이터는 공유 state.school.items (localStorage + Firestore seowoo-main)
+   - 일정표 페이지 이미지는 메인 문서를 부풀리지 않도록 planners/schoolimg-<itemId>-p<pageIdx> 문서에 따로 저장
+     ( { itemId, pageIdx, dataUrl, updatedAt } → 기존 planners/{docId} 보안 규칙 그대로 허용 )
+   - 이미지 파일은 canvas로 긴 변 최대 1800px·JPEG 0.82(용량이 크면 단계적 압축),
+     PDF 파일은 PDF.js로 업로드 시점에 각 쪽을 고해상도 이미지로 바꿔 저장해요
+   - 페이지 이미지 문서는 planners 컬렉션 실시간 리스너로 itemId-p<pageIdx> → dataUrl 맵에 유지하고,
+     오프라인·오류일 때는 localStorage 캐시(seowoo-schoolimg-*)와 이전 메모리 맵으로 계속 보여 줘요 */
+var SCHOOL_IMG_PREFIX = 'schoolimg-';
+var SCHOOL_IMG_CACHE_PREFIX = 'seowoo-schoolimg-';
+var SCHOOL_IMG_MAX_SIDE = 1800;
+var SCHOOL_IMG_QUALITY = 0.82;
+var SCHOOL_IMG_MAX_CHARS = 780000; /* Firestore 1MiB 문서 제한 안쪽 (base64 dataUrl 길이 기준) */
+var SCHOOL_PDF_MAX_PAGES = 12;
+var SCHOOL_ZOOM_STEPS = [1, 1.8, 2.8, 3.8];
+var schoolImgState = { map: {}, pending: {}, unsub: null };
+
+function schoolItemsArr(){
+  if (!state || !state.school || !Array.isArray(state.school.items)) return [];
+  return state.school.items;
+}
+function schoolFindItem(id){
+  var a = schoolItemsArr();
+  for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === id) return a[i];
+  return null;
+}
+function schoolKindLabel(kind){ return kind === 'weekly' ? '🗓️ 주간계획표' : '📅 연간일정표'; }
+function schoolKindShort(kind){ return kind === 'weekly' ? '주간계획표' : '연간일정표'; }
+function schoolItemsOf(kind){
+  return schoolItemsArr().filter(function(it){ return it && it.kind === kind; });
+}
+function schoolSorted(kind){
+  return schoolItemsOf(kind).slice().sort(function(a, b){
+    var d = (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+    if (d) return d;
+    return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+  });
+}
+function schoolLatestOf(kind){ return schoolSorted(kind)[0] || null; }
+function schoolCurrentOf(kind){
+  var list = schoolSorted(kind);
+  var selId = (typeof ui !== 'undefined' && ui.schoolSel) ? ui.schoolSel[kind] : null;
+  if (selId) { for (var i = 0; i < list.length; i++) if (list[i].id === selId) return list[i]; }
+  return list[0] || null;
+}
+function newSchoolItemId(seenMap){
+  var used = seenMap || {};
+  if (!seenMap) schoolItemsArr().forEach(function(it){ if (it && it.id) used[it.id] = true; });
+  var base = 'sc_' + Date.now().toString(36) + '_';
+  var id = base + Math.random().toString(36).slice(2, 6), n = 0;
+  while (used[id] && n < 50) { id = base + Math.random().toString(36).slice(2, 6); n++; }
+  return id;
+}
+function normalizeSchool(m){
+  var out = { items: [] };
+  if (!m || typeof m !== 'object' || !Array.isArray(m.items)) return out;
+  var seen = {};
+  m.items.forEach(function(it){
+    if (!it || typeof it !== 'object') return;
+    var id = String(it.id == null ? '' : it.id).trim();
+    if (!/^sc_[A-Za-z0-9_]+$/.test(id) || seen[id] || id.length > 60) id = newSchoolItemId(seen);
+    seen[id] = true;
+    var kind = it.kind === 'weekly' ? 'weekly' : 'annual';
+    var title = String(it.title == null ? '' : it.title).replace(/\s+/g, ' ').trim().slice(0, 60) || schoolKindShort(kind);
+    var dateLabel = String(it.dateLabel == null ? '' : it.dateLabel).replace(/\s+/g, ' ').trim().slice(0, 40);
+    var memo = String(it.memo == null ? '' : it.memo).replace(/\r\n/g, '\n').slice(0, 300);
+    var fileType = it.fileType === 'pdf' ? 'pdf' : 'image';
+    var pc = parseInt(it.pageCount, 10);
+    if (!isFinite(pc) || pc < 1) pc = 1;
+    if (pc > SCHOOL_PDF_MAX_PAGES) pc = SCHOOL_PDF_MAX_PAGES;
+    if (fileType === 'image') pc = 1;
+    var createdAt = Number(it.createdAt); if (!isFinite(createdAt) || createdAt <= 0) createdAt = Date.now();
+    var updatedAt = Number(it.updatedAt); if (!isFinite(updatedAt) || updatedAt <= 0) updatedAt = createdAt;
+    out.items.push({ id:id, kind:kind, title:title, dateLabel:dateLabel, memo:memo, fileType:fileType, pageCount:pc, createdAt:createdAt, updatedAt:updatedAt });
+  });
+  return out;
+}
+function schoolImgKey(itemId, pageIdx){ return String(itemId) + '-p' + String(pageIdx); }
+function schoolImgDocId(itemId, pageIdx){ return SCHOOL_IMG_PREFIX + schoolImgKey(itemId, pageIdx); }
+function schoolImageURL(itemId, pageIdx){
+  if (!itemId) return '';
+  var v = schoolImgState.map[schoolImgKey(itemId, pageIdx)];
+  return (typeof v === 'string' && v.indexOf('data:image') === 0) ? v : '';
+}
+function schoolImagesFor(item){
+  var out = [];
+  if (!item) return out;
+  var n = Math.max(1, item.pageCount || 1);
+  for (var i = 0; i < n; i++) out.push(schoolImageURL(item.id, i));
+  return out;
+}
+function loadSchoolImageCache(){
+  try {
+    if (typeof localStorage === 'undefined') return;
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(SCHOOL_IMG_CACHE_PREFIX) === 0) {
+        var v = localStorage.getItem(k);
+        if (typeof v === 'string' && v.indexOf('data:image') === 0) schoolImgState.map[k.slice(SCHOOL_IMG_CACHE_PREFIX.length)] = v;
+      }
+    }
+  } catch (e) {}
+}
+function cacheSchoolImage(key, dataUrl){
+  try {
+    if (typeof localStorage === 'undefined' || !key) return;
+    var k = SCHOOL_IMG_CACHE_PREFIX + key;
+    if (dataUrl) localStorage.setItem(k, dataUrl); else localStorage.removeItem(k);
+  } catch (e) { /* 용량 초과 등은 조용히 무시 — 메모리 맵·Firestore로 계속 표시 */ }
+}
+function schoolImgDocRef(itemId, pageIdx){
+  try {
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return null;
+    return firebase.firestore().collection(SYNC_COLLECTION).doc(schoolImgDocId(itemId, pageIdx));
+  } catch (e) { return null; }
+}
+function schoolImageStore(itemId, pageIdx, dataUrl){
+  if (!itemId || !dataUrl) return;
+  var key = schoolImgKey(itemId, pageIdx);
+  schoolImgState.map[key] = dataUrl;
+  delete schoolImgState.pending[key];
+  cacheSchoolImage(key, dataUrl);
+  var ref = schoolImgDocRef(itemId, pageIdx);
+  if (!ref) { schoolImgState.pending[key] = dataUrl; return; }
+  try {
+    var p = ref.set({ itemId: itemId, pageIdx: pageIdx, dataUrl: dataUrl, updatedAt: Date.now() });
+    if (p && typeof p.then === 'function') {
+      p.then(function(){ delete schoolImgState.pending[key]; }, function(err){
+        schoolImgState.pending[key] = dataUrl;
+        try { console.warn('[seowoo-school] 일정표 이미지 저장 실패:', cloudErrorCode(err)); } catch (e) {}
+      });
+    }
+  } catch (e) {
+    schoolImgState.pending[key] = dataUrl;
+    try { console.warn('[seowoo-school] 일정표 이미지 저장 오류:', cloudErrorCode(e)); } catch (e2) {}
+  }
+}
+function schoolImageRemove(itemId, pageIdx){
+  if (!itemId) return;
+  var key = schoolImgKey(itemId, pageIdx);
+  delete schoolImgState.map[key];
+  delete schoolImgState.pending[key];
+  cacheSchoolImage(key, '');
+  var ref = schoolImgDocRef(itemId, pageIdx);
+  if (!ref) return;
+  try {
+    var p = ref.delete();
+    if (p && typeof p.then === 'function') p.then(null, function(err){
+      try { console.warn('[seowoo-school] 일정표 이미지 삭제 실패:', cloudErrorCode(err)); } catch (e) {}
+    });
+  } catch (e) {}
+}
+function flushPendingSchoolImages(){
+  var keys = Object.keys(schoolImgState.pending);
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i], url = schoolImgState.pending[key];
+    var m = /^(.*)-p(\d+)$/.exec(key);
+    var it = m ? schoolFindItem(m[1]) : null;
+    var idx = m ? parseInt(m[2], 10) : -1;
+    if (url && it && idx >= 0 && idx < (it.pageCount || 1)) schoolImageStore(it.id, idx, url);
+    else delete schoolImgState.pending[key];
+  }
+}
+function attachSchoolImageListener(){
+  if (typeof window === 'undefined' || !window.firebase || typeof firebase.initializeApp !== 'function' || !firebase.firestore) return false;
+  if (schoolImgState.unsub) { try { schoolImgState.unsub(); } catch (e0) {} schoolImgState.unsub = null; }
+  try {
+    var db = firebase.firestore();
+    schoolImgState.unsub = db.collection(SYNC_COLLECTION).onSnapshot(function(snap){
+      var map = {};
+      snap.forEach(function(doc){
+        var id = doc.id || '';
+        if (id.indexOf(SCHOOL_IMG_PREFIX) !== 0) return; /* seowoo-main 등 다른 문서는 무시 */
+        var d = doc.data() || {};
+        var itemId = d.itemId, pageIdx = d.pageIdx;
+        if (!itemId) {
+          var m = /^schoolimg-(.+)-p(\d+)$/.exec(id);
+          if (m) { itemId = m[1]; pageIdx = parseInt(m[2], 10); }
+        }
+        pageIdx = parseInt(pageIdx, 10);
+        if (!itemId || !isFinite(pageIdx) || pageIdx < 0) return;
+        if (typeof d.dataUrl === 'string' && d.dataUrl.indexOf('data:image') === 0) map[schoolImgKey(itemId, pageIdx)] = d.dataUrl;
+      });
+      Object.keys(schoolImgState.pending).forEach(function(key){ if (!map[key]) map[key] = schoolImgState.pending[key]; });
+      var prev = schoolImgState.map || {};
+      var changed = Object.keys(map).length !== Object.keys(prev).length;
+      if (!changed) { for (var k in map) { if (map[k] !== prev[k]) { changed = true; break; } } }
+      if (changed) {
+        Object.keys(prev).forEach(function(key){ if (!map[key]) cacheSchoolImage(key, ''); });
+        Object.keys(map).forEach(function(key){ if (prev[key] !== map[key]) cacheSchoolImage(key, map[key]); });
+        schoolImgState.map = map;
+        var schoolTabOn = (typeof ui !== 'undefined') && ((ui.mode === 'kid' && ui.kidTab === 'school') || (ui.mode === 'mom' && ui.momTab === 'school') || !!ui.schoolOpen || !!ui.schoolForm);
+        if (schoolTabOn && !isUserTyping()) { try { safeRenderForRemote(); } catch (e) {} }
+      }
+    }, function(err){
+      try { console.warn('[seowoo-school] 일정표 이미지 목록 오류:', cloudErrorCode(err)); } catch (e) {}
+    });
+    flushPendingSchoolImages();
+    return true;
+  } catch (e) {
+    try { console.warn('[seowoo-school] 일정표 이미지 연결 실패:', cloudErrorCode(e)); } catch (e2) {}
+    return false;
+  }
+}
+/* canvas → JPEG dataUrl: 품질을 단계적으로 낮추고, 그래도 길면 조금씩 줄여서 maxChars 안에 맞춰요 */
+function encodeCanvasUnderLimit(cv, quality, maxChars, minSide){
+  var minS = minSide || 640;
+  var q = (typeof quality === 'number') ? quality : SCHOOL_IMG_QUALITY;
+  var cur = cv, last = null;
+  for (var guard = 0; guard < 12; guard++) {
+    var qs = [q, q - 0.1, q - 0.2, 0.55, 0.45];
+    for (var i = 0; i < qs.length; i++) {
+      var qq = Math.max(0.35, Math.round(qs[i] * 100) / 100);
+      var url = cur.toDataURL('image/jpeg', qq);
+      last = { dataUrl: url, width: cur.width, height: cur.height };
+      if (url.length <= maxChars) return last;
+    }
+    var longSide = Math.max(cur.width, cur.height);
+    if (longSide <= minS) break;
+    var target = Math.max(minS, Math.round(longSide * 0.82));
+    var scale = target / longSide;
+    var nw = Math.max(1, Math.round(cur.width * scale)), nh = Math.max(1, Math.round(cur.height * scale));
+    var nxt = document.createElement('canvas'); nxt.width = nw; nxt.height = nh;
+    var nctx = nxt.getContext('2d'); nctx.fillStyle = '#FFFFFF'; nctx.fillRect(0, 0, nw, nh);
+    nctx.imageSmoothingEnabled = true; nctx.imageSmoothingQuality = 'high';
+    nctx.drawImage(cur, 0, 0, nw, nh);
+    cur = nxt;
+  }
+  return last;
+}
+function compressSchoolImage(source){
+  return loadImageEl(source).then(function(img){
+    var w0 = img.naturalWidth || img.width || 1000;
+    var h0 = img.naturalHeight || img.height || 1000;
+    var scale0 = Math.min(1, SCHOOL_IMG_MAX_SIDE / Math.max(w0, h0));
+    var cw = Math.max(1, Math.round(w0 * scale0)), ch = Math.max(1, Math.round(h0 * scale0));
+    var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    var ctx = cv.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, cw, ch);
+    return encodeCanvasUnderLimit(cv, SCHOOL_IMG_QUALITY, SCHOOL_IMG_MAX_CHARS, 640);
+  });
+}
+function readFileAsArrayBuffer(file){
+  return new Promise(function(resolve, reject){
+    try {
+      var fr = new FileReader();
+      fr.onload = function(){ resolve(fr.result); };
+      fr.onerror = function(){ reject(new Error('file read failed')); };
+      fr.readAsArrayBuffer(file);
+    } catch (e) { reject(e); }
+  });
+}
+var pdfJsLoadPromise = null;
+function ensurePdfJs(){
+  if (typeof window !== 'undefined' && window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfJsLoadPromise) return pdfJsLoadPromise;
+  var urls = [
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
+  ];
+  pdfJsLoadPromise = new Promise(function(resolve, reject){
+    var i = 0;
+    function tryNext(){
+      if (i >= urls.length) { pdfJsLoadPromise = null; reject(new Error('pdfjs load failed')); return; }
+      var src = urls[i++];
+      var sc = document.createElement('script');
+      sc.src = src; sc.async = true;
+      sc.onload = function(){
+        if (!window.pdfjsLib) { tryNext(); return; }
+        try {
+          var wsrc = src.replace(/pdf(\.min)?\.js(\?.*)?$/, function(m, min){ return 'pdf.worker' + (min || '.min') + '.js'; });
+          if (window.pdfjsLib.GlobalWorkerOptions) window.pdfjsLib.GlobalWorkerOptions.workerSrc = wsrc;
+        } catch (e) {}
+        resolve(window.pdfjsLib);
+      };
+      sc.onerror = function(){ try { if (sc.parentNode) sc.parentNode.removeChild(sc); } catch (e) {} tryNext(); };
+      document.head.appendChild(sc);
+    }
+    tryNext();
+  });
+  return pdfJsLoadPromise;
+}
+/* PDF → 각 쪽을 고해상도 JPEG 이미지로 변환 (PDF.js CDN은 PDF를 고를 때만 그때 불러요) */
+function convertPdfToImages(file, onProgress){
+  return readFileAsArrayBuffer(file).then(function(buf){
+    return ensurePdfJs().then(function(pdfjsLib){
+      return pdfjsLib.getDocument({ data: new Uint8Array(buf), disableAutoFetch: true, disableStream: true }).promise;
+    });
+  }).then(function(pdf){
+    var n = pdf.numPages || 0;
+    if (n < 1) {
+      try { pdf.destroy(); } catch (e) {}
+      var e1 = new Error('empty_pdf'); e1.code = 'empty_pdf'; throw e1;
+    }
+    if (n > SCHOOL_PDF_MAX_PAGES) {
+      try { pdf.destroy(); } catch (e) {}
+      var e2 = new Error('too_many_pages'); e2.code = 'too_many_pages'; e2.pages = n; throw e2;
+    }
+    var pages = [];
+    var chain = Promise.resolve();
+    for (var p = 1; p <= n; p++) {
+      (function(pn){
+        chain = chain.then(function(){
+          if (typeof onProgress === 'function') { try { onProgress(pn, n); } catch (e) {} }
+          return pdf.getPage(pn).then(function(page){
+            var base = page.getViewport({ scale: 1 });
+            var long0 = Math.max(base.width, base.height) || 842;
+            var scale = SCHOOL_IMG_MAX_SIDE / long0;
+            if (scale < 0.5) scale = 0.5;
+            if (scale > 5) scale = 5;
+            var vp = page.getViewport({ scale: scale });
+            var cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.ceil(vp.width)); cv.height = Math.max(1, Math.ceil(vp.height));
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height);
+            return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
+              var res = encodeCanvasUnderLimit(cv, SCHOOL_IMG_QUALITY, SCHOOL_IMG_MAX_CHARS, 640);
+              pages.push({ dataUrl: res.dataUrl, width: res.width, height: res.height });
+              try { page.cleanup(); } catch (e) {}
+            });
+          });
+        });
+      })(p);
+    }
+    return chain.then(function(){
+      try { pdf.destroy(); } catch (e) {}
+      return pages;
+    }, function(err){
+      try { pdf.destroy(); } catch (e) {}
+      throw err;
+    });
+  });
+}
+function schoolParsePages(d){
+  if (!d || !Array.isArray(d.pages)) return [];
+  return d.pages.filter(function(u){ return typeof u === 'string' && u.indexOf('data:image') === 0; });
+}
+function createSchoolItem(d){
+  d = d || {};
+  var pages = schoolParsePages(d);
+  if (!pages.length) return null;
+  var now = Date.now();
+  var kind = d.kind === 'weekly' ? 'weekly' : 'annual';
+  var fileType = d.fileType === 'pdf' ? 'pdf' : 'image';
+  if (fileType === 'image') pages = pages.slice(0, 1);
+  var it = {
+    id: newSchoolItemId(),
+    kind: kind,
+    title: String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 60) || schoolKindShort(kind),
+    dateLabel: String(d.dateLabel || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+    memo: String(d.memo || '').replace(/\r\n/g, '\n').slice(0, 300),
+    fileType: fileType,
+    pageCount: pages.length,
+    createdAt: now, updatedAt: now
+  };
+  if (!state.school || !Array.isArray(state.school.items)) state.school = { items: [] };
+  state.school.items.push(it);
+  for (var i = 0; i < pages.length; i++) schoolImageStore(it.id, i, pages[i]);
+  return it;
+}
+function updateSchoolItem(id, d){
+  var it = schoolFindItem(id);
+  if (!it) return null;
+  d = d || {};
+  if (d.kind === 'annual' || d.kind === 'weekly') it.kind = d.kind;
+  if (d.title !== undefined) {
+    var nm = String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (nm) it.title = nm;
+  }
+  if (d.dateLabel !== undefined) it.dateLabel = String(d.dateLabel || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (d.memo !== undefined) it.memo = String(d.memo || '').replace(/\r\n/g, '\n').slice(0, 300);
+  var pages = schoolParsePages(d);
+  if (pages.length) {
+    if (d.fileType !== 'pdf' && it.fileType === 'image') pages = pages.slice(0, 1);
+    var oldCount = Math.max(1, it.pageCount || 1);
+    for (var i = oldCount - 1; i >= pages.length; i--) schoolImageRemove(id, i);
+    Object.keys(schoolImgState.map).forEach(function(k){
+      if (k.indexOf(id + '-p') === 0) {
+        var idx = parseInt(k.slice((id + '-p').length), 10);
+        if (isFinite(idx) && idx >= pages.length) schoolImageRemove(id, idx);
+      }
+    });
+    it.fileType = d.fileType === 'pdf' ? 'pdf' : 'image';
+    it.pageCount = pages.length;
+    for (var j = 0; j < pages.length; j++) schoolImageStore(id, j, pages[j]);
+  }
+  it.updatedAt = Date.now();
+  return it;
+}
+function schoolItemRemovePages(it){
+  if (!it || !it.id) return;
+  var count = Math.max(1, it.pageCount || 1);
+  for (var i = 0; i < count; i++) schoolImageRemove(it.id, i);
+  Object.keys(schoolImgState.map).forEach(function(k){
+    if (k.indexOf(it.id + '-p') === 0) {
+      var idx = parseInt(k.slice((it.id + '-p').length), 10);
+      if (isFinite(idx) && idx >= count) schoolImageRemove(it.id, idx);
+    }
+  });
+}
+function deleteSchoolItem(id){
+  var arr = schoolItemsArr();
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i] && arr[i].id === id) {
+      var it = arr.splice(i, 1)[0];
+      schoolItemRemovePages(it);
+      return it;
+    }
+  }
+  return null;
+}
+
 function normalizeState(s){
   if (!s || typeof s !== 'object' || (s.v !== 2 && s.v !== 3)) return createDefaultState();
   var fresh = createDefaultState();
@@ -2886,6 +3411,8 @@ function normalizeState(s){
   s.mailbox = normalizeMailbox(s.mailbox);
   /* v8: 🎁 선물함(쿠폰) — 예전 저장본에 없어도 빈 선물함으로 자동 생성 */
   s.giftBox = normalizeGiftBox(s.giftBox);
+  /* v9: 🏫 학교 일정표(연간·주간) — 예전 저장본에 없어도 빈 일정표함으로 자동 생성 */
+  s.school = normalizeSchool(s.school);
   s.v = 3;
   return s;
 }
@@ -3128,6 +3655,7 @@ function initFirebaseSync(){
       if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
       attachCloudListener();
       attachGiftImageListener(); /* 🎁 쿠폰 이미지 문서(giftimg-*) 실시간 목록 */
+      attachSchoolImageListener(); /* 🏫 학교 일정표 이미지 문서(schoolimg-*) 실시간 목록 */
     } catch (e) {
       handleCloudError(e);
     }
@@ -3141,6 +3669,8 @@ function initFirebaseSync(){
       else setSyncStatus('synced');
       if (!giftImgState.unsub) attachGiftImageListener();
       else flushPendingGiftImages();
+      if (!schoolImgState.unsub) attachSchoolImageListener();
+      else flushPendingSchoolImages();
     });
   }
   /* 권한/네트워크 오류로 리스너가 끊겼으면 15초마다 조용히 다시 연결 (규칙을 고치면 새로고침 없이도 복구) */
@@ -3148,6 +3678,7 @@ function initFirebaseSync(){
     syncState.retryTimer = setInterval(function(){
       if (!syncState.docRef && typeof navigator !== 'undefined' && navigator.onLine !== false) attachCloudListener();
       if (!giftImgState.unsub && typeof navigator !== 'undefined' && navigator.onLine !== false) attachGiftImageListener();
+      if (!schoolImgState.unsub && typeof navigator !== 'undefined' && navigator.onLine !== false) attachSchoolImageListener();
     }, 15000);
   }
 }
@@ -6986,6 +7517,14 @@ var ui = {
   giftOpen: null,
   giftForm: null,
   giftConfirmDel: null,
+  schoolKind: 'annual',
+  schoolSel: {},
+  schoolMainPage: 0,
+  schoolOpen: null,
+  schoolOpenPage: 0,
+  schoolOpenZoom: 0,
+  schoolForm: null,
+  schoolConfirmDel: null,
   _modalKey: ''
 };
 var pendingFx = null;
@@ -7446,7 +7985,9 @@ function renderKid(){
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'money') + '" class="kid-tab' + (ui.kidTab === 'money' ? ' active' : '') + '" data-act="kidtab" data-tab="money">💰 용돈기입장</button>' +
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'room') + '" class="kid-tab' + (ui.kidTab === 'room' ? ' active' : '') + '" data-act="kidtab" data-tab="room">🏡 서우 방</button>' +
     '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'mailbox') + '" class="kid-tab' + (ui.kidTab === 'mailbox' ? ' active' : '') + '" data-act="kidtab" data-tab="mailbox">💌 우체통' + mailTabBadgeHTML('kid') + '</button>' +
-    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'giftbox') + '" class="kid-tab' + (ui.kidTab === 'giftbox' ? ' active' : '') + '" data-act="kidtab" data-tab="giftbox">🎁 선물함' + giftTabBadgeHTML('kid') + '</button></div>';
+    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'giftbox') + '" class="kid-tab' + (ui.kidTab === 'giftbox' ? ' active' : '') + '" data-act="kidtab" data-tab="giftbox">🎁 선물함' + giftTabBadgeHTML('kid') + '</button>' +
+    '<button type="button" role="tab" aria-selected="' + (ui.kidTab === 'school') + '" class="kid-tab' + (ui.kidTab === 'school' ? ' active' : '') + '" data-act="kidtab" data-tab="school">🏫 학교</button></div>';
+  if (ui.kidTab === 'school') { h += schoolHTML('kid'); h += '</div>'; return h; }
   if (ui.kidTab === 'giftbox') { h += giftBoxHTML('kid'); h += '</div>'; return h; }
   if (ui.kidTab === 'mailbox') { h += mailboxHTML('kid'); h += '</div>'; return h; }
   if (ui.kidTab === 'p100') { h += kidMission100HTML(); h += '</div>'; return h; }
@@ -7862,6 +8403,301 @@ function handleGiftPhoto(file){
     render();
     showToast('😥 사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요');
   });
+}
+
+
+/* =========================================================================
+   🏫 학교 일정표 렌더링 (연간일정표 · 주간계획표 — 서우 모드 · 엄마 모드 공용)
+   ========================================================================= */
+function fmtSchoolStamp(ms){
+  var p = kstParts(ms || Date.now());
+  return p.y + '.' + pad2(p.m) + '.' + pad2(p.d);
+}
+function schoolItemMeta(it){
+  if (!it) return '';
+  var parts = [];
+  if (it.dateLabel) parts.push(it.dateLabel);
+  parts.push(it.fileType === 'pdf' ? ('📄 PDF ' + it.pageCount + '쪽') : '🖼️ 이미지');
+  parts.push(fmtSchoolStamp(it.createdAt) + ' 등록');
+  return parts.join(' · ');
+}
+function schoolPagerHTML(page, pc, act){
+  return '<div class="school-pager">' +
+    '<button type="button" class="school-pager-btn" data-act="' + act + '" data-dir="-1"' + (page <= 0 ? ' disabled' : '') + ' aria-label="이전 쪽">◀</button>' +
+    '<span class="school-pager-num" data-school-pager>' + (page + 1) + ' / ' + pc + '</span>' +
+    '<button type="button" class="school-pager-btn" data-act="' + act + '" data-dir="1"' + (page >= pc - 1 ? ' disabled' : '') + ' aria-label="다음 쪽">▶</button>' +
+  '</div>';
+}
+function schoolStageHTML(mode, it, kind){
+  var isMom = mode === 'mom';
+  var latest = schoolLatestOf(kind);
+  var isLatest = !!(latest && latest.id === it.id);
+  var pc = Math.max(1, it.pageCount || 1);
+  var page = Math.max(0, Math.min(pc - 1, ui.schoolMainPage || 0));
+  var url = schoolImageURL(it.id, page);
+  var h = '<section class="school-card school-stage" aria-label="' + esc(it.title) + ' 일정표">';
+  h += '<div class="school-stage-head"><div><div class="school-stage-kicker">' + schoolKindLabel(it.kind) +
+    (isLatest ? ' <span class="school-badge latest">최신</span>' : ' <span class="school-badge old">지난 일정표</span>') + '</div>' +
+    '<div class="school-stage-title">' + esc(it.title) + '</div>' +
+    '<div class="school-stage-meta">' + esc(schoolItemMeta(it)) + '</div></div>' +
+    '<div class="school-stage-tools">' +
+      '<button type="button" class="mini-btn primary" data-act="school-open" data-id="' + esc(it.id) + '" data-page="' + page + '">🔍 크게 보기</button>' +
+      (isMom ? '<button type="button" class="mini-btn soft" data-act="school-edit" data-id="' + esc(it.id) + '">✏️ 수정</button>' +
+               '<button type="button" class="mini-btn danger" data-act="school-del" data-id="' + esc(it.id) + '">🗑 삭제</button>' : '') +
+    '</div></div>';
+  h += '<button type="button" class="school-stage-imgbtn" data-act="school-open" data-id="' + esc(it.id) + '" data-page="' + page + '" aria-label="' + esc(it.title) + ' 일정표를 크게 보기">' +
+    (url ? '<img src="' + esc(url) + '" alt="' + esc(it.title) + ' 일정표 ' + (page + 1) + '쪽" data-school-main-img>'
+         : '<span class="school-stage-ph"><b>☁️</b>일정표 이미지를 불러오는 중이에요…</span>') +
+    '<span class="school-stage-zoomhint">🔍 누르면 크게 볼 수 있어요</span>' +
+    '</button>';
+  if (pc > 1) h += schoolPagerHTML(page, pc, 'school-page');
+  if (it.memo) h += '<div class="school-stage-memo">📝 ' + esc(it.memo) + '</div>';
+  h += '</section>';
+  return h;
+}
+function schoolListHTML(mode, kind, list, currentId){
+  var isMom = mode === 'mom';
+  var h = '<section class="school-card school-list-card">';
+  h += '<div class="sec-head"><div><div class="sec-title">🗂️ 일정표 목록</div><div class="sec-sub">' +
+    (isMom ? '줄을 눌러 위에서 크게 보고, ✏️ 수정 · 🗑 삭제도 할 수 있어요' : '보고 싶은 일정표를 골라서 바로 볼 수 있어요') +
+    '</div></div></div>';
+  list.forEach(function(it, idx){
+    var isCur = it.id === currentId;
+    var thumb = schoolImageURL(it.id, 0);
+    h += '<div class="school-row' + (isCur ? ' active' : '') + '">' +
+      '<button type="button" class="school-row-main" data-act="school-pick" data-id="' + esc(it.id) + '" aria-pressed="' + isCur + '">' +
+        '<span class="school-row-thumb" aria-hidden="true">' + (thumb ? '<img src="' + esc(thumb) + '" alt="">' : '🏫') + '</span>' +
+        '<span class="school-row-body"><span class="school-row-title">' + esc(it.title) + (idx === 0 ? ' <em class="school-mini-badge">최신</em>' : '') + '</span>' +
+        '<span class="school-row-sub">' + esc(schoolItemMeta(it)) + '</span></span>' +
+      '</button>' +
+      '<div class="school-row-acts">' +
+        '<button type="button" class="mini-btn soft" data-act="school-open" data-id="' + esc(it.id) + '" data-page="0">🔍 보기</button>' +
+        (isMom ? '<button type="button" class="mini-btn soft" data-act="school-edit" data-id="' + esc(it.id) + '">✏️ 수정</button>' +
+                 '<button type="button" class="mini-btn danger" data-act="school-del" data-id="' + esc(it.id) + '">🗑 삭제</button>' : '') +
+      '</div>' +
+    '</div>';
+  });
+  h += '</section>';
+  return h;
+}
+function schoolHTML(mode){
+  var isMom = mode === 'mom';
+  var kind = ui.schoolKind === 'weekly' ? 'weekly' : 'annual';
+  var list = schoolSorted(kind);
+  var cur = schoolCurrentOf(kind);
+  var annualN = schoolItemsOf('annual').length, weeklyN = schoolItemsOf('weekly').length;
+  var h = '<div class="school-wrap">';
+  h += '<section class="school-hero">' +
+    '<div class="school-hero-ico" aria-hidden="true">🏫</div>' +
+    '<div class="school-hero-body"><span class="school-hero-kicker">학교 일정표</span>' +
+    '<div class="school-hero-title">' + (isMom ? '엄마의 학교 일정표' : '서우의 학교 일정표') + '</div>' +
+    '<div class="school-hero-sub">' + (isMom
+      ? '학교에서 받은 연간일정표·주간계획표(사진·PDF)를 올리면 서우 모드 🏫 학교 탭에 바로 보여요.'
+      : '학교에서 받은 연간일정표와 주간계획표를 여기서 바로 확인해요!') + '</div></div>' +
+    (isMom ? '<button type="button" class="school-add-btn" data-act="school-add">➕ 일정표 등록</button>' : '') +
+  '</section>';
+  h += '<div class="school-subtabs" role="tablist" aria-label="학교 일정표 종류">' +
+    '<button type="button" role="tab" aria-selected="' + (kind === 'annual') + '" class="school-subtab' + (kind === 'annual' ? ' active' : '') + '" data-act="school-kind" data-kind="annual">📅 연간일정표' + (annualN ? ' <small>' + annualN + '</small>' : '') + '</button>' +
+    '<button type="button" role="tab" aria-selected="' + (kind === 'weekly') + '" class="school-subtab' + (kind === 'weekly' ? ' active' : '') + '" data-act="school-kind" data-kind="weekly">🗓️ 주간계획표' + (weeklyN ? ' <small>' + weeklyN + '</small>' : '') + '</button>' +
+  '</div>';
+  if (!cur) {
+    h += '<div class="school-empty"><div class="school-empty-ico" aria-hidden="true">' + (kind === 'weekly' ? '🗓️' : '📅') + '</div>' +
+      '<b>' + (isMom ? schoolKindShort(kind) + '가 아직 없어요' : '아직 등록된 ' + schoolKindShort(kind) + '가 없어요') + '</b>' +
+      '<div>' + (isMom
+        ? '학교에서 받은 ' + schoolKindShort(kind) + ' 사진이나 PDF를 올려 주세요.<br>올리면 서우 모드 🏫 학교 탭에 바로 크게 보여요.'
+        : '엄마가 학교 일정표를 올려 주면 여기서 바로 볼 수 있어요!') + '</div>' +
+      (isMom ? '<div style="margin-top:8px"><button type="button" class="add-btn" data-act="school-add">➕ ' + schoolKindShort(kind) + ' 등록</button></div>' : '') +
+    '</div>';
+  } else {
+    h += schoolStageHTML(mode, cur, kind);
+    if (list.length > 1 || isMom) h += schoolListHTML(mode, kind, list, cur.id);
+  }
+  h += '</div>';
+  return h;
+}
+
+function schoolViewModalHTML(){
+  var it = schoolFindItem(ui.schoolOpen);
+  if (!it) return '';
+  var pc = Math.max(1, it.pageCount || 1);
+  var page = Math.max(0, Math.min(pc - 1, ui.schoolOpenPage || 0));
+  var zi = Math.max(0, Math.min(SCHOOL_ZOOM_STEPS.length - 1, ui.schoolOpenZoom || 0));
+  var scale = SCHOOL_ZOOM_STEPS[zi];
+  var url = schoolImageURL(it.id, page);
+  var isMom = ui.mode === 'mom';
+  var h = '<div class="modal-backdrop" data-act="backdrop"><div class="modal school-view-modal" role="dialog" aria-modal="true" aria-label="' + esc(it.title) + ' 일정표 크게 보기">' +
+    '<div class="school-view-head"><div class="modal-head" style="flex:1;padding-bottom:10px"><div><div class="modal-subj">' + schoolKindLabel(it.kind) + ' · ' + esc(schoolItemMeta(it)) + '</div>' +
+    '<div class="modal-title">' + esc(it.title) + '</div></div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기" style="margin:14px 14px 0 0">✕</button></div>' +
+    '<div class="school-view-toolbar">' +
+      (pc > 1
+        ? '<button type="button" class="school-pager-btn sm" data-act="school-open-page" data-dir="-1"' + (page <= 0 ? ' disabled' : '') + ' aria-label="이전 쪽">◀</button>' +
+          '<span class="school-pager-num" data-school-open-pager>' + (page + 1) + ' / ' + pc + '</span>' +
+          '<button type="button" class="school-pager-btn sm" data-act="school-open-page" data-dir="1"' + (page >= pc - 1 ? ' disabled' : '') + ' aria-label="다음 쪽">▶</button>'
+        : '<span class="school-pager-num">1 / 1</span>') +
+      '<span class="school-view-sep"></span>' +
+      '<button type="button" class="mini-btn primary" data-act="school-zoom" aria-label="확대 축소">🔍 확대/축소</button>' +
+      '<span class="school-zoom-pct" aria-live="polite">' + Math.round(scale * 100) + '%</span>' +
+      '<button type="button" class="mini-btn soft" data-act="school-zoom-reset">원래 크기</button>' +
+      '<span class="spacer"></span>' +
+      (isMom ? '<button type="button" class="mini-btn soft" data-act="school-edit" data-id="' + esc(it.id) + '">✏️ 수정</button>' +
+               '<button type="button" class="mini-btn danger" data-act="school-del" data-id="' + esc(it.id) + '">🗑 삭제</button>' : '') +
+    '</div>' +
+    '<div class="school-view-canvas" data-school-canvas>' +
+      (url ? '<img class="school-view-img" src="' + esc(url) + '" alt="' + esc(it.title) + ' ' + (page + 1) + '쪽" style="width:' + Math.round(scale * 100) + '%" data-school-zoom-img data-zoom="' + zi + '">'
+           : '<div class="school-stage-ph"><b>☁️</b>일정표 이미지를 불러오는 중이에요…</div>') +
+    '</div>' +
+    (it.memo ? '<div class="school-view-memo">📝 ' + esc(it.memo) + '</div>' : '') +
+    '<div class="school-view-foot"><span class="school-view-tip">🔍 확대/축소를 누르면 ' + SCHOOL_ZOOM_STEPS.map(function(sc){ return Math.round(sc * 100) + '%'; }).join(' → ') + '로 커져요</span>' +
+    '<button type="button" class="mini-btn" data-act="closemodal">닫기</button></div>' +
+  '</div></div>';
+  return h;
+}
+
+function schoolDeleteConfirmHTML(){
+  var it = schoolFindItem(ui.schoolConfirmDel);
+  if (!it) return '';
+  return '<div class="modal-backdrop" data-act="backdrop"><div class="modal" style="max-width:440px" role="dialog" aria-modal="true" aria-label="일정표 삭제">' +
+    '<div class="modal-head"><div><div class="modal-subj">🏫 학교 일정표</div><div class="modal-title">‘' + esc(it.title) + '’을(를) 삭제할까요?</div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><p class="confirm-text">' + (it.fileType === 'pdf' ? 'PDF ' + it.pageCount + '쪽' : '일정표 이미지') + '가 학교 탭에서 함께 사라져요. 되돌릴 수 없어요.</p>' +
+    '<div class="modal-actions"><button type="button" class="mini-btn danger" data-act="school-del-yes" data-id="' + esc(it.id) + '">삭제하기</button>' +
+    '<button type="button" class="mini-btn" data-act="closemodal">취소</button></div></div></div></div>';
+}
+
+function schoolFormPreviewHTML(f){
+  var it = (f.mode === 'edit' && f.id) ? schoolFindItem(f.id) : null;
+  var curUrl = '', count = 0, ftype = '';
+  if (f.pages && f.pages.length) { curUrl = f.pages[0]; count = f.pages.length; ftype = f.fileType; }
+  else if (it) { curUrl = schoolImageURL(it.id, 0); count = it.pageCount; ftype = it.fileType; }
+  if (!curUrl && !count) return '<div class="ph"><b>🏫</b><span>일정표 사진이나 PDF를 올려 주세요</span></div>';
+  return (curUrl ? '<img src="' + esc(curUrl) + '" alt="일정표 미리보기" data-school-preview>' : '<div class="ph"><b>🏫</b><span>미리 준비 중…</span></div>') +
+    '<span class="school-form-filebadge">' + (ftype === 'pdf' ? ('📄 PDF · ' + count + '쪽') : '🖼️ 이미지') + '</span>';
+}
+function schoolFormHTML(){
+  var f = ui.schoolForm;
+  if (!f) return '';
+  var isEdit = f.mode === 'edit';
+  var it = isEdit ? schoolFindItem(f.id) : null;
+  var pageNote = '';
+  if (f.pages && f.pages.length) pageNote = f.pages.length > 1 ? ('PDF ' + f.pages.length + '쪽을 이미지로 바꿨어요') : '파일을 이미지로 준비했어요';
+  else if (it) pageNote = it.pageCount > 1 ? ('지금 PDF ' + it.pageCount + '쪽') : '지금 이미지';
+  var kind = f.kind === 'weekly' ? 'weekly' : 'annual';
+  var fileLabel = (f.pages && f.pages.length) ? '바꾸기' : (it ? '새 파일로 바꾸기' : '선택하기');
+  return '<div class="modal-backdrop" data-act="backdrop"><div class="modal gift-form-modal school-form-modal" role="dialog" aria-modal="true" aria-label="' + (isEdit ? '일정표 수정' : '일정표 등록') + '">' +
+    '<div class="modal-head"><div><div class="modal-subj">🏫 학교 일정표</div><div class="modal-title">' + (isEdit ? '✏️ 일정표 수정' : '➕ 새 일정표 등록') + '</div>' +
+    '<div class="modal-note">' + (isEdit ? '제목·메모를 고치거나, 새 파일로 바꿀 수 있어요.' : '학교에서 받은 사진이나 PDF 파일을 고르면 서우 모드 🏫 학교 탭에 바로 보여요.') + '</div></div>' +
+    '<button type="button" class="modal-close" data-act="closemodal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><div class="form-grid">' +
+      '<div class="form-field full"><span class="form-label">구분</span><div class="school-kind-pick">' +
+        '<button type="button" class="school-kind-btn' + (kind === 'annual' ? ' sel' : '') + '" data-act="school-form-kind" data-kind="annual" aria-pressed="' + (kind === 'annual') + '">📅 연간일정표</button>' +
+        '<button type="button" class="school-kind-btn' + (kind === 'weekly' ? ' sel' : '') + '" data-act="school-form-kind" data-kind="weekly" aria-pressed="' + (kind === 'weekly') + '">🗓️ 주간계획표</button>' +
+      '</div></div>' +
+      '<div class="form-field full"><label class="form-label" for="school-file">일정표 파일 <small>이미지(JPG·PNG) 또는 PDF</small></label>' +
+        '<div class="gift-photo-drop school-photo-drop">' + schoolFormPreviewHTML(f) + (f.busy ? '<span class="gift-photo-busy" id="school-busy-msg">' + esc(f.busyMsg || '파일을 준비하는 중…') + '</span>' : '') + '</div>' +
+        '<div class="gift-photo-tools">' +
+          '<label class="gift-file-btn">📄 파일 ' + fileLabel + '<input id="school-file" type="file" accept="image/*,application/pdf,.pdf"' + (f.busy ? ' disabled' : '') + '></label>' +
+          ((f.pages && f.pages.length) || (isEdit && f.pagesChanged) ? '<button type="button" class="mini-btn soft" data-act="school-file-clear" data-t="' + (isEdit ? 'revert' : 'clear') + '">' + (isEdit ? '바꾼 파일 취소' : '파일 빼기') + '</button>' : '') +
+        '</div>' +
+        '<div class="gift-photo-hint">사진은 긴 변 1800px로 줄여 저장해요 · PDF는 최대 ' + SCHOOL_PDF_MAX_PAGES + '쪽까지 각 쪽을 이미지로 바꿔 저장해요.' + (pageNote ? '<br><b>' + esc(pageNote) + '</b>' : '') + '</div>' +
+      '</div>' +
+      '<div class="form-field full"><label class="form-label" for="school-title">제목 <small>*</small></label><input id="school-title" class="text-input" type="text" maxlength="60" placeholder="예: 2026학년도 학사일정" autocomplete="off" value="' + esc(f.title || '') + '"></div>' +
+      '<div class="form-field"><label class="form-label" for="school-datelabel">기간·날짜 라벨 <small>선택</small></label><input id="school-datelabel" class="text-input" type="text" maxlength="40" placeholder="예: 2026학년도 · 12월 4주차" autocomplete="off" value="' + esc(f.dateLabel || '') + '"></div>' +
+      '<div class="form-field"><label class="form-label" for="school-memo">메모 <small>선택</small></label><input id="school-memo" class="text-input" type="text" maxlength="300" placeholder="예: 매주 월요일은 6교시" autocomplete="off" value="' + esc(f.memo || '') + '"></div>' +
+    '</div>' +
+    '<div class="modal-form-actions"><button type="button" class="mini-btn teal" data-act="schoolform-save"' + (f.busy ? ' disabled' : '') + '>' + (isEdit ? '💾 수정 저장' : '🏫 일정표 등록') + '</button>' +
+      '<button type="button" class="mini-btn" data-act="closemodal">취소</button></div>' +
+    '</div></div></div></div>';
+}
+function syncSchoolFormFromDOM(){
+  var f = ui.schoolForm;
+  if (!f) return f;
+  var el = document.getElementById('school-title'); if (el) f.title = el.value;
+  el = document.getElementById('school-datelabel'); if (el) f.dateLabel = el.value;
+  el = document.getElementById('school-memo'); if (el) f.memo = el.value;
+  return f;
+}
+function handleSchoolFile(file){
+  var f = ui.schoolForm;
+  if (!f || !file || f.busy) return;
+  if (ui.mode !== 'mom') return;
+  var name = String(file.name || '');
+  var isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(name);
+  var isImg = (file.type && file.type.indexOf('image/') === 0) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(name);
+  if (!isPdf && !isImg) { showToast('🖼️ 이미지(JPG·PNG) 또는 📄 PDF 파일만 넣을 수 있어요'); return; }
+  syncSchoolFormFromDOM();
+  f.busy = true; f.busyMsg = isPdf ? '📄 PDF를 읽는 중…' : '🖼️ 이미지를 줄이는 중…';
+  render();
+  var job = isPdf
+    ? convertPdfToImages(file, function(cur, total){
+        if (ui.schoolForm !== f) return;
+        f.busyMsg = '📄 PDF를 이미지로 바꾸는 중… (' + cur + '/' + total + '쪽)';
+        var bel = document.getElementById('school-busy-msg'); if (bel) bel.textContent = f.busyMsg;
+      })
+    : readFileAsDataURL(file).then(function(src){
+        return compressSchoolImage(src).then(function(res){ return res ? [res] : []; });
+      });
+  job.then(function(pages){
+    if (ui.schoolForm !== f) return;
+    f.busy = false; f.busyMsg = '';
+    if (!pages || !pages.length) { showToast('😥 파일을 읽지 못했어요. 다른 파일로 다시 시도해 주세요'); render(); return; }
+    f.pages = pages.map(function(p){ return p.dataUrl; });
+    f.fileType = isPdf ? 'pdf' : 'image';
+    f.pagesChanged = true;
+    if (!String(f.title || '').trim()) {
+      var base = name.replace(/\.[^.]+$/, '').replace(/[\s_]+/g, ' ').trim().slice(0, 60);
+      f.title = base || (f.kind === 'weekly' ? '주간계획표' : '연간일정표');
+    }
+    render();
+    var first = pages[0];
+    showToast(isPdf ? ('📄 PDF ' + pages.length + '쪽을 이미지로 바꿔 넣었어요') : ('🖼️ 사진을 ' + first.width + '×' + first.height + 'px로 줄여서 넣었어요'));
+  }).catch(function(err){
+    if (ui.schoolForm !== f) return;
+    f.busy = false; f.busyMsg = '';
+    render();
+    var code = err && err.code;
+    if (code === 'too_many_pages') showToast('😥 PDF가 ' + (err.pages || '') + '쪽이에요 — 한 번에 ' + SCHOOL_PDF_MAX_PAGES + '쪽까지만 등록할 수 있어요. 나눠서 올려 주세요');
+    else if (code === 'empty_pdf') showToast('😥 빈 PDF예요. 다른 파일을 골라 주세요');
+    else showToast('😥 PDF를 바꾸지 못했어요. 인터넷 연결을 확인하거나 다른 파일로 다시 시도해 주세요');
+  });
+}
+function saveSchoolForm(){
+  var f = ui.schoolForm;
+  if (!f) return false;
+  if (f.busy) { showToast('⏳ 파일을 준비하는 중이에요. 잠시만 기다려 주세요'); return false; }
+  syncSchoolFormFromDOM();
+  var title = String(f.title || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!title) title = (f.kind === 'weekly' ? '주간계획표' : '연간일정표');
+  var dateLabel = String(f.dateLabel || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  var memo = String(f.memo || '').replace(/\r\n/g, '\n').slice(0, 300);
+  var kind = f.kind === 'weekly' ? 'weekly' : 'annual';
+  if (f.mode === 'edit') {
+    var it0 = schoolFindItem(f.id);
+    if (!it0) { showToast('일정표를 찾을 수 없어요'); ui.schoolForm = null; return false; }
+    var patch = { kind: kind, title: title, dateLabel: dateLabel, memo: memo };
+    if (f.pages && f.pages.length) { patch.pages = f.pages; patch.fileType = f.fileType || 'image'; }
+    var up = updateSchoolItem(f.id, patch);
+    ui.schoolForm = null;
+    saveState();
+    ui.schoolKind = up.kind; ui.schoolSel[up.kind] = up.id; ui.schoolMainPage = 0;
+    showToast('✏️ ‘' + up.title + '’ 일정표를 저장했어요');
+    return true;
+  }
+  if (!f.pages || !f.pages.length) { showToast('📄 일정표 사진이나 PDF 파일을 먼저 골라 주세요'); return false; }
+  var made = createSchoolItem({ kind: kind, title: title, dateLabel: dateLabel, memo: memo, fileType: f.fileType || (f.pages.length > 1 ? 'pdf' : 'image'), pages: f.pages });
+  if (!made) { showToast('😥 일정표를 저장하지 못했어요'); return false; }
+  ui.schoolForm = null;
+  saveState();
+  ui.schoolKind = made.kind; ui.schoolSel[made.kind] = made.id; ui.schoolMainPage = 0;
+  showToast('🏫 ‘' + made.title + '’ 일정표를 등록했어요' + (made.fileType === 'pdf' ? ' · PDF ' + made.pageCount + '쪽' : '') + ' · 서우 모드 🏫 학교 탭에 바로 보여요');
+  return true;
+}
+function openSchoolEdit(id){
+  if (ui.mode !== 'mom') return;
+  var it = schoolFindItem(id);
+  if (!it) return;
+  closeAllModals();
+  ui.schoolForm = { mode:'edit', id: it.id, kind: it.kind, title: it.title, dateLabel: it.dateLabel || '', memo: it.memo || '', pages: [], fileType: it.fileType, pagesChanged:false, busy:false, busyMsg:'' };
 }
 
 /* =========================================================================
@@ -8487,6 +9323,7 @@ function renderMom(){
   else if (tab === 'library') inner = momLibraryHTML();
   else if (tab === 'mailbox') inner = mailboxHTML('mom');
   else if (tab === 'giftbox') inner = giftBoxHTML('mom');
+  else if (tab === 'school') inner = schoolHTML('mom');
   else inner = momCalcHTML();
 
   var tabs = [
@@ -8499,7 +9336,8 @@ function renderMom(){
     { id:'m100',  label:'⑦ <span class="mt-hide">100원 미션·</span>용돈 설정' },
     { id:'library', label:'⑧ <span class="mt-hide">📚 </span>서재' },
     { id:'mailbox', label:'💌 우체통' },
-    { id:'giftbox', label:'🎁 선물함' }
+    { id:'giftbox', label:'🎁 선물함' },
+    { id:'school', label:'🏫 학교' }
   ];
 
   var h = '<div class="mom-wrap">';
@@ -8527,8 +9365,13 @@ function closeAllModals(){
   ui.libForm = null; ui.confirmDeleteLib = null;
   ui.mailOpen = null; ui.mailWrite = null;
   ui.giftOpen = null; ui.giftForm = null; ui.giftConfirmDel = null;
+  ui.schoolOpen = null; ui.schoolOpenPage = 0; ui.schoolOpenZoom = 0;
+  ui.schoolForm = null; ui.schoolConfirmDel = null;
 }
 function modalKey(){
+  if (ui.schoolForm) return 'schoolform:' + ui.schoolForm.mode + ':' + (ui.schoolForm.id || 'new');
+  if (ui.schoolConfirmDel) return 'schooldel:' + ui.schoolConfirmDel;
+  if (ui.schoolOpen) return 'schoolopen:' + ui.schoolOpen + ':' + ui.schoolOpenPage;
   if (ui.mailWrite) return 'mailwrite';
   if (ui.mailOpen) return 'mailopen:' + ui.mailOpen;
   if (ui.giftForm) return 'giftform:' + ui.giftForm.mode + ':' + (ui.giftForm.id || 'new');
@@ -8864,6 +9707,9 @@ function confirmDeleteShopHTML(){
 }
 
 function renderModal(){
+  if (ui.schoolForm) return schoolFormHTML();
+  if (ui.schoolConfirmDel) return schoolDeleteConfirmHTML();
+  if (ui.schoolOpen) return schoolViewModalHTML();
   if (ui.confirmReset) return resetModalHTML();
   if (ui.bookForm) return bookFormHTML();
   if (ui.subjectForm) return subjectFormHTML();
@@ -8948,6 +9794,8 @@ function render(){
   var keepScroll = mb ? mb.scrollTop : 0;
   var agEl = document.querySelector('.art-grid');
   var keepAgScroll = agEl ? agEl.scrollTop : 0;
+  var scEl = document.querySelector('.school-view-canvas');
+  var keepScScroll = scEl ? { top: scEl.scrollTop, left: scEl.scrollLeft } : null;
   var prevKey = ui._modalKey || '';
   var newKey = modalKey();
   var top = document.getElementById('topbarIn');
@@ -8963,6 +9811,10 @@ function render(){
     if (nb) nb.scrollTop = keepScroll;
     var nag = document.querySelector('.art-grid');
     if (nag) nag.scrollTop = keepAgScroll;
+  }
+  if (keepScScroll && newKey === prevKey) {
+    var nsc = document.querySelector('.school-view-canvas');
+    if (nsc) { nsc.scrollTop = keepScScroll.top; nsc.scrollLeft = keepScScroll.left; }
   }
   if (pendingFx) { var fx = pendingFx; pendingFx = null; runFx(fx); }
 }
@@ -9367,6 +10219,90 @@ function onClick(e){
       break;
     }
     case 'giftform-save': saveGiftForm(); break;
+
+    case 'school-kind':
+      ui.schoolKind = el.getAttribute('data-kind') === 'weekly' ? 'weekly' : 'annual';
+      ui.schoolMainPage = 0;
+      break;
+    case 'school-pick': {
+      var spId = el.getAttribute('data-id');
+      if (schoolFindItem(spId)) { ui.schoolSel[ui.schoolKind] = spId; ui.schoolMainPage = 0; }
+      break;
+    }
+    case 'school-page': {
+      var spIt = schoolCurrentOf(ui.schoolKind);
+      if (spIt) {
+        var spDir = el.getAttribute('data-dir') === '1' ? 1 : -1;
+        var spPc = Math.max(1, spIt.pageCount || 1);
+        ui.schoolMainPage = Math.max(0, Math.min(spPc - 1, (ui.schoolMainPage || 0) + spDir));
+      }
+      break;
+    }
+    case 'school-open': {
+      var soIt = schoolFindItem(el.getAttribute('data-id'));
+      if (soIt) {
+        var soPage = parseInt(el.getAttribute('data-page'), 10);
+        if (!isFinite(soPage)) soPage = 0;
+        ui.schoolOpen = soIt.id;
+        ui.schoolOpenPage = Math.max(0, Math.min((soIt.pageCount || 1) - 1, soPage));
+        ui.schoolOpenZoom = 0;
+      }
+      break;
+    }
+    case 'school-open-page': {
+      var sopIt = schoolFindItem(ui.schoolOpen);
+      if (sopIt) {
+        var sopDir = el.getAttribute('data-dir') === '1' ? 1 : -1;
+        ui.schoolOpenPage = Math.max(0, Math.min((sopIt.pageCount || 1) - 1, (ui.schoolOpenPage || 0) + sopDir));
+      }
+      break;
+    }
+    case 'school-zoom':
+      ui.schoolOpenZoom = ((ui.schoolOpenZoom || 0) + 1) % SCHOOL_ZOOM_STEPS.length;
+      break;
+    case 'school-zoom-reset':
+      ui.schoolOpenZoom = 0;
+      break;
+    case 'school-add': {
+      if (ui.mode !== 'mom') break;
+      closeAllModals();
+      ui.schoolForm = { mode:'new', id:null, kind: ui.schoolKind, title:'', dateLabel:'', memo:'', pages:[], fileType:'', pagesChanged:false, busy:false, busyMsg:'' };
+      break;
+    }
+    case 'school-edit': {
+      if (ui.mode !== 'mom') break;
+      openSchoolEdit(el.getAttribute('data-id'));
+      break;
+    }
+    case 'school-del': {
+      if (ui.mode !== 'mom') break;
+      var sDelIt = schoolFindItem(el.getAttribute('data-id'));
+      if (sDelIt) { ui.schoolConfirmDel = sDelIt.id; }
+      break;
+    }
+    case 'school-del-yes': {
+      if (ui.mode !== 'mom') break;
+      var sDelRes = deleteSchoolItem(el.getAttribute('data-id'));
+      ui.schoolConfirmDel = null; ui.schoolOpen = null;
+      if (sDelRes) { saveState(); showToast('🗑 ‘' + sDelRes.title + '’ 일정표를 삭제했어요'); }
+      break;
+    }
+    case 'school-file-clear': {
+      if (ui.schoolForm) {
+        ui.schoolForm.pages = []; ui.schoolForm.pagesChanged = false;
+        if (ui.schoolForm.mode === 'edit') { var sfcIt = schoolFindItem(ui.schoolForm.id); ui.schoolForm.fileType = sfcIt ? sfcIt.fileType : ''; }
+        else ui.schoolForm.fileType = '';
+      }
+      break;
+    }
+    case 'school-form-kind': {
+      if (ui.schoolForm) {
+        syncSchoolFormFromDOM();
+        ui.schoolForm.kind = el.getAttribute('data-kind') === 'weekly' ? 'weekly' : 'annual';
+      }
+      break;
+    }
+    case 'schoolform-save': saveSchoolForm(); break;
 
     case 'subject': ui.subject = el.getAttribute('data-subject'); break;
     case 'openbook': ui.openBook = el.getAttribute('data-book'); break;
@@ -9900,6 +10836,7 @@ function onClick(e){
 
     case 'reset-yes':
       giftCouponsArr().forEach(function(gc){ if (gc && gc.id) giftImageRemove(gc.id); });
+      schoolItemsArr().forEach(function(si){ schoolItemRemovePages(si); });
       state = createDefaultState(); syncData(); saveState();
       closeAllModals();
       ui.mode = CHILD_LOCKED ? 'kid' : 'mom'; ui.momTab = 'calc'; ui.subject = 'math'; ui.shopCat = 'wall';
@@ -9909,6 +10846,7 @@ function onClick(e){
       ui.calMonth = null; ui.calSel = null;
       ui.moneyType = 'in'; ui.moneyDraft = { date: '', content: '', amount: '' }; ui.moneyForm = null;
       ui.mailTab = 'inbox'; ui.mailOpen = null; ui.mailWrite = null;
+      ui.schoolKind = 'annual'; ui.schoolSel = {}; ui.schoolMainPage = 0; ui.schoolOpen = null; ui.schoolOpenPage = 0; ui.schoolOpenZoom = 0; ui.schoolForm = null; ui.schoolConfirmDel = null;
       ui.routineEditor = { selItems: {}, selDays: {}, block: 'a' };
       showToast('처음 기본값으로 되돌렸어요 🌱');
       break;
@@ -9960,6 +10898,12 @@ function onChange(e){
     var lfFile = (t.files && t.files.length) ? t.files[0] : null;
     try { t.value = ''; } catch (e) {}
     if (lfFile) handleLibPhoto(lfFile);
+  } else if (t.id === 'school-file') {
+    var schoolFile = (t.files && t.files.length) ? t.files[0] : null;
+    try { t.value = ''; } catch (e) {}
+    if (schoolFile) handleSchoolFile(schoolFile);
+  } else if (t.id && t.id.indexOf('school-') === 0) {
+    if (ui.schoolForm) syncSchoolFormFromDOM();
   } else if (t.id === 'gift-photo') {
     var giftFile = (t.files && t.files.length) ? t.files[0] : null;
     try { t.value = ''; } catch (e) {}
@@ -9991,6 +10935,12 @@ function onInput(e){
   if (ui.mailWrite && (t.id === 'ml-title' || t.id === 'ml-body')) {
     if (t.id === 'ml-title') ui.mailWrite.title = t.value;
     else ui.mailWrite.body = t.value;
+    return;
+  }
+  if (ui.schoolForm && t.id.indexOf('school-') === 0) {
+    if (t.id === 'school-title') ui.schoolForm.title = t.value;
+    else if (t.id === 'school-datelabel') ui.schoolForm.dateLabel = t.value;
+    else if (t.id === 'school-memo') ui.schoolForm.memo = t.value;
     return;
   }
   if (ui.giftForm && t.id.indexOf('gift-') === 0) {
@@ -10078,7 +11028,7 @@ function onKeyDown(e){
   if (e.key === 'Enter' && (ui.mode === 'mom' || ui.moneyForm || ui.libForm)) {
     var t = e.target;
     if (!t || !t.id || t.tagName !== 'INPUT' || t.id === 'shf-artq') return;
-    var map = { 'bf-': 'bookform-save', 'sf-': 'subjectform-save', 'rf-': 'routineform-save', 'shf-': 'shopform-save', 'mf-': 'moneyform-save', 'lf-': 'libform-save', 'gift-': 'giftform-save' };
+    var map = { 'bf-': 'bookform-save', 'sf-': 'subjectform-save', 'rf-': 'routineform-save', 'shf-': 'shopform-save', 'mf-': 'moneyform-save', 'lf-': 'libform-save', 'gift-': 'giftform-save', 'school-': 'schoolform-save' };
     var hit = null;
     Object.keys(map).forEach(function(p){ if (t.id.indexOf(p) === 0) hit = map[p]; });
     if (!hit) return;
@@ -10202,6 +11152,7 @@ function onLockKeyDown(e){
 
 function boot(){
   loadGiftImageCache(); /* 🎁 쿠폰 사진 캐시를 먼저 메모리에 올려 오프라인에서도 바로 보이게 */
+  loadSchoolImageCache(); /* 🏫 학교 일정표 이미지 캐시도 먼저 메모리에 올려 오프라인에서도 바로 보이게 */
   var loaded = loadState();
   state = loaded || createDefaultState();
   if (CHILD_LOCKED) ui.mode = 'kid';
@@ -10299,7 +11250,17 @@ if (typeof window !== 'undefined') {
     createGiftCoupon: createGiftCoupon, updateGiftCoupon: updateGiftCoupon, deleteGiftCoupon: deleteGiftCoupon,
     giftBoxHTML: giftBoxHTML, giftViewModalHTML: giftViewModalHTML, giftFormHTML: giftFormHTML, giftDeleteConfirmHTML: giftDeleteConfirmHTML,
     saveGiftForm: saveGiftForm, handleGiftPhoto: handleGiftPhoto, attachGiftImageListener: attachGiftImageListener,
-    getGiftImgState: function(){ return { map: giftImgState.map, pending: giftImgState.pending, attached: !!giftImgState.unsub }; }
+    getGiftImgState: function(){ return { map: giftImgState.map, pending: giftImgState.pending, attached: !!giftImgState.unsub }; },
+    normalizeSchool: normalizeSchool, schoolItemsArr: schoolItemsArr, schoolFindItem: schoolFindItem, schoolItemsOf: schoolItemsOf, schoolSorted: schoolSorted,
+    schoolLatestOf: schoolLatestOf, schoolCurrentOf: schoolCurrentOf, schoolItemMeta: schoolItemMeta, SCHOOL_ZOOM_STEPS: SCHOOL_ZOOM_STEPS,
+    SCHOOL_IMG_MAX_SIDE: SCHOOL_IMG_MAX_SIDE, SCHOOL_IMG_QUALITY: SCHOOL_IMG_QUALITY, SCHOOL_IMG_MAX_CHARS: SCHOOL_IMG_MAX_CHARS, SCHOOL_PDF_MAX_PAGES: SCHOOL_PDF_MAX_PAGES,
+    compressSchoolImage: compressSchoolImage, encodeCanvasUnderLimit: encodeCanvasUnderLimit, convertPdfToImages: convertPdfToImages, ensurePdfJs: ensurePdfJs,
+    createSchoolItem: createSchoolItem, updateSchoolItem: updateSchoolItem, deleteSchoolItem: deleteSchoolItem,
+    schoolImageURL: schoolImageURL, schoolImagesFor: schoolImagesFor, schoolImageStore: schoolImageStore, schoolImageRemove: schoolImageRemove,
+    attachSchoolImageListener: attachSchoolImageListener, loadSchoolImageCache: loadSchoolImageCache,
+    schoolHTML: schoolHTML, schoolViewModalHTML: schoolViewModalHTML, schoolFormHTML: schoolFormHTML, schoolDeleteConfirmHTML: schoolDeleteConfirmHTML,
+    saveSchoolForm: saveSchoolForm, handleSchoolFile: handleSchoolFile, openSchoolEdit: openSchoolEdit,
+    getSchoolImgState: function(){ return { map: schoolImgState.map, pending: schoolImgState.pending, attached: !!schoolImgState.unsub }; }
   };
 }
 
