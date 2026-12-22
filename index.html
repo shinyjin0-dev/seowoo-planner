@@ -899,17 +899,45 @@ html.child-mode .mode-switch{display:none!important}
 .room-hint-x{border:0;background:#fff;border-radius:999px;width:22px;height:22px;font-size:10px;font-weight:900;color:#5E7389;padding:0;flex:0 0 22px;box-shadow:0 2px 0 #D2E0EC}
 .room-tools{margin-top:6px;display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap}
 /* 🪑 v13: 방 가구·서우 플로팅 버튼 메뉴 (앉기·눕기·서기·뒤돌기) */
-.room-float-menu{position:absolute;z-index:6;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:nowrap;transform:translate(-50%,-100%);pointer-events:none;max-width:96%}
+.room-float-menu{position:absolute;z-index:6;display:flex;gap:6px;row-gap:4px;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;transform:translate(-50%,-100%);pointer-events:none;max-width:96%}
 .room-float-menu::after{content:'';position:absolute;left:50%;bottom:-6px;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);background:#fff;border-right:2px solid #6FB0E0;border-bottom:2px solid #6FB0E0;border-radius:0 0 3px 0;pointer-events:none}
 .room-float-btn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:38px;padding:0 12px;border-radius:999px;border:2px solid #6FB0E0;background:#fff;color:#1F4E6E;font-family:var(--font);font-weight:900;font-size:12.5px;line-height:1;white-space:nowrap;box-shadow:0 4px 10px rgba(30,70,110,.24);cursor:pointer;touch-action:manipulation}
 .room-float-btn:active{transform:translateY(1px)}
 .room-float-btn.alt{border-color:#B9CCDD;color:#4F6880}
 .room-float-btn.alt.on{background:#3F8FD0;border-color:#2F76B0;color:#fff}
+.room-float-btn.danger{border-color:#F0B7B7;color:#B04A4A}
+.room-float-btn .rb-ico{display:inline-block;font-size:15px;line-height:1}
+.room-float-btn .rb-txt{display:inline-block}
 .room-svg .room-obj.is-picked .obj-ring{opacity:.8;stroke:#2F86C9}
 .room-svg .room-obj.room-seat-seo{cursor:pointer}
+/* 🎨 v12 먹기 이펙트 · 들린 사물 · 상점 벽지 썸네일 · 두 개의 표지 버튼 */
+.room-svg .room-obj.is-eating .obj-art{animation:eatHop .42s ease 3}
+@keyframes eatHop{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
+.room-svg .room-obj.is-carried .obj-hit{cursor:pointer}
+.room-svg .room-obj.is-eat-src .obj-art{opacity:.22}
+.room-svg .room-obj.is-carried .obj-art{filter:drop-shadow(0 4px 4px rgba(30,60,90,.25))}
+.room-eat-fx{pointer-events:none}
+.room-eat-fx .eat-fly{transform-box:fill-box;animation:eatFly 1.15s cubic-bezier(.35,.1,.6,1) forwards}
+@keyframes eatFly{0%{transform:translate(0,0) scale(1);opacity:1}22%{transform:translate(calc(var(--eat-dx)*.16),calc(var(--eat-dy)*.32 - 18px)) scale(1.06);opacity:1}100%{transform:translate(var(--eat-dx),var(--eat-dy)) scale(.16);opacity:0}}
+.room-eat-fx .eat-bubble{transform-box:fill-box;transform-origin:50% 100%;animation:eatBubble 1.5s ease forwards}
+@keyframes eatBubble{0%{opacity:0;transform:translateY(8px) scale(.7)}16%{opacity:1;transform:translateY(0) scale(1.06)}78%{opacity:1;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-9px) scale(.95)}}
+.wall-thumb{width:100%;height:56px;border-radius:14px;overflow:hidden;display:block;border:1.5px solid rgba(120,90,60,.16)}
+.shop-item-art.wall-thumb svg{width:100%;height:100%;max-width:none;max-height:none;display:block}
+.wp-pick-prev{width:132px;height:90px;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);margin-top:7px;background:#fff}
+.wp-pick-prev svg{width:100%;height:100%;display:block}
+.item-count{align-self:flex-start;margin-top:1px;border-radius:999px;padding:2px 8px;background:#FFF1D8;color:#8A5A22;font-weight:900;font-size:10.5px;line-height:1.35}
+.item-btn-row{display:flex;gap:5px;align-items:stretch;flex-wrap:wrap;margin-top:4px}
+.item-btn-row .item-btn{margin-top:0;flex:1 1 90px;min-width:0;padding:7px 5px;font-size:11.5px}
+.lib-photo-btn .lpb-ico{font-size:18px;line-height:1}
+.lib-photo-btn .lpb-txt{font-size:12px;white-space:nowrap}
 @media (max-width:560px){
-  .room-float-menu{gap:4px}
-  .room-float-btn{min-height:36px;padding:0 8px;font-size:11.5px}
+  .room-float-menu{gap:4px;row-gap:4px;max-width:94%}
+  .room-float-btn{min-height:36px;min-width:36px;padding:0 8px;font-size:11.5px}
+  .room-float-btn .rb-txt{display:none}
+  .room-float-btn.icon-chip{width:36px;height:36px;padding:0;border-radius:999px}
+  .room-float-btn .rb-ico{font-size:17px}
+  .shop-item-art.wall-thumb{height:52px}
+  .lib-photo-btn .lpb-txt{font-size:11.5px}
 }
 .room-reset-btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-weight:900;font-size:11.5px;color:#4F6880}
 .room-reset-btn:hover{border-color:#A7D1EE;background:#F2F9FE}
@@ -1228,7 +1256,7 @@ html.child-mode .mode-switch{display:none!important}
 .lib-lookup-msg.ok{background:#E4F4EC;color:#2E6B55;border:1px solid #B9DCC8}
 .lib-lookup-msg.err{background:#FFF0DB;color:#B4671A;border:1px solid #F3D2A2}
 .lib-photo-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
-.lib-photo-btn{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed #9FC6E3;border-radius:12px;padding:9px 12px;background:#EDF6FD;color:#2F7FB8;font-weight:900;font-size:12.5px;cursor:pointer;min-height:44px}
+.lib-photo-btn{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed #9FC6E3;border-radius:12px;padding:9px 14px;background:#EDF6FD;color:#2F7FB8;font-weight:900;font-size:12.5px;cursor:pointer;min-height:44px}
 .lib-photo-btn:hover{background:#E1F0FB}
 .lib-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
 .lib-clear-cover{border:0;background:none;font-weight:900;font-size:12px;color:#2F7FB8;text-decoration:underline;text-underline-offset:2px;padding:8px 6px;min-height:40px}
@@ -2203,6 +2231,12 @@ var DEFAULT_SHOP_ITEMS = [
   { id:'season_giftbox',      cat:'season', name:'크리스마스 선물상자', price:3, emoji:'🎁', desc:'리본이 예쁜 크리스마스 선물', art:'season_giftbox' },
   { id:'season_stocking',     cat:'season', name:'벽난로 산타양말',    price:5, emoji:'🧦', desc:'장작이 타닥타닥, 산타양말을 걸어 둔 벽난로', art:'season_stocking' },
   { id:'season_wreath',       cat:'season', name:'크리스마스 리스',    price:4, emoji:'🔔', desc:'벽에 거는 반짝반짝 리스', art:'season_wreath' },
+  /* --- 💡 v12 조명 2종 · 📱 전자기기(소품) --- */
+  { id:'g_table_lamp', cat:'acc',  name:'테이블 조명', price:3, emoji:'💡', desc:'테이블 위에 올려 두는 앙증맞은 조명', art:'g_table_lamp' },
+  { id:'g_stand_lamp', cat:'furn', name:'스탠드 조명', price:4, emoji:'💡', desc:'방 한쪽을 환하게 비춰 주는 스탠드 조명', art:'g_stand_lamp' },
+  { id:'g_phone',      cat:'acc',  name:'핸드폰',     price:2, emoji:'📱', desc:'손에 쏙 들어오는 반짝 핸드폰', art:'g_phone' },
+  { id:'g_tablet',     cat:'acc',  name:'태블릿',     price:3, emoji:'📲', desc:'그림도 그리고 공부도 하는 태블릿', art:'g_tablet' },
+  { id:'g_laptop',     cat:'acc',  name:'노트북',     price:4, emoji:'💻', desc:'책상 위에 펼쳐 놓는 노트북', art:'g_laptop' },
   /* --- 👨‍👩‍👧 캐릭터 (반려동물 친구 + 가족·친구·선생님) --- */
   { id:'pet_satang',     cat:'pet',  name:'미니말티즈 사탕이', price:6, emoji:'🐶',     desc:'서우의 단짝 친구',             art:'pet_satang' },
   { id:'char_mom',       cat:'pet',  name:'엄마',             price:4, emoji:'👩',     desc:'다정다감 우리 엄마',           art:'char_mom' },
@@ -2231,6 +2265,8 @@ var DEFAULT_SHOP_ITEMS = [
   { id:'space_dept',       cat:'space', name:'백화점',   price:22, emoji:'🏬', desc:'에스컬레이터와 창문이 빛나는 백화점', art:'sp_dept' }
 ];
 var SHOP_ARTS = ['wp_basic','wp_spring','wp_night','wp_strawberry','desk','piano','bookshelf','bed','flower','acc_ribbon','acc_glasses','acc_crown','acc_scarf','pet_satang'];
+/* v12 새 기본 아이템 — 예전 앱이 그림·종류를 지워 저장해도 normalizeShopItems가 되돌려요 */
+var V12_HEAL_SHOP_IDS = { g_table_lamp:1, g_stand_lamp:1, g_phone:1, g_tablet:1, g_laptop:1 };
 /* v14: 빈 배경으로 비운 공간의 가구·소품 — 예전 버전 앱이 그림을 지우거나 종류를 바꿔 저장해도 normalizeShopItems가 되돌려요 */
 var EMPTY_SPACE_SHOP_IDS = { g_bathtub:1, g_bath_sink:1, g_toilet:1, g_rubber_duck:1, g_towel_rack:1,
   g_cafe_counter:1, g_dessert_case:1, g_cafe_table:1, g_menu_board:1, g_cafe_lamp:1,
@@ -2454,7 +2490,10 @@ function createDefaultState(now){
     seowooBack: false,     /* 🔄 뒤돌기 — true 면 뒷모습 */
     charStates: {},        /* 🎭 v11 방 캐릭터 자세 — { 아이템id: { pose:'stand'|'sit'|'lie', back:bool } } */
     spaceLights: {},       /* 💡 v11 공간별 방 불 — { 공간id: false } 면 꺼짐 (없으면 켜짐) */
-    lampOff: {},           /* 💡 v11 조명 아이템별 끄기 — { 아이템id: true } 면 꺼짐 (없으면 켜짐) */
+    lampOff: {},           /* 💡 v11 조명 아이템별 끄기 — { 아이템id(복사본 id): true } 면 꺼짐 (없으면 켜짐) */
+    carried: {},           /* 🧩 v12 들고 있는 사물 — { 사물 복사본 id: 'seowoo' | 캐릭터 복사본 id } */
+    surfaceOn: {},         /* 🧩 v12 표면 위에 놓인 사물 — { 사물 복사본 id: 표면 가구 복사본 id } */
+    ownedCounts: { wp_basic: 1, space_room: 1 }, /* 🧩 v12 보유 개수 — { 기본 아이템 id: 개수 } */
     owned: ['wp_basic', BASE_SPACE_ID],
     activeSpace: BASE_SPACE_ID,
     spacePlaced: { space_room: [] },
@@ -2728,7 +2767,8 @@ function normalizeShopItems(arr, fresh){
     var healChar = !!(freshDef && freshDef.cat === 'pet' && id.indexOf('char_') === 0);
     var healHair = !!(freshDef && freshDef.cat === 'hair' && id.indexOf('hair_') === 0);
     var healSpaceItem = !!(freshDef && EMPTY_SPACE_SHOP_IDS[id]);
-    if (freshDef && (freshDef.cat === 'cloth' || freshDef.cat === 'season' || healChar || healHair || healSpaceItem)) {
+    var healV12 = !!(freshDef && V12_HEAL_SHOP_IDS[id]);
+    if (freshDef && (freshDef.cat === 'cloth' || freshDef.cat === 'season' || healChar || healHair || healSpaceItem || healV12)) {
       if (cat === 'furn' || !SHOP_CAT_MAP[it.cat]) cat = freshDef.cat;
       if (!art && freshDef.art) art = freshDef.art;
     }
@@ -3599,7 +3639,7 @@ function normalizeState(s){
 
   /* 상점 보유 상태 정리 */
   var shopMap = {}; s.shopItems.forEach(function(it){ shopMap[it.id] = it; });
-  s.owned = s.owned.filter(function(id){ return !!shopMap[id]; });
+  s.owned = s.owned.filter(function(id, idx, arr){ return !!shopMap[id] && arr.indexOf(id) === idx; });
   /* 기본 공간(서우 방)은 언제나 보유 — 예전 저장본에도 자동으로 넣어요 */
   if (shopMap[BASE_SPACE_ID] && s.owned.indexOf(BASE_SPACE_ID) < 0) s.owned.push(BASE_SPACE_ID);
   /* v10: 👗 서우 옷 착용 상태 — 예전 저장본에는 없으니 기본옷(null)으로 시작하고, 없는 옷·옷이 아닌 아이템이면 기본옷으로 */
@@ -3625,19 +3665,38 @@ function normalizeState(s){
     if (!spacePlaced[BASE_SPACE_ID]) spacePlaced[BASE_SPACE_ID] = [];
     if (!spacePositions[BASE_SPACE_ID]) spacePositions[BASE_SPACE_ID] = {};
   }
-  Object.keys(spacePlaced).forEach(function(k){
-    var seenP = {};
-    spacePlaced[k] = spacePlaced[k].filter(function(id){
-      var it = shopMap[id];
-      if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsOutfit(it) || seenP[id]) return false;
-      seenP[id] = true; return true;
-    });
-  });
   var ownedMap = {}; s.owned.forEach(function(id){ ownedMap[id] = true; });
+  /* v12: 🧩 복사본(instance id) — 공간을 통틀어 유일하고, 보유한 기본 아이템의 복사본만 남겨요 */
+  var instUse = {};
+  Object.keys(spacePlaced).forEach(function(k){
+    var out = [];
+    spacePlaced[k].forEach(function(raw){
+      var inst = normalizeInstanceId(typeof raw === 'string' ? raw : '');
+      if (!inst || out.indexOf(inst) >= 0) return;
+      var base = baseItemId(inst);
+      var it = shopMap[base];
+      if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsOutfit(it) || itemIsHair(it)) return;
+      if (!ownedMap[base]) return;
+      if (instUse[inst] !== undefined) return;      /* 다른 공간에 이미 놓인 복사본 */
+      instUse[inst] = k;
+      out.push(inst);
+    });
+    spacePlaced[k] = out;
+  });
+  /* v12: 📦 보유 개수 — 예전 저장본(ownedCounts 없음)은 1개씩, 배치가 더 많으면 배치 수에 맞춰요 */
+  syncOwnedCounts(s, shopMap, instUse);
+  /* v12: 🤲 들고 있는 사물 · 🪑 표면 위 관계 정리 */
+  var hadSurfaceField = !!(s.surfaceOn && typeof s.surfaceOn === 'object' && !Array.isArray(s.surfaceOn));
+  sanitizeRoomLinks(s, shopMap, instUse);
+  if (!hadSurfaceField) {
+    /* 예전 저장본: 가구 위에 얹어 둔 듯한 소품은 표면 위로 이어받아요(한 번만) */
+    var autoSurf = autoDetectSurfaceLinks(s, shopMap, spacePlaced, spacePositions);
+    if (Object.keys(autoSurf).length) s.surfaceOn = autoSurf;
+  }
   Object.keys(spacePositions).forEach(function(k){
-    var norm = normalizePositions(spacePositions[k], s.shopItems);
+    var norm = normalizePositions(spacePositions[k], s.shopItems, s.surfaceOn);
     var inSpace = {}; (spacePlaced[k] || []).forEach(function(id){ inSpace[id] = true; });
-    Object.keys(norm).forEach(function(id){ if (id === SEOWOO_POS_KEY) return; if (!inSpace[id] || !ownedMap[id]) delete norm[id]; });
+    Object.keys(norm).forEach(function(id){ if (id === SEOWOO_POS_KEY) return; if (!inSpace[id] || !shopMap[baseItemId(id)]) delete norm[id]; });
     spacePositions[k] = norm;
   });
   s.spacePlaced = spacePlaced;
@@ -3646,18 +3705,22 @@ function normalizeState(s){
   /* v13: 🪑 가구 앉기·눕기 + 서우 바닥 자세(서기·앉기·눕기)·뒤돌기 — 예전 저장본(roomSeat 없음)은 기본값으로 */
   if (s.seowooPose !== 'sit' && s.seowooPose !== 'lie') s.seowooPose = 'stand';
   s.seowooBack = !!s.seowooBack;
-  /* v11: 🎭 캐릭터별 자세 — 없으면 빈 객체, 이상한 값은 서기로 */
-  s.charStates = normalizeCharStates(s.charStates);
-  /* v11: 💡 방 불(공간별) · 조명 켜기/끄기(아이템별) — 없으면 빈 객체 */
+  /* v11: 🎭 캐릭터별 자세 — 없으면 빈 객체, 이상한 값은 서기로 · v12: 사라진 복사본 정리 */
+  var csNorm = normalizeCharStates(s.charStates);
+  Object.keys(csNorm).forEach(function(id){ var cit = shopMap[baseItemId(id)]; if (instUse[id] === undefined || !cit || !charArtOfItem(cit)) delete csNorm[id]; });
+  s.charStates = csNorm;
+  /* v11: 💡 방 불(공간별) · 조명 켜기/끄기(아이템별) — 없으면 빈 객체 · v12: 사라진 조명 복사본 정리 */
   s.spaceLights = normalizeSpaceLights(s.spaceLights);
-  s.lampOff = normalizeLampOff(s.lampOff);
+  var loNorm = normalizeLampOff(s.lampOff);
+  Object.keys(loNorm).forEach(function(id){ var lit = shopMap[baseItemId(id)]; if (instUse[id] === undefined || !lit || !lampMetaFor(lit)) delete loNorm[id]; });
+  s.lampOff = loNorm;
   if (!s.roomSeat || typeof s.roomSeat !== 'object' || Array.isArray(s.roomSeat)
       || typeof s.roomSeat.space !== 'string' || typeof s.roomSeat.itemId !== 'string') {
     s.roomSeat = null;
   } else {
     var rsSpace = s.roomSeat.space, rsItem = s.roomSeat.itemId;
-    var rsIt = shopMap[rsItem];
-    if (!spacePlaced[rsSpace] || spacePlaced[rsSpace].indexOf(rsItem) < 0 || s.owned.indexOf(rsItem) < 0
+    var rsIt = shopMap[baseItemId(rsItem)];
+    if (!spacePlaced[rsSpace] || spacePlaced[rsSpace].indexOf(rsItem) < 0
         || !rsIt || !roomSeatMetaFor(rsIt)) s.roomSeat = null;
     else s.roomSeat = { space: rsSpace, itemId: rsItem };
   }
@@ -3958,7 +4021,7 @@ function initFirebaseSync(){
 /* ---------- 5. 데이터 편집 API (순수 로직) ---------- */
 function sanitizeShopState(){
   var map = {}; SHOP_ITEMS.forEach(function(it){ map[it.id] = it; });
-  state.owned = state.owned.filter(function(id){ return !!map[id]; });
+  state.owned = state.owned.filter(function(id, idx, arr){ return !!map[id] && arr.indexOf(id) === idx; });
   if (map[BASE_SPACE_ID] && state.owned.indexOf(BASE_SPACE_ID) < 0) state.owned.push(BASE_SPACE_ID);
   if (typeof state.outfit !== 'string' || !map[state.outfit] || state.owned.indexOf(state.outfit) < 0 || !itemIsOutfit(map[state.outfit])) state.outfit = null;
   if (typeof state.hair !== 'string' || !map[state.hair] || state.owned.indexOf(state.hair) < 0 || !itemIsHair(map[state.hair])) state.hair = null;
@@ -3970,13 +4033,34 @@ function sanitizeShopState(){
   }
   if (!state.spacePlaced || typeof state.spacePlaced !== 'object' || Array.isArray(state.spacePlaced)) state.spacePlaced = {};
   if (!state.spacePositions || typeof state.spacePositions !== 'object' || Array.isArray(state.spacePositions)) state.spacePositions = {};
+  /* v12: 🧩 복사본(instance id) 정리 — 공간 간 유일, 보유한 기본 아이템의 복사본만 */
+  var instUse = {};
   Object.keys(state.spacePlaced).forEach(function(k){
     if (!map[k] || map[k].cat !== 'space') { delete state.spacePlaced[k]; delete state.spacePositions[k]; return; }
     if (!Array.isArray(state.spacePlaced[k])) state.spacePlaced[k] = [];
-    state.spacePlaced[k] = state.spacePlaced[k].filter(function(id){ return !!map[id] && map[id].cat !== 'wall' && map[id].cat !== 'space' && !itemIsOutfit(map[id]); });
+    var out = [];
+    state.spacePlaced[k].forEach(function(raw){
+      var inst = normalizeInstanceId(typeof raw === 'string' ? raw : '');
+      if (!inst || out.indexOf(inst) >= 0) return;
+      var base = baseItemId(inst);
+      var it = map[base];
+      if (!it || it.cat === 'wall' || it.cat === 'space' || itemIsOutfit(it) || itemIsHair(it)) return;
+      if (state.owned.indexOf(base) < 0) return;
+      if (instUse[inst] !== undefined) return;
+      instUse[inst] = k; out.push(inst);
+    });
+    state.spacePlaced[k] = out;
     if (!state.spacePositions[k] || typeof state.spacePositions[k] !== 'object' || Array.isArray(state.spacePositions[k])) state.spacePositions[k] = {};
+  });
+  syncOwnedCounts(state, map, instUse);
+  sanitizeRoomLinks(state, map, instUse);
+  Object.keys(state.spacePlaced).forEach(function(k){
     var po = state.spacePositions[k];
-    Object.keys(po).forEach(function(id){ if (id === SEOWOO_POS_KEY) return; if (!map[id] || !roomMetaFor(map[id])) delete po[id]; });
+    var inSpace = {}; state.spacePlaced[k].forEach(function(id){ inSpace[id] = true; });
+    Object.keys(po).forEach(function(id){
+      if (id === SEOWOO_POS_KEY) return;
+      if (!inSpace[id] || !map[baseItemId(id)]) delete po[id];
+    });
   });
   Object.keys(state.spacePositions).forEach(function(k){ if (!state.spacePlaced[k]) delete state.spacePositions[k]; });
   if (map[BASE_SPACE_ID] && state.owned.indexOf(BASE_SPACE_ID) >= 0) {
@@ -3984,18 +4068,18 @@ function sanitizeShopState(){
     if (!state.spacePositions[BASE_SPACE_ID]) state.spacePositions[BASE_SPACE_ID] = {};
   }
   if (!state.activeSpace || !map[state.activeSpace] || map[state.activeSpace].cat !== 'space' || state.owned.indexOf(state.activeSpace) < 0) state.activeSpace = BASE_SPACE_ID;
-  /* v13: 앉아/누워 있던 가구가 사라졌거나 앉을 수 없는 그림으로 바뀌면 자세 해제 */
+  /* v13: 앉아/누워 있던 가구(복사본)가 사라졌거나 앉을 수 없는 그림으로 바뀌면 자세 해제 */
   if (state.roomSeat && (!state.roomSeat.space || !state.spacePlaced[state.roomSeat.space] || state.spacePlaced[state.roomSeat.space].indexOf(state.roomSeat.itemId) < 0
-      || !map[state.roomSeat.itemId] || state.owned.indexOf(state.roomSeat.itemId) < 0 || !roomSeatMetaFor(map[state.roomSeat.itemId]))) state.roomSeat = null;
+      || !map[baseItemId(state.roomSeat.itemId)] || !roomSeatMetaFor(map[baseItemId(state.roomSeat.itemId)]))) state.roomSeat = null;
   if (state.seowooPose !== 'sit' && state.seowooPose !== 'lie') state.seowooPose = 'stand';
-  /* v11: 🎭 사라진 캐릭터의 자세 상태 정리 */
+  /* v11: 🎭 사라진 캐릭터(복사본)의 자세 상태 정리 */
   if (!state.charStates || typeof state.charStates !== 'object' || Array.isArray(state.charStates)) state.charStates = {};
-  Object.keys(state.charStates).forEach(function(id){ var cit = map[id]; if (!cit || !charArtOfItem(cit)) delete state.charStates[id]; });
-  /* v11: 💡 사라진 공간·조명의 불 상태 정리 */
+  Object.keys(state.charStates).forEach(function(id){ var cit = map[baseItemId(id)]; if (instUse[id] === undefined || !cit || !charArtOfItem(cit)) delete state.charStates[id]; });
+  /* v11: 💡 사라진 공간·조명(복사본)의 불 상태 정리 */
   if (!state.spaceLights || typeof state.spaceLights !== 'object' || Array.isArray(state.spaceLights)) state.spaceLights = {};
   Object.keys(state.spaceLights).forEach(function(k){ if (!map[k] || map[k].cat !== 'space') delete state.spaceLights[k]; });
   if (!state.lampOff || typeof state.lampOff !== 'object' || Array.isArray(state.lampOff)) state.lampOff = {};
-  Object.keys(state.lampOff).forEach(function(id){ var lit = map[id]; if (!lit || !lampMetaFor(lit)) delete state.lampOff[id]; });
+  Object.keys(state.lampOff).forEach(function(id){ var lit = map[baseItemId(id)]; if (instUse[id] === undefined || !lit || !lampMetaFor(lit)) delete state.lampOff[id]; });
   if ('placed' in state || 'positions' in state) { try { delete state.placed; delete state.positions; } catch (e) { state.placed = undefined; state.positions = undefined; } }
 }
 
@@ -4219,7 +4303,10 @@ function updateShopItem(id, d){
   else if (oldCat === 'wall') it.art = '';
   else it.art = validRoomArtFor(cat, it.art);
   if (oldCat !== cat || oldArt !== it.art) {
-    if (state.spacePositions) Object.keys(state.spacePositions).forEach(function(k){ if (state.spacePositions[k]) delete state.spacePositions[k][id]; });
+    if (state.spacePositions) Object.keys(state.spacePositions).forEach(function(k){
+      var po = state.spacePositions[k]; if (!po) return;
+      Object.keys(po).forEach(function(pid){ if (baseItemId(pid) === id) delete po[pid]; });
+    });
   }
   syncData();
   sanitizeShopState();
@@ -4231,8 +4318,20 @@ function deleteShopItem(id){
   for (var i = 0; i < state.shopItems.length; i++) if (state.shopItems[i].id === id) idx = i;
   if (idx < 0) return null;
   var it = state.shopItems.splice(idx, 1)[0];
-  if (state.spacePositions) Object.keys(state.spacePositions).forEach(function(k){ if (state.spacePositions[k]) delete state.spacePositions[k][id]; });
-  clearRoomSeatForItem(id);
+  if (state.spacePositions) Object.keys(state.spacePositions).forEach(function(k){
+    var po = state.spacePositions[k]; if (!po) return;
+    Object.keys(po).forEach(function(pid){ if (baseItemId(pid) === id) delete po[pid]; });
+  });
+  if (state.spacePlaced) Object.keys(state.spacePlaced).forEach(function(k){
+    if (Array.isArray(state.spacePlaced[k])) state.spacePlaced[k] = state.spacePlaced[k].filter(function(pid){ return baseItemId(pid) !== id; });
+  });
+  if (state.roomSeat && baseItemId(state.roomSeat.itemId) === id) state.roomSeat = null;
+  if (state.charStates) Object.keys(state.charStates).forEach(function(k){ if (baseItemId(k) === id) delete state.charStates[k]; });
+  if (state.lampOff) Object.keys(state.lampOff).forEach(function(k){ if (baseItemId(k) === id) delete state.lampOff[k]; });
+  if (state.carried) Object.keys(state.carried).forEach(function(k){ if (baseItemId(k) === id || baseItemId(state.carried[k]) === id) delete state.carried[k]; });
+  if (state.surfaceOn) Object.keys(state.surfaceOn).forEach(function(k){ if (baseItemId(k) === id || baseItemId(state.surfaceOn[k]) === id) delete state.surfaceOn[k]; });
+  if (state.ownedCounts) delete state.ownedCounts[id];
+  state.owned = (state.owned || []).filter(function(oid){ return oid !== id; });
   syncData();
   sanitizeShopState();
   syncData();
@@ -4460,51 +4559,100 @@ function setActiveSpace(id){
   return true;
 }
 
+/* 복사본(instance id) 중 아직 어느 공간에도 없는 가장 작은 번호 — count 안에서 먼저 찾고, 없으면 다음 번호 */
+function nextFreeInstanceId(base, maxCount){
+  var used = allPlacedInstances();
+  var lim = Math.max(1, Math.min(99, Math.floor(Number(maxCount) || 1)));
+  for (var n = 1; n <= lim; n++) { var id = makeInstanceId(base, n); if (!used[id]) return id; }
+  var mx = lim;
+  Object.keys(used).forEach(function(k){ if (baseItemId(k) === base) { var nn = instNumOf(k); if (nn > mx) mx = nn; } });
+  return makeInstanceId(base, Math.min(99, mx + 1));
+}
 function buyItem(itemId){
-  var it = SHOP_MAP[itemId];
+  var it = SHOP_MAP[baseItemId(itemId)];
   if (!it) return { ok:false, reason:'none' };
-  if (ownsItem(itemId)) return { ok:false, reason:'owned' };
+  var stack = itemCanStack(it);
+  if (!stack && ownsItem(it.id)) return { ok:false, reason:'owned' };
+  if (stack && ownedCountOf(it.id) >= 99) return { ok:false, reason:'max' };
   if (state.acorns < it.price) return { ok:false, reason:'poor' };
   state.acorns -= it.price;
-  state.owned.push(itemId);
-  if (it.cat === 'wall') state.wallpaper = itemId;
-  else if (it.cat === 'space') {
+  if (!state.ownedCounts || typeof state.ownedCounts !== 'object' || Array.isArray(state.ownedCounts)) state.ownedCounts = {};
+  if (it.cat === 'wall') {
+    if (!ownsItem(it.id)) state.owned.push(it.id);
+    state.ownedCounts[it.id] = 1;
+    state.wallpaper = it.id;
+  } else if (it.cat === 'space') {
     /* 새 공간 열림 — 바로 그 공간으로 이동하고 빈 배치를 준비해요 */
-    state.activeSpace = itemId;
-    spacePlacedList(itemId); spacePosMap(itemId);
+    if (!ownsItem(it.id)) state.owned.push(it.id);
+    state.ownedCounts[it.id] = 1;
+    state.activeSpace = it.id;
+    spacePlacedList(it.id); spacePosMap(it.id);
   } else if (itemIsOutfit(it)) {
-    /* 👗 서우 옷 — 사면 바로 갈아입혀요 (어느 공간에서든 입고 있어요) */
-    state.outfit = itemId;
+    if (!ownsItem(it.id)) state.owned.push(it.id);
+    state.ownedCounts[it.id] = 1;
+    state.outfit = it.id;
   } else if (itemIsHair(it)) {
-    /* 💇‍♀️ 서우 헤어스타일 — 사면 바로 바꿔요 (어느 공간에서든 그 머리로 있어요) */
-    state.hair = itemId;
+    if (!ownsItem(it.id)) state.owned.push(it.id);
+    state.ownedCounts[it.id] = 1;
+    state.hair = it.id;
+  } else if (stack) {
+    /* 🧩 v12 같은 물건 여러 개 구매 — 살 때마다 복사본이 하나씩 현재 공간에 놓여요 */
+    var prevCnt = ownedCountOf(it.id);
+    if (!ownsItem(it.id)) state.owned.push(it.id);
+    var cnt = Math.min(99, prevCnt + 1);
+    state.ownedCounts[it.id] = cnt;
+    var instId = nextFreeInstanceId(it.id, cnt);
+    if (instNumOf(instId) > cnt) { cnt = instNumOf(instId); state.ownedCounts[it.id] = cnt; }
+    spacePlacedList(currentSpaceId()).push(instId);
+    return { ok:true, item:it, instanceId:instId, stack:true, count:cnt };
   } else {
+    if (!ownsItem(it.id)) state.owned.push(it.id);
+    state.ownedCounts[it.id] = 1;
     var list = spacePlacedList(currentSpaceId());
-    if (list.indexOf(itemId) < 0) list.push(itemId);
+    if (list.indexOf(it.id) < 0) list.push(it.id);
   }
   return { ok:true, item:it };
 }
 function useItem(itemId){
-  var it = SHOP_MAP[itemId];
-  if (!it || !ownsItem(itemId)) return { ok:false };
-  if (it.cat === 'wall') { state.wallpaper = itemId; return { ok:true, item:it, kind:'wall' }; }
-  if (it.cat === 'space') { if (!setActiveSpace(itemId)) return { ok:false }; return { ok:true, item:it, kind:'space' }; }
+  var base = baseItemId(itemId);
+  var it = SHOP_MAP[base];
+  if (!it || !ownsItem(base)) return { ok:false };
+  if (it.cat === 'wall') { state.wallpaper = base; return { ok:true, item:it, kind:'wall' }; }
+  if (it.cat === 'space') { if (!setActiveSpace(base)) return { ok:false }; return { ok:true, item:it, kind:'space' }; }
   if (itemIsOutfit(it)) {
     /* 👗 서우 옷 — 입히기 / 기본옷으로 토글 (모든 공간 공용) */
-    if (state.outfit === itemId) { state.outfit = null; return { ok:true, item:it, kind:'outfit', worn:false, placed:false }; }
-    state.outfit = itemId;
+    if (state.outfit === base) { state.outfit = null; return { ok:true, item:it, kind:'outfit', worn:false, placed:false }; }
+    state.outfit = base;
     return { ok:true, item:it, kind:'outfit', worn:true, placed:true };
   }
   if (itemIsHair(it)) {
     /* 💇‍♀️ 서우 헤어스타일 — 바꾸기 / 기본 머리로 토글 (모든 공간 공용) */
-    if (state.hair === itemId) { state.hair = null; return { ok:true, item:it, kind:'hair', worn:false, placed:false }; }
-    state.hair = itemId;
+    if (state.hair === base) { state.hair = null; return { ok:true, item:it, kind:'hair', worn:false, placed:false }; }
+    state.hair = base;
     return { ok:true, item:it, kind:'hair', worn:true, placed:true };
   }
   var list = spacePlacedList(currentSpaceId());
-  var i = list.indexOf(itemId);
-  if (i >= 0) { list.splice(i, 1); clearRoomSeatForItem(itemId); return { ok:true, item:it, placed:false }; }
-  list.push(itemId);
+  if (itemCanStack(it)) {
+    /* 🧩 방에서 치워 둔(어느 공간에도 없는) 복사본이 있으면 현재 공간에 한 개 다시 놓아요 */
+    var cnt = ownedCountOf(base);
+    var placedN = 0;
+    var placedAll = allPlacedInstances();
+    Object.keys(placedAll).forEach(function(k){ if (baseItemId(k) === base) placedN++; });
+    if (placedN >= cnt) return { ok:false, reason:'allplaced' };
+    var inst = nextFreeInstanceId(base, cnt);
+    if (instNumOf(inst) > cnt) { state.ownedCounts[base] = Math.min(99, instNumOf(inst)); }
+    list.push(inst);
+    return { ok:true, item:it, kind:'place', placed:true, instanceId:inst };
+  }
+  /* 1회 구매 품목(캐릭터·사탕이·착용 소품) — 예전처럼 토글 */
+  var foundIdx = -1;
+  for (var i = 0; i < list.length; i++) if (baseItemId(list[i]) === base) { foundIdx = i; break; }
+  if (foundIdx >= 0) {
+    var rmInst = list.splice(foundIdx, 1)[0];
+    clearRoomStateForInstance(rmInst);
+    return { ok:true, item:it, placed:false };
+  }
+  list.push(base);
   return { ok:true, item:it, placed:true };
 }
 
@@ -4935,7 +5083,7 @@ function roomHas(id){ return spacePlacedList(currentSpaceId()).indexOf(id) >= 0;
 function worn(art){
   var list = spacePlacedList(currentSpaceId());
   for (var i = 0; i < list.length; i++) {
-    var it = SHOP_MAP[list[i]];
+    var it = shopItemFor(list[i]);
     if (it && it.art === art) return true;
   }
   return false;
@@ -7370,7 +7518,45 @@ var ART_CATALOG = [
         '<path d="M 36 44 L 22 10 M 26 24 L 10 20 M 31 34 L 14 36 M 74 44 L 88 10 M 84 24 L 100 20 M 79 34 L 96 36" fill="none" stroke="#9C6B3C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<ellipse cx="20" cy="64" rx="11" ry="7" transform="rotate(-25 20 64)" fill="#B9814C" stroke="#7E5228" stroke-width="2.6"/>' +
         '<ellipse cx="90" cy="64" rx="11" ry="7" transform="rotate(25 90 64)" fill="#B9814C" stroke="#7E5228" stroke-width="2.6"/>' +
-        '<circle cx="55" cy="48" r="9" fill="#E4574F" stroke="#B93B35" stroke-width="2.6"/><circle cx="52" cy="45" r="2.6" fill="#FFD3CE"/>' }
+        '<circle cx="55" cy="48" r="9" fill="#E4574F" stroke="#B93B35" stroke-width="2.6"/><circle cx="52" cy="45" r="2.6" fill="#FFD3CE"/>' },
+
+  /* ---------- 💡 v12 테이블 조명 · 📱 전자기기 (4) ---------- */
+  { id:'g_table_lamp', name:'테이블 조명', group:'prop', cat:'acc', zone:'floor', w:44, h:54, emoji:'💡',
+    svg:'<circle cx="22" cy="26" r="22" fill="#FFE9A8" opacity=".26"/>' +
+        '<ellipse cx="22" cy="51" rx="14" ry="2.6" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="13" y="45" width="18" height="6" rx="3" fill="#F7B7C5" stroke="#B86B7B" stroke-width="1.8"/>' +
+        '<rect x="20" y="28" width="4" height="18" rx="2" fill="#8FA6BC" stroke="#5E7A94" stroke-width="1.4"/>' +
+        '<path d="M 6 30 L 38 30 L 32 9 L 12 9 Z" fill="#FFE08A" stroke="#C79A2B" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M 11 23 L 33 23" stroke="#FFF3C4" stroke-width="2" opacity=".8"/>' +
+        '<rect x="18" y="26" width="8" height="6" rx="2" fill="#FFD45E" stroke="#C79A2B" stroke-width="1.4"/>' +
+        '<path d="M 15 15 Q 22 11 29 15" fill="none" stroke="#FFF3C4" stroke-width="2" stroke-linecap="round"/>' },
+
+  { id:'g_phone', name:'핸드폰', group:'prop', cat:'acc', zone:'floor', w:28, h:46, emoji:'📱',
+    svg:'<ellipse cx="14" cy="42" rx="9" ry="2.2" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="5" y="3" width="18" height="37" rx="5" fill="#FFB7C8" stroke="#C96A82" stroke-width="2"/>' +
+        '<rect x="8" y="7" width="12" height="27" rx="2.5" fill="#EAF6FF" stroke="#9CC5E4" stroke-width="1.2"/>' +
+        '<path d="M 14 21 C 11 18 8 21 14 26 C 20 21 17 18 14 21 Z" fill="#F27E92"/>' +
+        '<circle cx="14" cy="37.5" r="1.5" fill="#FFFFFF"/>' },
+
+  { id:'g_tablet', name:'태블릿', group:'prop', cat:'acc', zone:'floor', w:40, h:52, emoji:'📲',
+    svg:'<ellipse cx="20" cy="48" rx="15" ry="2.6" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="5" y="3" width="30" height="43" rx="5" fill="#5E7A94" stroke="#3F5A75" stroke-width="2"/>' +
+        '<rect x="8" y="7" width="24" height="32" rx="2.5" fill="#EAF6FF"/>' +
+        '<rect x="11" y="11" width="9" height="7" rx="2" fill="#FFD86B"/>' +
+        '<rect x="22" y="11" width="7" height="7" rx="2" fill="#F7B7C5"/>' +
+        '<rect x="11" y="21" width="18" height="3" rx="1.5" fill="#9CC5E4"/>' +
+        '<rect x="11" y="27" width="13" height="3" rx="1.5" fill="#9CC5E4"/>' +
+        '<circle cx="20" cy="42" r="1.6" fill="#CFE0EE"/>' },
+
+  { id:'g_laptop', name:'노트북', group:'prop', cat:'acc', zone:'floor', w:66, h:46, emoji:'💻',
+    svg:'<ellipse cx="33" cy="43" rx="27" ry="2.6" fill="rgba(60,80,110,.12)"/>' +
+        '<rect x="12" y="3" width="42" height="31" rx="4" fill="#5E7A94" stroke="#3F5A75" stroke-width="2"/>' +
+        '<rect x="15" y="6" width="36" height="25" rx="2" fill="#DFF2FF"/>' +
+        '<rect x="18" y="9" width="13" height="4" rx="1.5" fill="#FFD86B"/>' +
+        '<rect x="18" y="16" width="22" height="3" rx="1.5" fill="#9CC5E4"/>' +
+        '<rect x="18" y="22" width="16" height="3" rx="1.5" fill="#9CC5E4"/>' +
+        '<path d="M 8 34 L 58 34 L 64 40 Q 64 42 61 42 L 5 42 Q 2 42 2 40 Z" fill="#D9E6F2" stroke="#5E7A94" stroke-width="2" stroke-linejoin="round"/>' +
+        '<rect x="27" y="36.5" width="12" height="3" rx="1.5" fill="#B7CAE0"/>' }
 ];
 /* ---------- 👗 서우 옷 그림 도감 (8종) — 꼬마 서우가 그 옷을 입은 그림 그대로 도감 그림이 돼요 ---------- */
 var OUTFIT_CATALOG_DEFS = [
@@ -8151,6 +8337,212 @@ var ROOM_ART_SCALE = {
 function roomArtScale(art){ var s = ROOM_ART_SCALE[art]; return (typeof s === 'number' && s > 0) ? s : 1; }
 
 /* =========================================================================
+   🧩 v12 아이템 복사본(instance id) · 들 수 있는 사물 · 상점 보유 수
+   - 첫 복사본은 기본 id(bed), 두 번째부터 'bed~2', 'bed~3' …
+   - 상점 목록(SHOP_ITEMS/SHOP_MAP)은 기본 아이템만 담고, 방에서는 instance id 마다
+     shopItemFor(id)로 기본 아이템을 찾아요.
+   - state.ownedCounts[기본 id] = 보유 개수, state.owned = 보유 기본 id 목록(유지)
+   ========================================================================= */
+function baseItemId(id){
+  id = String(id == null ? '' : id);
+  var i = id.indexOf('~');
+  return i >= 0 ? id.slice(0, i) : id;
+}
+function instNumOf(id){
+  id = String(id == null ? '' : id);
+  var i = id.indexOf('~');
+  if (i < 0) return 1;
+  var n = parseInt(id.slice(i + 1), 10);
+  return (isFinite(n) && n >= 1) ? Math.floor(n) : 1;
+}
+function makeInstanceId(base, n){
+  n = Math.max(1, Math.floor(Number(n) || 1));
+  return n === 1 ? String(base) : String(base) + '~' + n;
+}
+function normalizeInstanceId(raw){
+  if (typeof raw !== 'string' || !raw) return '';
+  var m = /^(.+?)(?:~(\d+))?$/.exec(raw);
+  if (!m) return '';
+  var base = m[1];
+  if (!base || base.indexOf('~') >= 0) return '';
+  var n = m[2] === undefined ? 1 : parseInt(m[2], 10);
+  if (!isFinite(n) || n < 1) return '';
+  return makeInstanceId(base, n);
+}
+function isInstanceId(id){ return String(id || '').indexOf('~') >= 0; }
+function shopItemFor(id){
+  if (id === null || id === undefined) return null;
+  var k = String(id);
+  if (SHOP_MAP[k]) return SHOP_MAP[k];
+  var b = baseItemId(k);
+  return (b !== k && SHOP_MAP[b]) ? SHOP_MAP[b] : null;
+}
+/* 방에 놓는 물건(furn·appl·food·acc·시즌 소품)은 같은 물건을 여러 개 살 수 있어요.
+   벽지·공간·옷·머리·캐릭터·사탕이·몸에 착용하는 소품은 예전처럼 1회 구매만 */
+var STACKABLE_CATS = { furn:1, appl:1, food:1, acc:1, season:1 };
+function itemCanStack(it){
+  if (!it || !STACKABLE_CATS[it.cat]) return false;
+  if (itemIsOutfit(it) || itemIsHair(it) || itemIsWorn(it)) return false;
+  if (charArtOfItem(it)) return false;                 /* char_* 캐릭터 */
+  if (it.id === 'pet_satang' || it.art === 'pet_satang') return false; /* 사탕이 */
+  if (it.cat === 'season' && it.art !== 'season_giftbox') return false; /* 명백히 작은 시즌 소품만 */
+  return true;
+}
+function ownedCountOf(id){
+  if (!state) return 0;
+  var base = baseItemId(id);
+  if (state.ownedCounts && typeof state.ownedCounts === 'object') {
+    var c = Math.floor(Number(state.ownedCounts[base]));
+    if (isFinite(c) && c > 0) return c;
+  }
+  return (state.owned && state.owned.indexOf(base) >= 0) ? 1 : 0;
+}
+/* 이 공간에 놓여 있는 복사본 id 목록 중 기본 id가 base인 것 */
+function spaceInstancesOfBase(base, spId){
+  var list = spacePlacedList(spId || currentSpaceId());
+  var out = [];
+  for (var i = 0; i < list.length; i++) if (baseItemId(list[i]) === base) out.push(list[i]);
+  return out;
+}
+/* 모든 공간에 놓인 instance id → 공간 id */
+function allPlacedInstances(){
+  var out = {};
+  if (!state || !state.spacePlaced) return out;
+  Object.keys(state.spacePlaced).forEach(function(k){
+    var arr = state.spacePlaced[k];
+    if (!Array.isArray(arr)) return;
+    arr.forEach(function(inst){ out[inst] = k; });
+  });
+  return out;
+}
+/* 들 수 있는 사물 — 소품(acc)·음식(food) 중심 + 작은 시즌 소품.
+   큰 가구(침대·소파·테이블·책장…)·가전·캐릭터·사탕이·벽지·공간·옷·머리·큰 스탠드 조명 등은 제외 */
+var HOLDABLE_EXCLUDE_ARTS = { g_chandelier:1, g_stand_lamp:1 };
+function isHoldableItem(it){
+  if (!it) return false;
+  if (it.cat === 'wall' || it.cat === 'space' || it.cat === 'cloth' || it.cat === 'hair') return false;
+  if (itemIsOutfit(it) || itemIsHair(it) || itemIsWorn(it)) return false;
+  if (charArtOfItem(it)) return false;
+  var art = it.art || '';
+  if (HOLDABLE_EXCLUDE_ARTS[art]) return false;
+  if (!roomMetaFor(it)) return false;
+  if (it.cat === 'food') return true;
+  if (it.cat === 'acc') {
+    var meta = roomMetaFor(it);
+    if (meta.kind !== 'emoji' && Math.max(meta.w, meta.h) * roomArtScale(art) > 118) return false;
+    return true;
+  }
+  if (it.cat === 'season') return art === 'season_giftbox';
+  return false;
+}
+
+/* s.ownedCounts 를 s.owned 와 실제 배치(instUse: instance id → 공간)에 맞춰 정리 */
+function syncOwnedCounts(s, shopMap, instUse){
+  var raw = (s.ownedCounts && typeof s.ownedCounts === 'object' && !Array.isArray(s.ownedCounts)) ? s.ownedCounts : {};
+  var counts = {};
+  (s.owned || []).forEach(function(id){
+    var it = shopMap[id]; if (!it) return;
+    var c = Math.floor(Number(raw[id]));
+    if (!isFinite(c) || c < 1) c = 1;
+    if (!itemCanStack(it)) c = 1;
+    counts[id] = Math.min(99, c);
+  });
+  var placedCount = {}, placedMax = {};
+  Object.keys(instUse || {}).forEach(function(inst){
+    var base = baseItemId(inst);
+    var it = shopMap[base]; if (!it || !itemCanStack(it)) return;
+    placedCount[base] = (placedCount[base] || 0) + 1;
+    var n = instNumOf(inst);
+    if (!placedMax[base] || n > placedMax[base]) placedMax[base] = n;
+  });
+  Object.keys(placedCount).forEach(function(base){
+    var need = Math.max(placedCount[base], placedMax[base] || 1);
+    if ((counts[base] || 0) < need) counts[base] = Math.min(99, need);
+  });
+  s.ownedCounts = counts;
+  return counts;
+}
+/* state.carried(들고 있는 사물 → 사람) · state.surfaceOn(사물 → 표면) — 사라진 참조를 정리 */
+function sanitizeRoomLinks(s, shopMap, instUse){
+  var placed = instUse || {};
+  var cIn = (s.carried && typeof s.carried === 'object' && !Array.isArray(s.carried)) ? s.carried : {};
+  var carried = {};
+  Object.keys(cIn).forEach(function(raw){
+    var inst = normalizeInstanceId(raw);
+    if (!inst || inst !== raw) return;
+    var sp = placed[inst]; if (!sp) return;
+    var iit = shopMap[baseItemId(inst)];
+    if (!iit || !isHoldableItem(iit)) return;
+    var holder = cIn[raw];
+    if (holder !== 'seowoo') {
+      if (typeof holder !== 'string') return;
+      var hn = normalizeInstanceId(holder);
+      if (!hn || hn !== holder) return;
+      if (placed[hn] !== sp) return;                 /* 같은 공간에 있는 사람만 */
+      var hit = shopMap[baseItemId(hn)];
+      if (!hit || !charArtOfItem(hit) || (hit.art || '') === 'pet_satang') return;
+    }
+    carried[inst] = holder;
+  });
+  s.carried = carried;
+  var sIn = (s.surfaceOn && typeof s.surfaceOn === 'object' && !Array.isArray(s.surfaceOn)) ? s.surfaceOn : {};
+  var surfaceOn = {};
+  Object.keys(sIn).forEach(function(raw){
+    var inst = normalizeInstanceId(raw);
+    if (!inst || inst !== raw) return;
+    var sraw = sIn[raw];
+    if (typeof sraw !== 'string') return;
+    var surf = normalizeInstanceId(sraw);
+    if (!surf || surf !== sraw) return;
+    var sp = placed[inst];
+    if (!sp || placed[surf] !== sp || surf === inst) return;
+    if (carried[inst]) return;                        /* 들고 있으면 표면 위가 아니에요 */
+    var iit = shopMap[baseItemId(inst)], rit = shopMap[baseItemId(surf)];
+    if (!iit || !rit) return;
+    if (!isHoldableItem(iit)) return;
+    if (!roomSurfaceMetaFor(rit, roomMetaFor(rit))) return;
+    surfaceOn[inst] = surf;
+  });
+  s.surfaceOn = surfaceOn;
+}
+
+/* 🪑 v12 이전 저장본 한 번 이주 — 가구 윗면 근처(±16)에 놓인 소품을 표면 위로 인식 (이후엔 저장된 surfaceOn을 그대로 써요) */
+function autoDetectSurfaceLinks(s, shopMap, spacePlaced, spacePositions){
+  var out = {};
+  Object.keys(spacePlaced || {}).forEach(function(sp){
+    var list = spacePlaced[sp] || [];
+    var pm = (spacePositions && spacePositions[sp]) || {};
+    var objs = [];
+    for (var i = 0; i < list.length; i++) {
+      var id = list[i], it = shopMap[baseItemId(id)];
+      if (!it) continue;
+      var meta = roomMetaFor(it); if (!meta) continue;
+      var pos = pm[id];
+      if (!pos || !isFinite(pos.x) || !isFinite(pos.y)) continue;
+      var c = clampAnchor(meta, Number(pos.x), Number(pos.y));
+      objs.push({ id:id, item:it, meta:meta, x:c.x, y:c.y });
+    }
+    for (var a = 0; a < objs.length; a++) {
+      var oi = objs[a];
+      if (!isHoldableItem(oi.item)) continue;
+      if (out[oi.id]) continue;
+      var best = null, bestScore = 99;
+      for (var b = 0; b < objs.length; b++) {
+        var os = objs[b];
+        if (os.id === oi.id) continue;
+        if (!roomSurfaceMetaFor(os.item, os.meta)) continue;
+        var snap = roomSurfaceSnap(os, oi.meta, oi.x);
+        if (!snap) continue;
+        var dy = Math.abs(oi.y - snap.y);
+        if (dy <= 16 && dy < bestScore) { bestScore = dy; best = os; }
+      }
+      if (best) out[oi.id] = best.id;
+    }
+  });
+  return out;
+}
+
+/* =========================================================================
    🪑 v13 방 가구에 앉기·눕기 + 서우 자세(서기·앉기·눕기·뒤돌기)
    - ROOM_SEAT_META[그림 id]: 가구 기준점(아래 가운데)에서 캐릭터 기준점(60,160)까지의 오프셋(dx,dy)
      · pose: 'sit' | 'lie' · rot: 캐릭터 회전각(눕기는 -90 = 머리가 왼쪽) · scale: 캐릭터 배율
@@ -8190,6 +8582,21 @@ function roomSeatMetaFor(it){
 function clearRoomSeatForItem(itemId){
   if (state && state.roomSeat && state.roomSeat.itemId === itemId) state.roomSeat = null;
 }
+/* v12: 방에서 복사본 하나를 뺄 때 그 복사본에 붙어 있던 상태(좌석·자세·조명·들기·표면) 정리 */
+function clearRoomStateForInstance(instId){
+  if (!instId || typeof state === 'undefined' || !state) return;
+  if (state.roomSeat && state.roomSeat.itemId === instId) state.roomSeat = null;
+  if (state.charStates) delete state.charStates[instId];
+  if (state.lampOff) delete state.lampOff[instId];
+  if (state.carried) {
+    delete state.carried[instId];
+    Object.keys(state.carried).forEach(function(k){ if (state.carried[k] === instId) delete state.carried[k]; });
+  }
+  if (state.surfaceOn) {
+    delete state.surfaceOn[instId];
+    Object.keys(state.surfaceOn).forEach(function(k){ if (state.surfaceOn[k] === instId) delete state.surfaceOn[k]; });
+  }
+}
 /* =========================================================================
    🎭 v11 캐릭터 자세 — 방에 놓인 가족·친구·선생님·사탕이를 누르면 자세 메뉴(앉기·눕기·뒤돌기)
    - state.charStates[아이템 id] = { pose:'stand'|'sit'|'lie', back:true|false }
@@ -8200,10 +8607,11 @@ function charArtOfItem(it){
   var a = it.art || '';
   return (CHAR_DEF_MAP[a] || a === 'pet_satang') ? a : '';
 }
-function charStateFor(it){
+function charStateFor(it, instId){
   var blank = { pose: 'stand', back: false };
   if (!it) return blank;
-  var v = (state && state.charStates) ? state.charStates[it.id] : null;
+  var key = instId || it.id;
+  var v = (state && state.charStates) ? state.charStates[key] : null;
   if (!v || typeof v !== 'object') return blank;
   var pose = (v.pose === 'sit' || v.pose === 'lie') ? v.pose : 'stand';
   if ((it.art || '') === 'pet_satang' && pose === 'sit') pose = 'stand'; /* 사탕이는 서기·눕기만 */
@@ -8235,7 +8643,7 @@ function charPoseBoxFor(art, pose){
 /* 🎭 자세별 머리 위(방 y) — 플로팅 버튼을 띄울 높이 */
 function charPoseTopY(obj, cst){
   var art = (obj.item && obj.item.art) || '', vs = roomArtScale(art);
-  cst = cst || charStateFor(obj.item);
+  cst = cst || charStateFor(obj.item, obj.id);
   if (cst.pose === 'lie') {
     if (art === 'pet_satang') return obj.y - 101 * vs;
     var L = CHAR_POSE_LOCAL[art], d = CHAR_DEF_MAP[art];
@@ -8253,6 +8661,7 @@ function charPoseTopY(obj, cst){
    ========================================================================= */
 var LAMP_ART_META = {
   g_stand_lamp: { lx: 0, ly: -114, r: 92 },   /* 스탠드 조명 — 갓 속 전구 */
+  g_table_lamp: { lx: 0, ly: -40,  r: 68 },   /* 테이블 조명 — 작은 갓 속 전구 */
   g_moon_lamp:  { lx: 0, ly: -40,  r: 76 },   /* 무드등 — 달 모양 */
   g_cafe_lamp:  { lx: 0, ly: -18,  r: 80 },   /* 카페 펜던트 조명 — 전구 */
   g_chandelier: { lx: 0, ly: -48,  r: 104 }   /* 샹들리에 */
@@ -8445,6 +8854,66 @@ function clampAnchor(meta, x, y){
   return { x: Math.max(minX, Math.min(maxX, x)), y: Math.max(minY, Math.min(maxY, y)) };
 }
 
+/* =========================================================================
+   🪑 v12 표면 위에 놓기 — 테이블·책상·침대·소파·의자 등 윗면 좌표
+   - ROOM_SURFACE_TOPS[그림 id] = 그림 윗면의 y 오프셋(기준점=아래 가운데에서 위로 음수)
+     · ROOM_ART_SCALE 로 보정된 좌표 기준(roomArtScale 곱해서 사용)
+   ========================================================================= */
+var ROOM_SURFACE_TOPS = {
+  desk:-72, bed:-58, piano:-111, bookshelf:-190,
+  g_dining_table:-50, g_living_table:-38, g_chair:-40, g_stool:-41, g_sofa:-40,
+  g_piano_stool:-38, g_cushion_stool:-40, g_school_desk:-46, g_cafe_table:-52,
+  g_reading_table:-50, g_teacher_desk:-72, g_cosmetics_counter:-50, g_conv_counter:-72,
+  g_snack_shelf:-148, g_dessert_case:-86, g_cafe_counter:-98, g_locker:-110,
+  g_grand_piano:-88, g_sunbed:-34, g_dresser:-73, g_vanity:-42,
+  g_white_bookshelf:-130, g_wardrobe:-148, g_library_bookshelf:-212
+};
+var ROOM_SURFACE_NAME_RE = /테이블|책상|탁자|식탁|선반|책장|수납장|카운터|침대|베드|소파|화장대|피아노|스툴|의자|선베드|벤치|교탁|서랍장|진열대|쇼케이스|계산대/;
+function roomSurfaceMetaFor(it, meta){
+  if (!it || !meta) return null;
+  if (it.cat === 'wall' || it.cat === 'space' || it.cat === 'cloth' || it.cat === 'hair') return null;
+  if (itemIsOutfit(it) || itemIsHair(it) || itemIsWorn(it)) return null;
+  if (meta.zone === 'wall' || meta.kind === 'seowoo') return null;
+  var art = it.art || '';
+  if (ROOM_SURFACE_TOPS[art] !== undefined) return { top: ROOM_SURFACE_TOPS[art] };
+  if (isCatalogArt(art) || isBuiltinRoomArt(art)) return null;
+  /* 이모지·직접 만든 아이템 — 이름으로 가볍게 판정 */
+  if (ROOM_SURFACE_NAME_RE.test(String(it.name || ''))) return { top: -Math.round((meta.h || 30) * 0.8) };
+  return null;
+}
+/* 표면 위에 놓인 사물은 바닥 띠보다 위(y가 작음)에도 있을 수 있어서 위쪽만 조금 느슨하게 가둬요 */
+function clampLoosePos(meta, x, y){
+  var minX = ROOM_SIDE - meta.box.l, maxX = ROOM_RIGHT - meta.box.r;
+  var minY = 10 - meta.box.t, maxY = FLOOR_BOTTOM - meta.box.b;
+  if (maxX < minX) { minX = maxX = (ROOM_SIDE + ROOM_RIGHT) / 2; }
+  if (maxY < minY) { maxY = minY = (minY + maxY) / 2; }
+  x = Number(x); y = Number(y);
+  if (!isFinite(x)) x = minX; if (!isFinite(y)) y = minY;
+  return { x: Math.max(minX, Math.min(maxX, x)), y: Math.max(minY, Math.min(maxY, y)) };
+}
+/* 표면 위에 사물 아랫면이 닿도록 스냅한 좌표 (wantX는 표면 가로 범위 안으로 맞춰요) */
+function roomSurfaceSnap(surfaceObj, itemMeta, wantX){
+  if (!surfaceObj || !itemMeta) return null;
+  var sm = roomSurfaceMetaFor(surfaceObj.item, surfaceObj.meta);
+  if (!sm) return null;
+  var svs = roomArtScale(surfaceObj.meta.art || '');
+  var topY = surfaceObj.y + sm.top * svs;
+  var vs = roomArtScale(itemMeta.art || '');
+  var bottomOff = (itemMeta.kind === 'emoji') ? itemMeta.box.b : 0;
+  var y = topY - bottomOff + 2;   /* 아랫면이 윗면에 살짝 닿도록 2 유닛 겹침 */
+  var halfW = (itemMeta.kind === 'emoji' ? itemMeta.box.r : (itemMeta.w / 2)) * vs;
+  var sHalfW = (surfaceObj.meta.w / 2) * svs;
+  var minX = surfaceObj.x - sHalfW + halfW + 4;
+  var maxX = surfaceObj.x + sHalfW - halfW - 4;
+  var x;
+  var wxn = Number(wantX);
+  if (!isFinite(wxn) || minX > maxX) x = surfaceObj.x;
+  else x = Math.max(minX, Math.min(maxX, wxn));
+  x = Math.max(ROOM_SIDE + halfW, Math.min(ROOM_RIGHT - halfW, x));
+  if (y < 12 - itemMeta.box.t) y = 12 - itemMeta.box.t;
+  return { x: x, y: y };
+}
+
 function roomObjTransform(meta, x, y){
   if (meta.kind === 'seowoo') return 'translate(' + fmtNum(x - meta.ax) + ' ' + fmtNum(y - meta.ay) + ')';
   if (meta.kind === 'builtin') return 'translate(' + fmtNum(x - meta.ax) + ' ' + fmtNum(y - meta.ay) + ')';
@@ -8463,7 +8932,7 @@ function roomObjArtSVG(meta, item, o){
   /* ⚖️ 방 비율 보정 — 기준점(아래 가운데)을 중심으로 시각 그림만 scale */
   var vs = roomArtScale(meta.art);
   if (meta.kind === 'builtin') {
-    var bArt = (meta.art === 'pet_satang') ? satangSVG(charStateFor(item)) : BUILTIN_DRAW[meta.art]();
+    var bArt = (meta.art === 'pet_satang') ? satangSVG(charStateFor(item, o && o.id)) : BUILTIN_DRAW[meta.art]();
     if (vs === 1) return bArt;
     return '<g transform="translate(' + fmtNum(meta.ax) + ' ' + fmtNum(meta.ay) + ') scale(' + vs + ') translate(' + fmtNum(-meta.ax) + ' ' + fmtNum(-meta.ay) + ')">' + bArt + '</g>';
   }
@@ -8472,7 +8941,7 @@ function roomObjArtSVG(meta, item, o){
     var cdef = CHAR_DEF_MAP[meta.art];
     if (cdef) {
       /* 🎭 캐릭터 — 지금 자세(서기·앉기·눕기·뒤돌기)대로 다시 그려요 */
-      var cst = charStateFor(item);
+      var cst = charStateFor(item, o && o.id);
       var cbody = cdef.build({ pose: cst.pose, back: cst.back });
       cArt = cdef.scale ? ('<g transform="scale(' + cdef.scale + ')">' + cbody + '</g>') : cbody;
     }
@@ -8494,12 +8963,16 @@ function roomObjSVG(o){
   if (m.kind === 'catalog' || m.kind === 'builtin') {
     /* 🎭 캐릭터가 눕거나 앉으면 터치·테두리 영역도 그 자리에 맞춰요 */
     var cArtKey = charArtOfItem(o.item);
-    if (cArtKey) { var cbx = charPoseBoxFor(cArtKey, charStateFor(o.item).pose); if (cbx) box = cbx; }
+    if (cArtKey) { var cbx = charPoseBoxFor(cArtKey, charStateFor(o.item, o.id).pose); if (cbx) box = cbx; }
   }
   var rx = fmtNum(ox + box.l * vs - pad), ry = fmtNum(oy + box.t * vs - pad);
   var rw = fmtNum((box.r - box.l) * vs + pad * 2), rh = fmtNum((box.b - box.t) * vs + pad * 2);
-  var picked = !!(ui.roomSelect && ((ui.roomSelect.kind === 'item' && ui.roomSelect.itemId === o.id) || (ui.roomSelect.kind === 'char' && ui.roomSelect.itemId === o.id) || (ui.roomSelect.kind === 'seowoo' && m.kind === 'seowoo')));
-  return '<g class="room-obj' + (m.kind === 'seowoo' ? ' room-seowoo' : '') + (picked ? ' is-picked' : '') + '" data-drag-id="' + esc(o.id) + '" data-art="' + esc(o.item.art || '') + '" data-x="' + fmtNum(o.x) + '" data-y="' + fmtNum(o.y) + '" transform="' + roomObjTransform(m, o.x, o.y) + '" aria-label="' + esc(o.item.name) + ' 옮기기">' +
+  var picked = !!(ui.roomSelect && ((ui.roomSelect.itemId && ui.roomSelect.itemId === o.id) || (ui.roomSelect.kind === 'seowoo' && m.kind === 'seowoo')));
+  var fxE = ui.roomFx;
+  var eating = !!(fxE && fxE.kind === 'eat' && (fxE.eater === o.id || (fxE.eater === 'seowoo' && m.kind === 'seowoo')));
+  var eatSrc = !!(fxE && fxE.kind === 'eat' && fxE.itemId === o.id);
+  var carriedBy = o.carriedBy || null;
+  return '<g class="room-obj' + (m.kind === 'seowoo' ? ' room-seowoo' : '') + (picked ? ' is-picked' : '') + (carriedBy ? ' is-carried' : '') + (eating ? ' is-eating' : '') + (eatSrc ? ' is-eat-src' : '') + '" data-drag-id="' + esc(o.id) + '" data-art="' + esc(o.item.art || '') + '" data-x="' + fmtNum(o.x) + '" data-y="' + fmtNum(o.y) + '" data-carried="' + esc(carriedBy || '') + '" data-surface="' + esc(o.onSurface || '') + '" transform="' + roomObjTransform(m, o.x, o.y) + '" aria-label="' + esc(o.item.name + (carriedBy ? ' 메뉴' : ' 옮기기')) + '">' +
     /* 서우 캐릭터 발밑 그림자 없음 — 바닥에 그림자 없이 깔끔하게 서요 */
     '<rect class="obj-ring" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" pointer-events="none"/>' +
     '<rect class="obj-hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="12" fill="transparent" pointer-events="all"/>' +
@@ -8549,31 +9022,94 @@ function homeAnchor(meta, it, occupied, emojiCount, dupCount){
   return findFreeSpot(meta, occupied);
 }
 
-/* 방에 놓인 모든 사물의 현재 좌표 목록 (y 오름차순 = 뒤 → 앞) */
+/* 방에 놓인 모든 사물의 현재 좌표 목록 (sortY 오름차순 = 뒤 → 앞)
+   - surfaceOn: 표면 가구 윗면에 아랫면이 닿도록 스냅 + 그 가구 바로 다음(z)에 그려요
+   - carried: 들고 있는 사람의 손 옆에 붙어 따라다니며 그 사람 바로 다음(z)에 그려요 */
 function roomObjects(){
   var spId = currentSpaceId();
   var placed = spacePlacedList(spId);
   var posMap = spacePosMap(spId);
   var seoPos = seowooPosFor(spId);
-  var list = [], occupied = [{ x1: seoPos.x - 64, y1: seoPos.y - 168, x2: seoPos.x + 64, y2: seoPos.y + 12, w: 1.15 }];
+  var carried = (state && state.carried) || {};
+  var surfaceOn = (state && state.surfaceOn) || {};
+  var list = [], byId = {}, occupied = [{ x1: seoPos.x - 64, y1: seoPos.y - 168, x2: seoPos.x + 64, y2: seoPos.y + 12, w: 1.15 }];
   var emojiCount = { furn: 0, pet: 0, acc: 0 };
   var dupCount = {};
   for (var i = 0; i < placed.length; i++) {
     var id = placed[i];
-    var it = SHOP_MAP[id];
+    var it = shopItemFor(id);
     if (!it) continue;
     var meta = roomMetaFor(it);
     if (!meta) continue;
     var pos = posMap[id];
     var p;
-    if (pos && isFinite(pos.x) && isFinite(pos.y)) p = clampAnchor(meta, Number(pos.x), Number(pos.y));
+    if (pos && isFinite(pos.x) && isFinite(pos.y)) p = surfaceOn[id] ? clampLoosePos(meta, Number(pos.x), Number(pos.y)) : clampAnchor(meta, Number(pos.x), Number(pos.y));
     else p = homeAnchor(meta, it, occupied, emojiCount, dupCount);
-    list.push({ id:id, item:it, meta:meta, x:p.x, y:p.y });
+    var o = { id:id, item:it, meta:meta, x:p.x, y:p.y, sortY:p.y, baseSortY:p.y };
+    list.push(o); byId[id] = o;
     var vb = roomMetaVBox(meta);
     occupied.push({ x1: p.x + vb.l, y1: p.y + vb.t, x2: p.x + vb.r, y2: p.y + vb.b, w: 1 });
   }
-  list.sort(function(a, b){ return a.y - b.y; });
+  /* 🪑 표면 위에 놓인 사물 — 표면 윗면에 스냅하고 표면 바로 다음에 그려요 */
+  for (var si = 0; si < list.length; si++) {
+    var so = list[si];
+    var surfId = surfaceOn[so.id];
+    if (!surfId || surfId === so.id || carried[so.id]) continue;
+    var surfObj = byId[surfId];
+    if (!surfObj) continue;
+    var snap = roomSurfaceSnap(surfObj, so.meta, so.x);
+    if (!snap) continue;
+    so.x = snap.x; so.y = snap.y; so.onSurface = surfId;
+    so.sortY = (surfObj.onSurface ? surfObj.sortY : surfObj.baseSortY) + 0.01;
+  }
+  /* 🤲 들고 있는 사물 — 사람 손 옆에 붙어 따라와요 */
+  var holderCount = {};
+  for (var ci = 0; ci < list.length; ci++) {
+    var co = list[ci];
+    var holder = carried[co.id];
+    if (!holder) continue;
+    var hidx = holderCount[holder] || 0; holderCount[holder] = hidx + 1;
+    var hp = roomHolderHandPos(holder, spId, byId, seoPos, hidx);
+    if (!hp) continue;
+    co.x = hp.x; co.y = hp.y; co.carriedBy = holder;
+    co.sortY = hp.sortY;
+  }
+  list.sort(function(a, b){ return a.sortY - b.sortY; });
   return list;
+}
+
+/* 들고 있는 사람의 손 위치(spId 방 좌표) — idx는 그 사람이 든 몇 번째 사물인지 */
+function roomHolderHandPos(holder, spId, byId, seoPos, idx){
+  idx = idx || 0;
+  var ox = idx * 10, oy = -idx * 4;
+  if (holder === 'seowoo') {
+    var seoSort = seoPos.y + (ROOM_SEOWOO_SORT - SEOWOO_DEFAULT_POS.y);
+    var bx = seoPos.x, by = seoPos.y, sc = 1;
+    var pose = (state.seowooPose === 'sit' || state.seowooPose === 'lie') ? state.seowooPose : 'stand';
+    var rs = state.roomSeat;
+    if (rs && rs.space === spId && byId && byId[rs.itemId]) {
+      var sm = roomSeatMetaFor(byId[rs.itemId].item);
+      if (sm) { bx = byId[rs.itemId].x + (sm.dx || 0); by = byId[rs.itemId].y + (sm.dy || 0); sc = sm.scale || 1; pose = sm.pose; }
+    }
+    var hhx, hhy;
+    if (pose === 'lie') { hhx = bx + 22 * sc; hhy = by - 28 * sc; }
+    else if (pose === 'sit') { hhx = bx + 46 * sc; hhy = by - 38 * sc; }
+    else { hhx = bx + 54 * sc; hhy = by - 38 * sc; }
+    return { x: hhx + ox, y: hhy + oy, sortY: seoSort + 0.01 + idx * 0.001 };
+  }
+  var ho = byId ? byId[holder] : null;
+  if (!ho) return null;
+  var art = charArtOfItem(ho.item);
+  if (!art || art === 'pet_satang') return null;
+  var vs = roomArtScale(art);
+  var h = ho.meta.h * vs, w = ho.meta.w * vs;
+  var cst = charStateFor(ho.item, ho.id);
+  var hx, hy;
+  if (cst.pose === 'lie') { hx = ho.x + w * 0.30; hy = ho.y - h * 0.18; }
+  else if (cst.pose === 'sit') { hx = ho.x + w * 0.42; hy = ho.y - h * 0.46; }
+  else { hx = ho.x + w * 0.42; hy = ho.y - h * 0.52; }
+  var baseS = ho.onSurface ? ho.sortY : ho.baseSortY;
+  return { x: hx + ox, y: hy + oy, sortY: baseS + 0.01 + idx * 0.001 };
 }
 
 function hasMovedPositions(spId){
@@ -8582,26 +9118,27 @@ function hasMovedPositions(spId){
   if (pos[SEOWOO_POS_KEY] && isFinite(pos[SEOWOO_POS_KEY].x) && isFinite(pos[SEOWOO_POS_KEY].y)) return true;
   var list = (state.spacePlaced && state.spacePlaced[spId]) || [];
   for (var i = 0; i < list.length; i++) {
-    var id = list[i], it = SHOP_MAP[id];
+    var id = list[i], it = shopItemFor(id);
     if (!it || it.cat === 'wall' || itemIsWorn(it)) continue;
     if (pos[id] && isFinite(pos[id].x) && isFinite(pos[id].y)) return true;
   }
   return false;
 }
 
-function normalizePositions(pos, shopItems){
+function normalizePositions(pos, shopItems, surfaceOn){
   var out = {};
   if (!pos || typeof pos !== 'object' || Array.isArray(pos)) return out;
   var map = {}; (shopItems || []).forEach(function(it){ map[it.id] = it; });
+  var smap = (surfaceOn && typeof surfaceOn === 'object') ? surfaceOn : {};
   Object.keys(pos).forEach(function(id){
     var meta;
     if (id === SEOWOO_POS_KEY) meta = SEOWOO_ART_META;
-    else { var it = map[id]; if (!it) return; meta = roomMetaFor(it); }
+    else { var it = map[id] || map[baseItemId(id)]; if (!it) return; meta = roomMetaFor(it); }
     if (!meta) return;
     var p = pos[id]; if (!p || typeof p !== 'object') return;
     var x = Number(p.x), y = Number(p.y);
     if (!isFinite(x) || !isFinite(y)) return;
-    var c = clampAnchor(meta, x, y);
+    var c = smap[id] ? clampLoosePos(meta, x, y) : clampAnchor(meta, x, y);
     out[id] = { x: Math.round(c.x), y: Math.round(c.y) };
   });
   return out;
@@ -8636,28 +9173,75 @@ function buildRoomSVG(){
     s += '<defs>' + parts.defs + '</defs>';
     s += '<g class="room-bg space-bg space-bg-' + spKey + '">' + parts.bg + '</g>';
   }
-  /* 사물 — 지금 서우 자리 기준으로 서우 뒤/앞 레이어에 나눠 그려요 */
+  /* 사물 — 지금 서우 자리 기준으로 서우 뒤/앞 레이어에 나눠 그려요 (sortY: 표면 위·들린 사물은 그 주인 바로 다음) */
   var objs = roomObjects();
   var seoPos = seowooPosFor(currentSpaceId());
   var seoSort = seoPos.y + (ROOM_SEOWOO_SORT - SEOWOO_DEFAULT_POS.y);
-  var behind = '', front = '';
+  var sv = roomSeowooView(currentSpaceId());
+  var behind = '', front = '', seatCarried = '';
   for (var i = 0; i < objs.length; i++) {
-    if (objs[i].y < seoSort) behind += roomObjSVG(objs[i]);
-    else front += roomObjSVG(objs[i]);
+    var ob = objs[i];
+    if (ob.carriedBy === 'seowoo' && sv.onFurniture) { seatCarried += roomObjSVG(ob); continue; }
+    if (ob.sortY < seoSort) behind += roomObjSVG(ob);
+    else front += roomObjSVG(ob);
   }
   s += '<g class="room-layer room-layer-behind">' + behind + '</g>';
   /* 꼬마 서우 — 가구에 앉아/누워 있으면 그 가구 위(앞 레이어)에, 아니면 제자리에 자세(서기·앉기·눕기·뒤돌기)대로 */
-  var sv = roomSeowooView(currentSpaceId());
   if (!sv.onFurniture) {
     s += '<g class="room-layer seowoo-layer">' + seowooRoomObjSVG(seoPos.x, seoPos.y, { pose: sv.pose, back: sv.back }) + '</g>';
   }
   s += '<g class="room-layer room-layer-front">' + front + '</g>';
   if (sv.onFurniture) {
-    s += '<g class="room-layer room-seat-layer">' + roomSeatSeowooSVG(sv) + '</g>';
+    s += '<g class="room-layer room-seat-layer">' + roomSeatSeowooSVG(sv) + seatCarried + '</g>';
   }
+  /* 🍽️ v12 먹기 이펙트 — 음식이 입으로 날아가는 시늉 + “냠냠 😋” 말풍선 (진짜 음식은 그대로 남아요) */
+  s += roomEatFxSVG(objs, sv, seoPos);
   /* 💡 v11 방 불 꺼짐(어두운 베일) + 켜져 있는 조명 글로우 — 맨 위 레이어 */
   s += roomLampFxSVG(objs, currentSpaceId());
   s += '</svg>';
+  return s;
+}
+
+/* 🍽️ v12 먹기 이펙트 — 날아가는 음식(시늉) + 말풍선. 실제 상태(음식·좌표)는 바꾸지 않아요 */
+function roomEatFxSVG(objs, sv, seoPos){
+  var fx = (typeof ui !== 'undefined') ? ui.roomFx : null;
+  if (!fx || fx.kind !== 'eat') return '';
+  var mouth = null;
+  if (fx.eater === 'seowoo') {
+    if (sv && sv.onFurniture) {
+      var sc = sv.scale || 1;
+      if (sv.pose === 'lie') mouth = { x: sv.ax - 10 * sc, y: sv.ay - 28 * sc };
+      else if (sv.pose === 'sit') mouth = { x: sv.ax, y: sv.ay - 118 * sc };
+      else mouth = { x: sv.ax, y: sv.ay - 136 * sc };
+    } else if (sv && sv.pose === 'lie') mouth = { x: seoPos.x + 26, y: seoPos.y - 94 };
+    else if (sv && sv.pose === 'sit') mouth = { x: seoPos.x, y: seoPos.y - 122 };
+    else mouth = { x: seoPos.x, y: seoPos.y - 138 };
+  } else {
+    var eo = null;
+    for (var i = 0; i < objs.length; i++) if (objs[i].id === fx.eater) eo = objs[i];
+    if (!eo) return '';
+    var vs = roomArtScale(eo.item.art || '');
+    var cst = charStateFor(eo.item, eo.id);
+    var mh = eo.meta.h * vs;
+    if (cst.pose === 'lie') mouth = { x: eo.x - mh * 0.18, y: eo.y - eo.meta.w * vs * 0.40 };
+    else if (cst.pose === 'sit') mouth = { x: eo.x, y: eo.y - mh * 0.60 };
+    else mouth = { x: eo.x, y: eo.y - mh * 0.80 };
+  }
+  var fo = null;
+  for (var j = 0; j < objs.length; j++) if (objs[j].id === fx.itemId) fo = objs[j];
+  if (!fo || !mouth) return '';
+  var dx = mouth.x - fo.x, dy = mouth.y - fo.y;
+  var s = '<g class="room-eat-fx" aria-hidden="true">';
+  s += '<g transform="' + roomObjTransform(fo.meta, fo.x, fo.y) + '"><g class="eat-fly" style="--eat-dx:' + fmtNum(dx) + 'px;--eat-dy:' + fmtNum(dy) + 'px">' + roomObjArtSVG(fo.meta, fo.item, fo) + '</g></g>';
+  var bx = mouth.x + 4, by = mouth.y - 32;
+  var btxt = fx.note || '냠냠 😋';
+  s += '<g transform="translate(' + fmtNum(bx) + ' ' + fmtNum(by) + ')"><g class="eat-bubble">' +
+    '<rect x="-38" y="-17" width="76" height="28" rx="14" fill="#FFFFFF" stroke="#6FB0E0" stroke-width="2.2"/>' +
+    '<path d="M -6 10 L 3 21 L 9 10 Z" fill="#FFFFFF" stroke="#6FB0E0" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<rect x="-5" y="5" width="14" height="6" fill="#FFFFFF"/>' +
+    '<text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="900" fill="#1F4E6E">' + esc(btxt) + '</text>' +
+  '</g></g>';
+  s += '</g>';
   return s;
 }
 
@@ -8671,7 +9255,8 @@ function roomSeatSeowooSVG(v){
   /* 터치·테두리 영역은 캐릭터 좌표계(0..120 × 0..160) 그대로 — 회전·배율은 그룹 transform 이 따라가요 */
   var rx = 8, ry = 2, rw = 104, rh = 158;
   var picked = !!(ui.roomSelect && ui.roomSelect.kind === 'seowoo');
-  return '<g class="room-obj room-seowoo room-seat-seo' + (picked ? ' is-picked' : '') + '" data-tap-seo="1" data-x="' + fmtNum(v.ax) + '" data-y="' + fmtNum(v.ay) + '" transform="' + tr + '" aria-label="서우 자세 메뉴 열기">' +
+  var eating = !!(ui.roomFx && ui.roomFx.kind === 'eat' && ui.roomFx.eater === 'seowoo');
+  return '<g class="room-obj room-seowoo room-seat-seo' + (picked ? ' is-picked' : '') + (eating ? ' is-eating' : '') + '" data-tap-seo="1" data-x="' + fmtNum(v.ax) + '" data-y="' + fmtNum(v.ay) + '" transform="' + tr + '" aria-label="서우 자세 메뉴 열기">' +
     '<rect class="obj-ring" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="14" pointer-events="none"/>' +
     '<rect class="obj-hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="14" fill="transparent" pointer-events="all"/>' +
     '<g class="obj-art">' + body + '</g></g>';
@@ -8728,6 +9313,14 @@ function selectedArtName(art){
 var dragState = null;
 
 /* 방에서 가구·서우를 탭했을 때 — 플로팅 버튼 메뉴를 열거나 닫아요 (한 번에 하나만) */
+function roomSelectKindFor(id){
+  var it = shopItemFor(id);
+  if (!it) return 'obj';
+  if (charArtOfItem(it)) return 'char';
+  if (lampMetaFor(it)) return 'lamp';
+  if (roomSeatMetaFor(it)) return 'item';
+  return 'obj';
+}
 function roomTapSelect(id){
   var cur = ui.roomSelect;
   if (isSeowooPosKey(id)) {
@@ -8735,26 +9328,173 @@ function roomTapSelect(id){
     render();
     return;
   }
-  var it = SHOP_MAP[id];
-  if (charArtOfItem(it)) {
-    /* 🎭 캐릭터를 탭 → 자세 메뉴 (앉기·눕기·서기·뒤돌기) */
-    var sameC = !!(cur && cur.kind === 'char' && cur.itemId === id);
-    ui.roomSelect = sameC ? null : { kind: 'char', itemId: id };
-    render();
-    return;
-  }
-  if (lampMetaFor(it)) {
-    /* 💡 조명을 탭 → 켜기/끄기 메뉴 */
-    var sameL = !!(cur && cur.kind === 'lamp' && cur.itemId === id);
-    ui.roomSelect = sameL ? null : { kind: 'lamp', itemId: id };
-    render();
-    return;
-  }
-  var sm = roomSeatMetaFor(it);
-  if (!sm) { if (cur) { ui.roomSelect = null; render(); } return; }
-  var same = !!(cur && cur.kind === 'item' && cur.itemId === id);
-  ui.roomSelect = same ? null : { kind: 'item', itemId: id };
+  var it = shopItemFor(id);
+  if (!it) { if (cur) { ui.roomSelect = null; render(); } return; }
+  var kind = roomSelectKindFor(id);
+  var same = !!(cur && cur.kind === kind && cur.itemId === id);
+  ui.roomSelect = same ? null : { kind: kind, itemId: id };
   render();
+}
+
+/* ✋ v12 들기 — 사물에서 가장 가까운 사람(서우 또는 방에 놓인 char_* 캐릭터, 사탕이 제외)이 들어요 */
+function holdRoomItem(instId){
+  var spId = currentSpaceId();
+  var list = spacePlacedList(spId);
+  if (list.indexOf(instId) < 0) return { ok:false, reason:'none' };
+  var it = shopItemFor(instId);
+  if (!it || !isHoldableItem(it)) return { ok:false, reason:'not' };
+  if (state.carried && state.carried[instId]) return { ok:false, reason:'already' };
+  var objs = roomObjects();
+  var obj = null;
+  for (var i = 0; i < objs.length; i++) if (objs[i].id === instId) obj = objs[i];
+  if (!obj) return { ok:false, reason:'none' };
+  var people = [];
+  var sv = roomSeowooView(spId);
+  var sp0 = seowooPosFor(spId);
+  people.push({ key:'seowoo', name:'서우', x: sv.onFurniture ? sv.ax : sp0.x, y: sv.onFurniture ? sv.ay : sp0.y });
+  for (var j = 0; j < objs.length; j++) {
+    var o = objs[j];
+    var art = charArtOfItem(o.item);
+    if (!art || art === 'pet_satang') continue;
+    people.push({ key:o.id, name:o.item.name, x:o.x, y:o.y });
+  }
+  var best = null, bestD = Infinity;
+  for (var k = 0; k < people.length; k++) {
+    var p = people[k];
+    var dx = p.x - obj.x, dy = p.y - (obj.y - 20);
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  if (!best || bestD > 220) return { ok:false, reason:'nobody', dist: bestD === Infinity ? null : Math.round(bestD) };
+  if (!state.carried || typeof state.carried !== 'object' || Array.isArray(state.carried)) state.carried = {};
+  if (!state.surfaceOn || typeof state.surfaceOn !== 'object' || Array.isArray(state.surfaceOn)) state.surfaceOn = {};
+  delete state.surfaceOn[instId];
+  state.carried[instId] = best.key;
+  return { ok:true, item:it, instanceId:instId, holder:best.key, holderName:best.name, kind: roomSelectKindFor(instId) };
+}
+
+/* 👇 v12 놓기 — 들고 있는 사람 근처(260)의 가장 가까운 표면 위에 스냅, 놓을 곳이 없으면 발치 바닥 */
+function dropCarriedItem(instId){
+  var spId = currentSpaceId();
+  if (!state.carried || typeof state.carried !== 'object' || !state.carried[instId]) return { ok:false, reason:'notcarried' };
+  var it = shopItemFor(instId);
+  if (!it || !isHoldableItem(it)) return { ok:false, reason:'not' };
+  var objs = roomObjects();
+  var byId = {}, obj = null;
+  for (var i = 0; i < objs.length; i++) { byId[objs[i].id] = objs[i]; if (objs[i].id === instId) obj = objs[i]; }
+  if (!obj) return { ok:false, reason:'none' };
+  var holder = state.carried[instId];
+  var hp = null;   /* 사람 기준점(발밑) */
+  var sv = roomSeowooView(spId);
+  var sp0 = seowooPosFor(spId);
+  if (holder === 'seowoo') {
+    hp = { x: sv.onFurniture ? sv.ax : sp0.x, y: sv.onFurniture ? sv.ay : sp0.y };
+  } else if (byId[holder]) hp = { x: byId[holder].x, y: byId[holder].y };
+  if (!hp) return { ok:false, reason:'noholder' };
+  var best = null, bestD = Infinity;
+  for (var j = 0; j < objs.length; j++) {
+    var o = objs[j];
+    if (!o.id || o.id === instId) continue;
+    if (o.carriedBy) continue;
+    if (!roomSurfaceMetaFor(o.item, o.meta)) continue;
+    var dx = o.x - hp.x, dy = o.y - hp.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < bestD) { bestD = d; best = o; }
+  }
+  if (!state.surfaceOn || typeof state.surfaceOn !== 'object' || Array.isArray(state.surfaceOn)) state.surfaceOn = {};
+  var p = null, surf = null;
+  if (best && bestD <= 260) {
+    /* 같은 표면에 이미 놓인 사물과 겹치지 않게 옆 칸으로 살짝 비켜 놓아요 */
+    var sibX = [];
+    Object.keys(state.surfaceOn || {}).forEach(function(k){
+      if (state.surfaceOn[k] === best.id && k !== instId && byId[k]) sibX.push(byId[k].x);
+    });
+    var halfW = (obj.meta.kind === 'emoji' ? obj.meta.box.r : obj.meta.w / 2) * roomArtScale(obj.meta.art || '');
+    var stepW = Math.max(16, halfW * 1.6);
+    var cands = [obj.x, obj.x + stepW, obj.x - stepW, obj.x + stepW * 2, obj.x - stepW * 2, obj.x + stepW * 3, obj.x - stepW * 3];
+    var bestP = null;
+    for (var ci = 0; ci < cands.length; ci++) {
+      var cp = roomSurfaceSnap(best, obj.meta, cands[ci]);
+      if (!cp) continue;
+      var clash = false;
+      for (var si2 = 0; si2 < sibX.length; si2++) if (Math.abs(sibX[si2] - cp.x) < halfW * 0.85) { clash = true; break; }
+      if (!clash) { bestP = cp; break; }
+      if (!bestP) bestP = cp;
+    }
+    p = bestP || roomSurfaceSnap(best, obj.meta, obj.x);
+    if (p) { surf = best; state.surfaceOn[instId] = best.id; }
+  }
+  if (!p) {
+    /* 놓을 곳이 없으면 사람 발치 바닥에 */
+    p = clampAnchor(obj.meta, hp.x + 34, Math.min(FLOOR_BOTTOM, hp.y + 6));
+    delete state.surfaceOn[instId];
+  }
+  delete state.carried[instId];
+  spacePosMap(spId)[instId] = { x: Math.round(p.x), y: Math.round(p.y) };
+  return { ok:true, item:it, instanceId:instId, surface: surf ? surf.item.name : '', surfaceId: surf ? surf.id : '' };
+}
+
+/* ✕ v12 치우기 — 복사본 하나를 방에서 뺌(보유 수는 유지 → 상점에서 방에 놓기로 다시 놓기 가능) */
+function removeRoomItem(instId){
+  var spId = currentSpaceId();
+  var list = spacePlacedList(spId);
+  var idx = list.indexOf(instId);
+  var it = shopItemFor(instId);
+  if (idx < 0 || !it) return null;
+  list.splice(idx, 1);
+  var posMap = spacePosMap(spId);
+  var dropToFloor = [];
+  if (state.surfaceOn) {
+    Object.keys(state.surfaceOn).forEach(function(k){ if (state.surfaceOn[k] === instId) { delete state.surfaceOn[k]; dropToFloor.push(k); } });
+    delete state.surfaceOn[instId];
+  }
+  if (state.carried) {
+    Object.keys(state.carried).forEach(function(k){ if (state.carried[k] === instId) { delete state.carried[k]; dropToFloor.push(k); } });
+  }
+  delete posMap[instId];
+  clearRoomStateForInstance(instId);
+  for (var i = 0; i < dropToFloor.length; i++) {
+    var kid = dropToFloor[i];
+    if (list.indexOf(kid) < 0) continue;
+    var ki = shopItemFor(kid), km = ki ? roomMetaFor(ki) : null;
+    if (!km) continue;
+    var kp = posMap[kid];
+    var kx = (kp && isFinite(kp.x)) ? Number(kp.x) : 320;
+    var fr = clampAnchor(km, kx, FLOOR_BOTTOM);
+    posMap[kid] = { x: Math.round(fr.x), y: Math.round(fr.y) };
+  }
+  return it;
+}
+
+/* 🍽️ v12 먹기 — 그 사람 근처(200)의 가장 가까운 음식을 찾아 냠냠 시늉(음식은 그대로 남아요) */
+function roomEatFood(eaterKey){
+  var spId = currentSpaceId();
+  var objs = roomObjects();
+  var ex = 0, ey = 0, ok = false;
+  if (eaterKey === 'seowoo') {
+    var sv = roomSeowooView(spId);
+    ex = sv.ax; ey = sv.ay; ok = true;
+  } else {
+    for (var i = 0; i < objs.length; i++) if (objs[i].id === eaterKey) {
+      var eo = objs[i];
+      var art = charArtOfItem(eo.item);
+      if (!art || art === 'pet_satang') return { ok:false, reason:'notperson' };
+      var vs = roomArtScale(art || '');
+      ex = eo.x; ey = eo.y - eo.meta.h * vs * 0.35; ok = true; break;
+    }
+  }
+  if (!ok) return { ok:false, reason:'notperson' };
+  var best = null, bestD = Infinity;
+  for (var j = 0; j < objs.length; j++) {
+    var o = objs[j];
+    if (!o.item || o.item.cat !== 'food') continue;
+    if (o.carriedBy) continue;
+    var dx = o.x - ex, dy = o.y - ey;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < bestD) { bestD = d; best = o; }
+  }
+  if (!best || bestD > 200) return { ok:false, reason:'nofood' };
+  return { ok:true, item:best.item, itemId:best.id, eater:eaterKey, dist: Math.round(bestD) };
 }
 
 function onPointerDown(e){
@@ -8779,17 +9519,17 @@ function onPointerDown(e){
   var id = el.getAttribute('data-drag-id');
   var isSeo = isSeowooPosKey(id);
   var meta = null, ax = 0, ay = 0;
+  var objsNow = roomObjects(), objNow = null;
   if (isSeo) {
     meta = SEOWOO_ART_META;
     var seoP = seowooPosFor(currentSpaceId());
     ax = seoP.x; ay = seoP.y;
   } else {
-    var it = SHOP_MAP[id]; if (!it) return;
+    var it = shopItemFor(id); if (!it) return;
     meta = roomMetaFor(it); if (!meta) return;
-    var list = roomObjects(), obj = null;
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) obj = list[i];
-    ax = obj ? obj.x : Number(el.getAttribute('data-x'));
-    ay = obj ? obj.y : Number(el.getAttribute('data-y'));
+    for (var i = 0; i < objsNow.length; i++) if (objsNow[i].id === id) objNow = objsNow[i];
+    ax = objNow ? objNow.x : Number(el.getAttribute('data-x'));
+    ay = objNow ? objNow.y : Number(el.getAttribute('data-y'));
   }
   var rect = svg.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -8797,8 +9537,36 @@ function onPointerDown(e){
     id: id, isSeo: isSeo, pointerId: e.pointerId, el: el, svg: svg, meta: meta,
     startX: e.clientX, startY: e.clientY, baseX: ax, baseY: ay,
     scaleX: 640 / rect.width, scaleY: 420 / rect.height,
-    moved: false, curX: ax, curY: ay
+    moved: false, curX: ax, curY: ay,
+    surfaceKids: [], carriedKids: []
   };
+  /* 🤲 들고 있는 사물은 끌지 않아요 — 탭하면 메뉴(👇 놓기)가 열려요 */
+  if (!isSeo && state.carried && state.carried[id]) {
+    dragState.tapOnly = true;
+    el.classList.add('drag-armed');
+    if (e.cancelable) e.preventDefault();
+    return;
+  }
+  /* 끌면 같이 따라올 사물들 — 이 사물 위에 놓인 사물(surfaceOn) · 이 사물(사람)이 들고 있는 사물 */
+  if (!isSeo && objNow) {
+    for (var sk = 0; sk < objsNow.length; sk++) {
+      var ko = objsNow[sk];
+      if (!ko.id || ko.id === id) continue;
+      if (state.surfaceOn && state.surfaceOn[ko.id] === id) {
+        var kel = svg.querySelector('.room-obj[data-drag-id="' + ko.id + '"]');
+        if (kel) dragState.surfaceKids.push({ id:ko.id, el:kel, meta:ko.meta, dx:ko.x - ax, dy:ko.y - ay });
+      }
+    }
+  }
+  for (var ck in (state.carried || {})) {
+    if (!Object.prototype.hasOwnProperty.call(state.carried, ck)) continue;
+    if (state.carried[ck] !== id) continue;
+    var cel = svg.querySelector('.room-obj[data-drag-id="' + ck + '"]');
+    if (!cel) continue;
+    var cx0 = Number(cel.getAttribute('data-x')), cy0 = Number(cel.getAttribute('data-y'));
+    var cki = shopItemFor(ck);
+    dragState.carriedKids.push({ id:ck, el:cel, meta: cki ? roomMetaFor(cki) : null, dx: (isFinite(cx0) ? cx0 - ax : 0), dy: (isFinite(cy0) ? cy0 - ay : 0) });
+  }
   try { svg.setPointerCapture(e.pointerId); } catch (err) {}
   el.classList.add('drag-armed');
   var stage = svg.parentNode;
@@ -8842,6 +9610,16 @@ function onPointerMove(e){
       if (bl) bl.appendChild(dragState.el);
     }
   }
+  /* 🤲 들고 있는 사물·🪑 표면 위 사물도 끄는 사람/가구를 따라 실시간으로 움직여요 */
+  var follow = (dragState.carriedKids || []).concat(dragState.surfaceKids || []);
+  for (var fk = 0; fk < follow.length; fk++) {
+    var kid = follow[fk];
+    if (!kid.el || !kid.meta) continue;
+    var kx = p.x + kid.dx, ky = p.y + kid.dy;
+    kid.el.setAttribute('transform', roomObjTransform(kid.meta, kx, ky));
+    kid.el.setAttribute('data-x', fmtNum(kx));
+    kid.el.setAttribute('data-y', fmtNum(ky));
+  }
 }
 
 /* 서우가 움직인 높이(발밑 기준)에 맞춰 사물들을 서우 뒤/앞 레이어로 다시 나눠요 */
@@ -8853,6 +9631,7 @@ function restackObjsAroundSeowoo(svg, sortY){
   for (var i = 0; i < els.length; i++) {
     var el = els[i];
     if (isSeowooPosKey(el.getAttribute('data-drag-id'))) continue;
+    if (el.classList && el.classList.contains('is-carried')) continue; /* 들린 사물은 사람을 따라다녀요 */
     var y = Number(el.getAttribute('data-y'));
     var wantFront = isFinite(y) && y >= sortY;
     var par = el.parentNode;
@@ -8875,8 +9654,34 @@ function onPointerUp(e){
     var p = clampAnchor(d.meta, d.curX, d.curY);
     var posMap = spacePosMap(currentSpaceId());
     posMap[d.id] = { x: Math.round(p.x), y: Math.round(p.y) };
+    /* 🪑 이 가구 위에 놓인 사물들도 같은 거리만큼 함께 옮겨요 */
+    if (d.surfaceKids && d.surfaceKids.length) {
+      for (var sk2 = 0; sk2 < d.surfaceKids.length; sk2++) {
+        var skd = d.surfaceKids[sk2];
+        posMap[skd.id] = { x: Math.round(p.x + skd.dx), y: Math.round(p.y + skd.dy) };
+      }
+    }
+    /* 🪑 표면 위에 있던 사물을 끌어 내렸으면 — 가구 윗면 근처면 붙어 있고, 멀어지면 떨어져요 */
+    if (!d.isSeo && state.surfaceOn && Object.prototype.hasOwnProperty.call(state.surfaceOn, d.id)) {
+      delete state.surfaceOn[d.id];
+      var objsAfter = roomObjects();
+      var bestS = null, bestSnap = null, bestDy = 99;
+      for (var q = 0; q < objsAfter.length; q++) {
+        var qo = objsAfter[q];
+        if (qo.id === d.id || qo.carriedBy) continue;
+        if (!roomSurfaceMetaFor(qo.item, qo.meta)) continue;
+        var snapQ = roomSurfaceSnap(qo, d.meta, p.x);
+        if (!snapQ) continue;
+        var dyQ = Math.abs(p.y - snapQ.y);
+        if (dyQ <= 20 && dyQ < bestDy) { bestDy = dyQ; bestS = qo; bestSnap = snapQ; }
+      }
+      if (bestS) {
+        state.surfaceOn[d.id] = bestS.id;
+        posMap[d.id] = { x: Math.round(bestSnap.x), y: Math.round(bestSnap.y) };
+      }
+    }
     /* 🎭 앉아/누워 있던 캐릭터를 옮기면 다시 서서 새 자리에 */
-    var dragIt = d.isSeo ? null : SHOP_MAP[d.id];
+    var dragIt = d.isSeo ? null : shopItemFor(d.id);
     if (dragIt && charArtOfItem(dragIt) && state.charStates && state.charStates[d.id]) delete state.charStates[d.id];
     if (!state.roomHintSeen) state.roomHintSeen = true;
     if (ui.roomSelect) ui.roomSelect = null;
@@ -9658,24 +10463,113 @@ function fetchJsonTimeout(url, ms){
     return res.json();
   }, function(err){ clearTimeout(timer); throw err; });
 }
+/* v12: HTTP 오류(429·403 등)도 '응답을 받은 것'으로 구분해 돌려줘요 — 인터넷이 살아 있는데 '연결 안 됨'이라고 하지 않도록 */
+function fetchTextResponse(url, ms){
+  if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, ms || 8000);
+  return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(res){
+    clearTimeout(timer);
+    return res.text().then(function(txt){ return { status: res.status, ok: !!res.ok, text: txt }; });
+  }, function(err){ clearTimeout(timer); throw err; });
+}
+function fetchJsonResponse(url, ms){
+  return fetchTextResponse(url, ms).then(function(r){
+    var data = null;
+    if (r.ok) { try { data = JSON.parse(r.text); } catch (e) { data = null; } }
+    return { status: r.status, ok: r.ok, data: data, text: r.text };
+  });
+}
+function parseGdataJsonp(text){
+  if (!text) return null;
+  var s = String(text).replace(/^\s+/, '');
+  if (s.charAt(0) === '{') { try { return JSON.parse(s); } catch (e) { return null; } }
+  var a = s.indexOf('('), b = s.lastIndexOf(')');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a + 1, b)); } catch (e) { return null; }
+}
+/* Google Books GData 피드 파서 — 국내 책의 제목·저자·출판사·날짜가 들어 있어요(표지 썸네일은 없음) */
+function parseGdataBooks(data, isbn){
+  if (typeof data === 'string') data = parseGdataJsonp(data);
+  var feed = data && data.feed ? data.feed : data;
+  if (!feed || !feed.entry) return null;
+  var entries = Array.isArray(feed.entry) ? feed.entry : [feed.entry];
+  if (!entries.length) return null;
+  var want = cleanIsbn(isbn);
+  var pick = null, first = null;
+  entries.forEach(function(e){
+    if (!e || typeof e !== 'object') return;
+    var t = e.title && (e.title.$t !== undefined ? e.title.$t : e.title);
+    if (!t) return;
+    if (!first) first = e;
+    var ids = Array.isArray(e['dc$identifier']) ? e['dc$identifier'] : [];
+    ids.forEach(function(x){
+      var v = cleanIsbn(x && x.$t).replace(/^ISBN:?/i, '');
+      if (!pick && want && v && v === want) pick = e;
+    });
+  });
+  var ent = pick || (entries.length === 1 ? first : null);
+  if (!ent) return null;
+  var title = ent.title && (ent.title.$t !== undefined ? ent.title.$t : ent.title);
+  if (!title) return null;
+  var creators = Array.isArray(ent['dc$creator']) ? ent['dc$creator'] : [];
+  var authors = creators.map(function(c){ return c && c.$t; }).filter(Boolean).join(', ');
+  var pubs = Array.isArray(ent['dc$publisher']) ? ent['dc$publisher'] : [];
+  var publisher = pubs.map(function(c){ return c && c.$t; }).filter(Boolean).join(', ');
+  var dates = Array.isArray(ent['dc$date']) ? ent['dc$date'] : [];
+  var date = '';
+  for (var i = 0; i < dates.length; i++) if (dates[i] && dates[i].$t) { date = String(dates[i].$t); break; }
+  return {
+    title: String(title).trim(),
+    author: authors,
+    publisher: publisher,
+    date: date,
+    cover: '',
+    source: 'google'
+  };
+}
+/* v12 ISBN 조회 — ① Google Books API v1 → ② Google Books GData 피드 → ③ Open Library
+   · v1 은 요즘 공용 할당량(HTTP 429)이 자주 차서, 그때는 '인터넷 연결 실패'가 아니라 다음 소스로 넘어가요.
+   · 세곳 모두에서 HTTP 응답조차 못 받았을 때만 reason 'network', 아니면 'notfound'. */
 function lookupIsbn(raw){
   var isbn = cleanIsbn(raw);
   if (!isbnFormatOk(isbn)) return Promise.resolve({ ok: false, reason: 'invalid', isbn: isbn });
-  var gUrl = 'https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(isbn);
+  var v1Url = 'https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(isbn);
+  var gdUrl = 'https://books.google.com/books/feeds/volumes?q=isbn:' + encodeURIComponent(isbn) + '&alt=json-in-script&callback=seowooGdataCb';
   var oUrl = 'https://openlibrary.org/api/books?bibkeys=ISBN:' + encodeURIComponent(isbn) + '&format=json&jscmd=data';
-  var hadNetError = false;
-  return fetchJsonTimeout(gUrl, 8000).then(function(data){
-    var g = parseGoogleBooks(data, isbn);
-    if (g) { g.ok = true; g.isbn = isbn; return g; }
+  var reachable = false;   /* 어느 한 곳이라도 HTTP 응답을 받았는지 */
+  function done(res){ res.ok = true; res.isbn = isbn; return res; }
+  /* ① Google Books API v1 */
+  return fetchJsonResponse(v1Url, 7000).then(function(r){
+    reachable = true;
+    if (r.ok && r.data) {
+      var g = parseGoogleBooks(r.data, isbn);
+      if (g) return done(g);
+    }
     return null;
-  }, function(){ hadNetError = true; return null; }).then(function(gRes){
-    if (gRes) return gRes;
-    return fetchJsonTimeout(oUrl, 8000).then(function(data){
-      var o = parseOpenLibrary(data, isbn);
-      if (o) { o.ok = true; o.isbn = isbn; return o; }
-      return { ok: false, reason: hadNetError ? 'network' : 'notfound', isbn: isbn };
-    }, function(){
-      return { ok: false, reason: 'network', isbn: isbn };
+  }, function(){ return null; }).then(function(res1){
+    if (res1) return res1;
+    /* ② Google Books GData 피드 — 국내 책 보완(JSONP 형식 응답을 fetch로 받아 파싱) */
+    return fetchTextResponse(gdUrl, 7000).then(function(r){
+      reachable = true;
+      if (r.ok) {
+        var gd = parseGdataBooks(r.text, isbn);
+        if (gd) return done(gd);
+      }
+      return null;
+    }, function(){ return null; }).then(function(res2){
+      if (res2) return res2;
+      /* ③ Open Library */
+      return fetchJsonResponse(oUrl, 7000).then(function(r){
+        reachable = true;
+        if (r.ok && r.data) {
+          var o = parseOpenLibrary(r.data, isbn);
+          if (o) return done(o);
+        }
+        return { ok: false, reason: reachable ? 'notfound' : 'network', isbn: isbn };
+      }, function(){
+        return { ok: false, reason: reachable ? 'notfound' : 'network', isbn: isbn };
+      });
     });
   });
 }
@@ -10056,10 +10950,13 @@ function libFormHTML(){
             '<button type="button" class="lib-isbn-btn" data-act="lib-isbn"' + (f.busy ? ' disabled' : '') + '>' + (f.busy ? '조회 중…' : '🔎 ISBN 조회') + '</button></div>' +
             '<div class="' + msgCls + '" role="status">' + esc(f.lookupMsg || '') + '</div></div>' +
           '<div><div class="form-label">📷 책 표지 사진</div>' +
-            '<div class="lib-photo-row"><label class="lib-photo-btn" for="lf-photo">📷 표지 찍기 / 올리기</label>' +
-            '<input id="lf-photo" class="lib-file" type="file" accept="image/*" capture="environment">' +
-            (f.cover ? '<button type="button" class="lib-clear-cover" data-act="lib-cover-clear">표지 지우기</button>' : '') + '</div>' +
-            '<div class="lib-photo-note">사진은 최대 폭 260px로 줄여서 저장해요. 바코드가 또렷하면 ISBN도 자동으로 읽어요.</div></div>' +
+            '<div class="lib-photo-row">' +
+              '<label class="lib-photo-btn" for="lf-camera" aria-label="사진 찍기" title="사진 찍기"><span class="lpb-ico" aria-hidden="true">📷</span><span class="lpb-txt">사진 찍기</span></label>' +
+              '<input id="lf-camera" class="lib-file" type="file" accept="image/*" capture="environment">' +
+              '<label class="lib-photo-btn" for="lf-photo" aria-label="앨범에서 고르기" title="앨범에서 고르기"><span class="lpb-ico" aria-hidden="true">🖼️</span><span class="lpb-txt">앨범에서 고르기</span></label>' +
+              '<input id="lf-photo" class="lib-file" type="file" accept="image/*">' +
+              (f.cover ? '<button type="button" class="lib-clear-cover" data-act="lib-cover-clear">표지 지우기</button>' : '') + '</div>' +
+            '<div class="lib-photo-note">📷 카메라로 찍거나 🖼️ 앨범에서 고른 사진은 최대 폭 260px로 줄여서 저장해요. 바코드가 또렷하면 ISBN도 자동으로 읽어요.</div></div>' +
         '</div>' +
       '</div>' +
       '<div class="form-grid">' +
@@ -10141,7 +11038,9 @@ var ui = {
   schoolOpenZoom: 0,
   schoolForm: null,
   schoolConfirmDel: null,
-  _modalKey: ''
+  _modalKey: '',
+  roomSelect: null,
+  roomFx: null
 };
 var pendingFx = null;
 
@@ -10308,56 +11207,150 @@ function kidBlocksHTML(views, ctx, info){
 }
 
 function itemVisualHTML(it){
+  if (it && it.cat === 'wall') return '<span class="shop-item-art wall-thumb">' + wallpaperThumbSVG(it.art || it.id) + '</span>';
   if (isCatalogArt(it.art)) return '<span class="shop-item-art">' + catalogThumbSVG(it.art) + '</span>';
   if (isBuiltinRoomArt(it.art)) return '<span class="shop-item-art">' + builtinArtThumbSVG(it.art) + '</span>';
   return esc(it.emoji);
 }
 
+/* 🖼️ v12 벽지 패턴 썸네일 — 상점에서 어떤 벽지인지 한눈에 알아보게 작은 스와치(120×84)로 그려요
+   WALLPAPERS[wp] 배색 + 벽무늬(하늘빛 물방울 도트 / 봄숲 벚꽃잎 / 밤하늘 별·반짝 / 딸기) + 창문·바닥·러그 */
+function wallpaperThumbSVG(art){
+  var wp = WALLPAPERS[art] ? art : 'wp_basic';
+  var w = WALLPAPERS[wp];
+  var uid = 'wt-' + wp;
+  var i, r, c, x, y;
+  var s = '<svg class="wall-thumb-svg" viewBox="0 0 120 84" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc((WP_LABELS[wp] || '벽지') + ' 무늬') + '">';
+  s += '<defs>' +
+    '<linearGradient id="' + uid + '-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.wallA + '"/><stop offset="1" stop-color="' + w.wallB + '"/></linearGradient>' +
+    '<linearGradient id="' + uid + '-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.floorA + '"/><stop offset="1" stop-color="' + w.floorB + '"/></linearGradient>' +
+    '<linearGradient id="' + uid + '-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + w.skyA + '"/><stop offset="1" stop-color="' + w.skyB + '"/></linearGradient>' +
+    '</defs>';
+  s += '<rect x="0" y="0" width="120" height="62" fill="url(#' + uid + '-wall)"/>';
+  if (wp === 'wp_basic') {
+    s += '<g fill="#9BC6E6" opacity=".92">';
+    for (r = 0; r < 4; r++) for (c = 0; c < 7; c++) {
+      x = 10 + c * 17 + (r % 2 ? 8 : 0); y = 12 + r * 14;
+      s += '<path d="M ' + x + ' ' + (y - 4) + ' C ' + (x - 4) + ' ' + (y + 1) + ' ' + (x - 3) + ' ' + (y + 4) + ' ' + x + ' ' + (y + 4) + ' C ' + (x + 3) + ' ' + (y + 4) + ' ' + (x + 4) + ' ' + (y + 1) + ' ' + x + ' ' + (y - 4) + ' Z"/>';
+    }
+    s += '</g>';
+  } else if (wp === 'wp_spring') {
+    var fl = [[14,14],[44,24],[78,14],[108,36],[26,42],[62,50],[96,52],[10,54]];
+    for (i = 0; i < fl.length; i++) {
+      x = fl[i][0]; y = fl[i][1];
+      var rot = (i % 2 ? 18 : -14);
+      s += '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')">' +
+        '<circle cx="0" cy="-4.6" r="3.4" fill="#F8B7C4"/><circle cx="4.4" cy="-1.4" r="3.4" fill="#F9C2CD"/><circle cx="2.7" cy="3.8" r="3.4" fill="#F8B7C4"/><circle cx="-2.7" cy="3.8" r="3.4" fill="#F9C2CD"/><circle cx="-4.4" cy="-1.4" r="3.4" fill="#F8B7C4"/>' +
+        '<circle cx="0" cy="0" r="2" fill="#FFE7A8"/>' +
+        '<ellipse cx="10" cy="6" rx="5" ry="2.4" fill="#A8D5A2" transform="rotate(-28 10 6)"/>' +
+      '</g>';
+    }
+  } else if (wp === 'wp_night') {
+    var st = [[12,10],[30,20],[52,8],[72,24],[106,14],[20,38],[100,42],[44,42],[62,34],[112,54],[8,52]];
+    s += '<g fill="#FFF2B8">';
+    for (i = 0; i < st.length; i++) {
+      x = st[i][0]; y = st[i][1];
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 3 === 0 ? 2.1 : 1.4) + '" opacity="' + (i % 2 ? .8 : 1) + '"/>';
+    }
+    s += '</g>';
+    s += '<path d="M 72 24 l 1.6 4.6 l 4.6 1.6 l -4.6 1.6 l -1.6 4.6 l -1.6 -4.6 l -4.6 -1.6 l 4.6 -1.6 z" fill="#FFF6CF"/>';
+    s += '<path d="M 30 20 l 1.2 3.4 l 3.4 1.2 l -3.4 1.2 l -1.2 3.4 l -1.2 -3.4 l -3.4 -1.2 l 3.4 -1.2 z" fill="#FFE9A8" opacity=".9"/>';
+  } else if (wp === 'wp_strawberry') {
+    var sb = [[16,16],[52,14],[88,20],[34,40],[70,44],[104,48],[10,48],[60,28]];
+    for (i = 0; i < sb.length; i++) {
+      x = sb[i][0]; y = sb[i][1];
+      s += '<g transform="translate(' + x + ' ' + y + ')">' +
+        '<path d="M 0 10 C -8 3 -9 -6 0 -6 C 9 -6 8 3 0 10 Z" fill="#F27E92" stroke="#C9556D" stroke-width="1"/>' +
+        '<path d="M -6 -6 L 0 -10 L 6 -6 L 0 -3 Z" fill="#8CC08A"/>' +
+        '<circle cx="-2.6" cy="0" r=".9" fill="#FFE3E8"/><circle cx="2.6" cy="2" r=".9" fill="#FFE3E8"/><circle cx="0" cy="5" r=".9" fill="#FFE3E8"/>' +
+      '</g>';
+      if (i % 2 === 0) s += '<circle cx="' + (x + 12) + '" cy="' + (y + 10) + '" r="1.6" fill="#FFFFFF" opacity=".95"/>';
+    }
+  }
+  s += '<rect x="88" y="7" width="26" height="23" rx="5" fill="url(#' + uid + '-sky)" stroke="' + w.frame + '" stroke-width="2.4"/>';
+  s += '<rect x="99.8" y="7" width="2.4" height="23" fill="' + w.frame + '"/><rect x="88" y="17.3" width="26" height="2.4" fill="' + w.frame + '"/>';
+  s += '<rect x="0" y="60" width="120" height="24" fill="url(#' + uid + '-floor)"/>';
+  s += '<rect x="0" y="58" width="120" height="4" fill="' + w.base + '"/><line x1="0" y1="58" x2="120" y2="58" stroke="' + w.baseEdge + '" stroke-width="1"/>';
+  s += '<ellipse cx="52" cy="76" rx="34" ry="6" fill="' + w.rugB + '"/><ellipse cx="52" cy="76" rx="27" ry="4" fill="' + w.rugA + '"/>';
+  s += '</svg>';
+  return s;
+}
+
 function shopItemHTML(it, unlocked){
-  var owned = ownsItem(it.id);
+  var base = it.id;
+  var ownedCnt = ownedCountOf(base);
+  var owned = ownedCnt > 0;
   var isWall = it.cat === 'wall';
   var isSpace = it.cat === 'space';
   var outfitKind = itemIsOutfit(it);
   var hairKind = itemIsHair(it);
   var wornKind = itemIsWorn(it);
+  var stack = itemCanStack(it);
   var curSp = currentSpaceId();
-  var placed = isWall ? state.wallpaper === it.id
-    : (isSpace ? curSp === it.id
-      : (outfitKind ? state.outfit === it.id : (hairKind ? state.hair === it.id : spacePlacedList(curSp).indexOf(it.id) >= 0)));
-  var cls = 'item' + (owned ? ' owned' : '') + (placed ? ' placed' : '') + (isSpace ? ' space-item' : '');
-  var btnLabel = '', btnCls = 'item-btn', attr = '', disabled = false;
-  /* 상점·방 꾸미기는 잠금 없이 별(반짝별)이 있으면 언제든 구매·사용할 수 있어요 */
-  if (!owned) {
-    if (state.acorns < it.price) { disabled = true; btnCls += ' locked'; btnLabel = '🌟 부족 · ' + it.price + '개 필요'; }
-    else { btnLabel = '구매 🌟 ' + it.price; attr = ' data-act="buy"'; }
-  } else if (isWall) {
-    if (state.wallpaper === it.id) { disabled = true; btnLabel = '지금 벽지 ✓'; }
-    else { btnLabel = '이 벽지로 바꾸기'; btnCls += ' alt'; attr = ' data-act="use"'; }
-  } else if (isSpace) {
-    if (placed) { disabled = true; btnLabel = '지금 이 공간 ✓'; }
-    else { btnLabel = '이 공간으로 이동'; btnCls += ' alt'; attr = ' data-act="use"'; }
-  } else {
-    if (outfitKind) {
-      if (placed) { btnLabel = '↩ 기본옷으로'; btnCls += ' alt'; attr = ' data-act="use"'; }
-      else { btnLabel = '👕 입히기'; attr = ' data-act="use"'; }
-    } else if (hairKind) {
-      if (placed) { btnLabel = '↩ 기본 머리로'; btnCls += ' alt'; attr = ' data-act="use"'; }
-      else { btnLabel = '💇‍♀️ 바꾸기'; attr = ' data-act="use"'; }
-    } else if (placed) {
-      btnLabel = wornKind ? '벗기기' : ((it.cat === 'pet' && it.id.indexOf('char_') !== 0) ? '쉬게 하기' : '치우기');
-      btnCls += ' alt'; attr = ' data-act="use"';
-    } else {
-      btnLabel = wornKind ? '착용하기' : ((it.cat === 'pet' && it.id.indexOf('char_') !== 0) ? '함께 놀기' : '방에 놓기');
-      attr = ' data-act="use"';
-    }
+  var placedHere = 0, placedAny = 0;
+  if (!isWall && !isSpace && !outfitKind && !hairKind) {
+    placedHere = spaceInstancesOfBase(base, curSp).length;
+    var allP = allPlacedInstances();
+    Object.keys(allP).forEach(function(k){ if (baseItemId(k) === base) placedAny++; });
   }
-  return '<div class="' + cls + '"><div class="item-visual" aria-hidden="true">' + itemVisualHTML(it) + '</div>' +
-    '<div class="item-name">' + esc(it.name) + '</div><div class="item-desc">' + esc(it.desc) + '</div>' +
-    '<button type="button" class="' + btnCls + '" data-item="' + esc(it.id) + '"' + attr + (disabled ? ' disabled' : '') + '>' + btnLabel + '</button></div>';
+  var placed = isWall ? state.wallpaper === base
+    : (isSpace ? curSp === base
+      : (outfitKind ? state.outfit === base : (hairKind ? state.hair === base : placedHere > 0)));
+  var cls = 'item' + (owned ? ' owned' : '') + (placed ? ' placed' : '') + (isSpace ? ' space-item' : '');
+  var h = '<div class="' + cls + '"><div class="item-visual" aria-hidden="true">' + itemVisualHTML(it) + '</div>' +
+    '<div class="item-name">' + esc(it.name) + '</div><div class="item-desc">' + esc(it.desc) + '</div>';
+  if (owned && stack) h += '<div class="item-count" data-count="' + ownedCnt + '">보유 ' + ownedCnt + '개</div>';
+  var mainLabel = '', mainCls = 'item-btn', mainAttr = '', mainDisabled = false;
+  var useLabel = '', useAttr = '';
+  if (!owned) {
+    if (state.acorns < it.price) { mainDisabled = true; mainCls += ' locked'; mainLabel = '🌟 부족 · ' + it.price + '개 필요'; }
+    else { mainLabel = '구매 🌟 ' + it.price; mainAttr = ' data-act="buy"'; }
+  } else if (isWall) {
+    if (state.wallpaper === base) { mainDisabled = true; mainLabel = '지금 벽지 ✓'; }
+    else { mainLabel = '이 벽지로 바꾸기'; mainCls += ' alt'; mainAttr = ' data-act="use"'; }
+  } else if (isSpace) {
+    if (placed) { mainDisabled = true; mainLabel = '지금 이 공간 ✓'; }
+    else { mainLabel = '이 공간으로 이동'; mainCls += ' alt'; mainAttr = ' data-act="use"'; }
+  } else if (stack) {
+    /* 🧩 여러 개 살 수 있는 물건 — 카드가 '치우기'로 바뀌지 않고 계속 살 수 있어요 */
+    if (state.acorns < it.price) { mainDisabled = true; mainCls += ' locked'; mainLabel = '🌟 부족 · ' + it.price + '개 필요'; }
+    else { mainLabel = (ownedCnt > 0 ? '하나 더 🌟 ' : '구매 🌟 ') + it.price; mainAttr = ' data-act="buy"'; }
+    if (ownedCnt > placedAny) { useLabel = '방에 놓기'; useAttr = ' data-act="use"'; }
+  } else if (outfitKind) {
+    if (placed) { mainLabel = '↩ 기본옷으로'; mainCls += ' alt'; mainAttr = ' data-act="use"'; }
+    else { mainLabel = '👕 입히기'; mainAttr = ' data-act="use"'; }
+  } else if (hairKind) {
+    if (placed) { mainLabel = '↩ 기본 머리로'; mainCls += ' alt'; mainAttr = ' data-act="use"'; }
+    else { mainLabel = '💇‍♀️ 바꾸기'; mainAttr = ' data-act="use"'; }
+  } else if (wornKind) {
+    if (placed) { mainLabel = '벗기기'; mainCls += ' alt'; mainAttr = ' data-act="use"'; }
+    else { mainLabel = '착용하기'; mainAttr = ' data-act="use"'; }
+  } else if (it.cat === 'pet' && it.id.indexOf('char_') !== 0) {
+    /* 사탕이 — 함께 놀기 / 쉬게 하기 */
+    if (placed) { mainLabel = '쉬게 하기'; mainCls += ' alt'; mainAttr = ' data-act="use"'; }
+    else { mainLabel = '함께 놀기'; mainAttr = ' data-act="use"'; }
+  } else {
+    /* 1회 구매 품목(캐릭터) — 방의 ✕ 치우기로 치운 뒤 상점에서 다시 방에 놓기 */
+    if (placed) { mainDisabled = true; mainLabel = '방에 있음 ✓'; }
+    else { mainLabel = '방에 놓기'; mainAttr = ' data-act="use"'; }
+  }
+  var btns = '<button type="button" class="' + mainCls + '" data-item="' + esc(base) + '"' + mainAttr + (mainDisabled ? ' disabled' : '') + '>' + mainLabel + '</button>';
+  if (useLabel) btns += '<button type="button" class="item-btn alt" data-item="' + esc(base) + '"' + useAttr + '>' + useLabel + '</button>';
+  if (useLabel || (stack && owned)) h += '<div class="item-btn-row">' + btns + '</div>';
+  else h += btns;
+  h += '</div>';
+  return h;
 }
 
 
-/* 🪑 방 위에 뜨는 플로팅 버튼 메뉴 — 가구를 탭하면 앉기/눕기, 서우를 탭하면 앉기·눕기·서기·뒤돌기 */
+/* 🪑 방 위에 뜨는 플로팅 버튼 메뉴 — 아이콘+짧은 한 단어 라벨(좁은 화면은 아이콘만)
+   · 서우: 자세(앉기·눕기·서기) · 🍽️ 먹기 · 🔄 돌기
+   · 캐릭터: 자세 · 🔄 돌기 · 🍽️ 먹기 · ✕ 치우기
+   · 가구·소품: 앉기/눕기 · 💡 끄기/켜기 · ✋ 들기/👇 놓기 · ✕ 치우기 */
+function roomFloatBtn(act, ico, txt, extra, cls, itemId){
+  return '<button type="button" class="room-float-btn' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (itemId ? ' data-item="' + esc(itemId) + '"' : '') + (extra || '') +
+    ' aria-label="' + esc(txt) + '"><span class="rb-ico" aria-hidden="true">' + ico + '</span><span class="rb-txt"> ' + esc(txt) + '</span></button>';
+}
 function roomFloatMenuHTML(){
   var sel = ui.roomSelect;
   if (!sel || ui.mode !== 'kid') return '';
@@ -10370,19 +11363,21 @@ function roomFloatMenuHTML(){
     label = '서우 자세';
     var curPose = v.pose;   /* 가구 위면 그 가구의 앉기/눕기 자세 */
     if (v.onFurniture) {
-      html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 일어나기</button>';
-      if (curPose === 'sit') html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="lie">🛏️ 눕기</button>';
-      else html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="sit">🪑 앉기</button>';
+      html += roomFloatBtn('room-stand', '🧍', '일어나기');
+      if (curPose === 'sit') html += roomFloatBtn('room-pose', '🛏️', '눕기', ' data-pose="lie"');
+      else html += roomFloatBtn('room-pose', '🪑', '앉기', ' data-pose="sit"');
     } else if (curPose === 'stand') {
-      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="sit">🪑 앉기</button>';
-      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="lie">🛏️ 눕기</button>';
+      html += roomFloatBtn('room-pose', '🪑', '앉기', ' data-pose="sit"');
+      html += roomFloatBtn('room-pose', '🛏️', '눕기', ' data-pose="lie"');
     } else if (curPose === 'sit') {
-      html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 서기</button>';
-      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="lie">🛏️ 눕기</button>';
+      html += roomFloatBtn('room-stand', '🧍', '서기');
+      html += roomFloatBtn('room-pose', '🛏️', '눕기', ' data-pose="lie"');
     } else {
-      html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 서기</button>';
-      html += '<button type="button" class="room-float-btn" data-act="room-pose" data-pose="sit">🪑 앉기</button>';
+      html += roomFloatBtn('room-stand', '🧍', '서기');
+      html += roomFloatBtn('room-pose', '🪑', '앉기', ' data-pose="sit"');
     }
+    html += roomFloatBtn('room-eat', '🍽️', '먹기', '', '', 'seowoo');
+    backHandled = false;
   } else if (sel.kind === 'char') {
     /* 🎭 캐릭터 자세 메뉴 — 서 있음 → 앉기·눕기·뒤돌기 / 앉음 → 서기·눕기·뒤돌기 / 누움 → 서기·앉기·뒤돌기 */
     var objsC = roomObjects(), objC = null;
@@ -10390,53 +11385,61 @@ function roomFloatMenuHTML(){
     if (!objC) return '';
     var cArt = charArtOfItem(objC.item);
     if (!cArt) return '';
-    var cst = charStateFor(objC.item);
+    var cst = charStateFor(objC.item, objC.id);
     label = objC.item.name + ' 자세';
     leftPct = objC.x / 640 * 100;
     topPct = (charPoseTopY(objC, cst) - 4) / 420 * 100;
     var canSit = charCanSit(cArt);
-    var cBtn = function(pose, txt){ return '<button type="button" class="room-float-btn" data-act="char-pose" data-item="' + esc(objC.id) + '" data-pose="' + pose + '">' + txt + '</button>'; };
+    var cBtn = function(pose, ico, txt){ return '<button type="button" class="room-float-btn" data-act="char-pose" data-item="' + esc(objC.id) + '" data-pose="' + pose + '" aria-label="' + esc(txt) + '"><span class="rb-ico" aria-hidden="true">' + ico + '</span><span class="rb-txt"> ' + esc(txt) + '</span></button>'; };
     if (cst.pose === 'stand') {
-      if (canSit) html += cBtn('sit', '🪑 앉기');
-      html += cBtn('lie', '🛏️ 눕기');
+      if (canSit) html += cBtn('sit', '🪑', '앉기');
+      html += cBtn('lie', '🛏️', '눕기');
     } else if (cst.pose === 'sit') {
-      html += cBtn('stand', '🧍 서기');
-      html += cBtn('lie', '🛏️ 눕기');
+      html += cBtn('stand', '🧍', '서기');
+      html += cBtn('lie', '🛏️', '눕기');
     } else {
-      html += cBtn('stand', '🧍 서기');
-      if (canSit) html += cBtn('sit', '🪑 앉기');
+      html += cBtn('stand', '🧍', '서기');
+      if (canSit) html += cBtn('sit', '🪑', '앉기');
     }
-    html += '<button type="button" class="room-float-btn alt' + (cst.back ? ' on' : '') + '" data-act="char-back" data-item="' + esc(objC.id) + '" aria-pressed="' + cst.back + '">' + (cst.back ? '↩ 앞보기' : '🔄 뒤돌기') + '</button>';
+    html += '<button type="button" class="room-float-btn alt' + (cst.back ? ' on' : '') + '" data-act="char-back" data-item="' + esc(objC.id) + '" aria-pressed="' + cst.back + '" aria-label="' + (cst.back ? '앞' : '돌기') + '"><span class="rb-ico" aria-hidden="true">' + (cst.back ? '↩' : '🔄') + '</span><span class="rb-txt"> ' + (cst.back ? '앞' : '돌기') + '</span></button>';
     backHandled = true;
-  } else if (sel.kind === 'lamp') {
-    /* 💡 조명 메뉴 — 켜져 있으면 끄기, 꺼져 있으면 켜기 */
-    var objsL = roomObjects(), objL = null;
-    for (var li = 0; li < objsL.length; li++) if (objsL[li].id === sel.itemId) { objL = objsL[li]; break; }
-    if (!objL || !lampMetaFor(objL.item)) return '';
-    var lampOn = lampIsOn(objL.id);
-    label = objL.item.name + ' 조명';
-    leftPct = objL.x / 640 * 100;
-    topPct = (objL.y + objL.meta.box.t * roomArtScale(objL.meta.art) - 4) / 420 * 100;
-    html += '<button type="button" class="room-float-btn' + (lampOn ? '' : ' alt') + '" data-act="lamp-toggle" data-item="' + esc(objL.id) + '">' + (lampOn ? '💡 끄기' : '💡 켜기') + '</button>';
-    backHandled = true;
-  } else if (sel.kind === 'item') {
+    if (cArt !== 'pet_satang') html += roomFloatBtn('room-eat', '🍽️', '먹기', '', '', objC.id);
+    html += roomFloatBtn('room-remove', '✕', '치우기', '', 'danger', objC.id);
+  } else {
+    /* 가구·조명·소품 메뉴 (kind: item | lamp | obj) */
     var objs = roomObjects(), obj = null;
     for (var i = 0; i < objs.length; i++) if (objs[i].id === sel.itemId) { obj = objs[i]; break; }
     if (!obj) return '';
-    var sm = roomSeatMetaFor(obj.item);
-    if (!sm) return '';
-    label = obj.item.name + ' 메뉴';
+    var oid = obj.id;
+    if (sel.kind === 'lamp') label = /조명|램프|무드등|샹들리에/.test(obj.item.name) ? (obj.item.name + ' 메뉴') : (obj.item.name + ' 조명');
+    else label = obj.item.name + ' 메뉴';
     leftPct = obj.x / 640 * 100;
     topPct = (obj.y + obj.meta.box.t * roomArtScale(obj.meta.art) - 4) / 420 * 100;
-    var seatedHere = !!(state.roomSeat && state.roomSeat.space === spId && state.roomSeat.itemId === obj.id);
-    if (seatedHere) html += '<button type="button" class="room-float-btn" data-act="room-stand">🧍 일어나기</button>';
-    else html += '<button type="button" class="room-float-btn" data-act="room-sit" data-item="' + esc(obj.id) + '">' + sm.emoji + ' ' + sm.label + '</button>';
-  } else return '';
-  /* 뒤돌기/앞보기 — 가구 메뉴·서우 메뉴 모두에서 토글 (캐릭터 메뉴는 자기 뒤돌기 버튼이 따로 있어요) */
-  if (!backHandled) html += '<button type="button" class="room-float-btn alt' + (state.seowooBack ? ' on' : '') + '" data-act="room-back" aria-pressed="' + (!!state.seowooBack) + '">' + (state.seowooBack ? '↩ 앞보기' : '🔄 뒤돌기') + '</button>';
+    var sm = roomSeatMetaFor(obj.item);
+    if (sm) {
+      var seatedHere = !!(state.roomSeat && state.roomSeat.space === spId && state.roomSeat.itemId === oid);
+      if (seatedHere) html += roomFloatBtn('room-stand', '🧍', '일어나기');
+      else html += roomFloatBtn('room-sit', sm.emoji, sm.label, '', '', oid);
+    }
+    var lm = lampMetaFor(obj.item);
+    if (lm) {
+      var lampOn = lampIsOn(oid);
+      html += roomFloatBtn('lamp-toggle', '💡', lampOn ? '끄기' : '켜기', '', lampOn ? '' : ' alt', oid);
+      backHandled = true;
+    }
+    if (state.carried && state.carried[oid]) {
+      html += roomFloatBtn('room-drop', '👇', '놓기', '', '', oid);
+    } else if (isHoldableItem(obj.item)) {
+      html += roomFloatBtn('room-hold', '✋', '들기', '', '', oid);
+    }
+    html += roomFloatBtn('room-remove', '✕', '치우기', '', 'danger', oid);
+    if (sel.kind === 'obj') backHandled = true;
+  }
+  /* 뒤돌기/앞 — 서우·가구 메뉴에서 토글 (캐릭터 메뉴는 자기 돌기 버튼이 따로 있어요) */
+  if (!backHandled) html += '<button type="button" class="room-float-btn alt' + (state.seowooBack ? ' on' : '') + '" data-act="room-back" aria-pressed="' + (!!state.seowooBack) + '" aria-label="' + (state.seowooBack ? '앞' : '돌기') + '"><span class="rb-ico" aria-hidden="true">' + (state.seowooBack ? '↩' : '🔄') + '</span><span class="rb-txt"> ' + (state.seowooBack ? '앞' : '돌기') + '</span></button>';
   var narrow = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 560);
   var nBtn = (html.match(/class="room-float-btn/g) || []).length;
-  var halfPct = narrow ? (nBtn >= 3 ? 34 : 23) : (nBtn >= 3 ? 27 : 17);
+  var halfPct = narrow ? (nBtn >= 4 ? 30 : 20) : (nBtn >= 4 ? 30 : 19);
   leftPct = Math.max(halfPct, Math.min(100 - halfPct, leftPct));
   topPct = Math.max(3, Math.min(94, topPct));
   return '<div class="room-float-menu" role="group" aria-label="' + esc(label) + '" style="left:' + fmtNum(leftPct) + '%;top:' + fmtNum(topPct) + '%">' + html + '</div>';
@@ -12274,6 +13277,7 @@ function applyPartialReset(sel){
   if (sel.days) { state.days = {}; if (typeof ui !== 'undefined') ui.previewDay = null; applied.push('days'); }
   if (sel.room) {
     state.owned = ['wp_basic', BASE_SPACE_ID];
+    state.ownedCounts = { wp_basic: 1, space_room: 1 };
     state.activeSpace = BASE_SPACE_ID;
     state.spacePlaced = { space_room: [] };
     state.spacePositions = { space_room: {} };
@@ -12286,6 +13290,8 @@ function applyPartialReset(sel){
     state.seowooBack = false;
     state.charStates = {};
     state.lampOff = {};
+    state.carried = {};
+    state.surfaceOn = {};
     applied.push('room');
   }
   if (sel.progress) {
@@ -12658,7 +13664,7 @@ function shopFormHTML(){
       '<div class="form-field"><label class="form-label" for="shf-cat">종류</label><select id="shf-cat" class="select-input">' + catOpts + '</select></div>' +
       '<div class="form-field"><label class="form-label" for="shf-price">가격 (' + CUR_NAME + ')</label><input id="shf-price" class="num-input" type="number" min="0" max="999" inputmode="numeric" value="' + esc(f.price != null ? f.price : (it ? it.price : 3)) + '"></div>' +
       '<div class="form-field full"><label class="form-label" for="shf-desc">설명</label><input id="shf-desc" class="text-input" type="text" value="' + esc(f.desc != null ? f.desc : (it ? (it.desc || '') : '')) + '" placeholder="짧은 설명" autocomplete="off"></div>' +
-      '<div class="form-field full ' + (curCat === 'wall' ? '' : 'hidden') + '" id="shf-wp-row"><label class="form-label" for="shf-wp">방 배색 <small>벽지 종류일 때</small></label><select id="shf-wp" class="select-input">' + wpOpts + '</select></div>' +
+      '<div class="form-field full ' + (curCat === 'wall' ? '' : 'hidden') + '" id="shf-wp-row"><label class="form-label" for="shf-wp">방 배색 <small>벽지 종류일 때</small></label><select id="shf-wp" class="select-input">' + wpOpts + '</select><div class="wp-pick-prev" id="shf-wp-prev" aria-hidden="true">' + wallpaperThumbSVG(curWp) + '</div></div>' +
     '</div>' +
     artSec +
     '<details class="emoji-fallback"' + (f.emojiOpen ? ' open' : '') + '><summary>😊 이모지로 간단히 (그림 대신 이모지로 놓기)</summary>' +
@@ -12842,6 +13848,26 @@ function render(){
     if (nsc) { nsc.scrollTop = keepScScroll.top; nsc.scrollLeft = keepScScroll.left; }
   }
   if (pendingFx) { var fx = pendingFx; pendingFx = null; runFx(fx); }
+  /* 🪑 방 플로팅 메뉴가 무대 밖으로 넘치면 안쪽으로 밀어 넣어요 (버튼이 많아 두 줄이 되어도 잘 보이게) */
+  if (ui.roomSelect && ui.mode === 'kid') clampRoomFloatMenu();
+}
+
+/* 방 플로팅 메뉴를 방 무대(.room-stage) 안으로 맞춰요 */
+function clampRoomFloatMenu(){
+  try {
+    var menu = document.querySelector('.room-float-menu');
+    if (!menu) return;
+    var stage = menu.parentNode;
+    if (!stage || !stage.getBoundingClientRect) return;
+    var sr = stage.getBoundingClientRect(), mr = menu.getBoundingClientRect();
+    if (!sr.width || !mr.width) return;
+    var pad = 4, dx = 0, dy = 0;
+    if (mr.left < sr.left + pad) dx = (sr.left + pad) - mr.left;
+    else if (mr.right > sr.right - pad) dx = (sr.right - pad) - mr.right;
+    if (mr.top < sr.top + pad) dy = (sr.top + pad) - mr.top;
+    else if (mr.bottom > sr.bottom - pad) dy = (sr.bottom - pad) - mr.bottom;
+    if (dx || dy) menu.style.transform = 'translate(calc(-50% + ' + Math.round(dx) + 'px), calc(-100% + ' + Math.round(dy) + 'px))';
+  } catch (e) {}
 }
 
 function readVal(id){ var el = document.getElementById(id); return el ? el.value : ''; }
@@ -12981,6 +14007,7 @@ function setMode(m){
   var nextMode = (m === 'mom') ? 'mom' : 'kid';
   if (nextMode !== ui.mode) ui.mailTab = 'inbox'; /* 모드를 바꾸면 우체통은 받은 편지부터 */
   if (ui.roomSelect) ui.roomSelect = null;
+  ui.roomFx = null;
   ui.mode = nextMode;
   closeAllModals(); pendingFx = null;
 }
@@ -13214,9 +14241,11 @@ function onClick(e){
         else if (bres.item.cat === 'space') showToast('🏗️ ‘' + bres.item.emoji + ' ' + bres.item.name + '’ 공간이 열렸어요! 방 아래 공간 버튼에서 언제든 오갈 수 있어요 · 🌟');
         else if (itemIsOutfit(bres.item)) showToast('👗 ‘' + bres.item.name + '’ 구매 완료! 서우가 바로 갈아입었어요.');
         else if (itemIsHair(bres.item)) showToast('💇‍♀️ ‘' + bres.item.name + '’ 구매 완료! 서우가 바로 머리를 바꿨어요.');
-        else showToast('🛍️ ' + bres.item.name + ' 구매 완료! 지금 공간에 바로 놓았어요.');
+        else showToast('🛍️ ' + bres.item.name + ((bres.stack && bres.count > 1) ? (' 하나 더 구매 완료! (보유 ' + bres.count + '개)') : ' 구매 완료! 지금 공간에 바로 놓았어요.'));
       } else if (bres.reason === 'poor') {
         showToast(CUR_NAME + '가 조금 부족해요 🌟 미션을 하나 더 끝내 볼까요?');
+      } else if (bres.reason === 'max') {
+        showToast('같은 물건은 최대 99개까지 살 수 있어요');
       }
       break;
     }
@@ -13229,6 +14258,7 @@ function onClick(e){
         else if (ures.kind === 'space') showToast(ures.item.emoji + ' ‘' + ures.item.name + '’ 공간으로 이동했어요!');
         else if (ures.kind === 'outfit') showToast(ures.worn ? '👗 ‘' + ures.item.name + '’을(를) 입었어요!' : '↩ 기본옷으로 갈아입었어요!');
         else if (ures.kind === 'hair') showToast(ures.worn ? '💇‍♀️ ‘' + ures.item.name + '’으로 머리를 바꿨어요!' : '↩ 기본 머리로 돌아왔어요!');
+        else if (ures.kind === 'place') showToast('✨ ' + ures.item.name + ' 방에 다시 놓았어요!');
         else showToast((ures.placed ? '✨ ' : '🧺 ') + ures.item.name + (ures.placed ? ' 지금 공간에 놓았어요!' : ' 치웠어요!'));
       }
       break;
@@ -13662,7 +14692,7 @@ function onClick(e){
       break;
     case 'room-sit': {
       var rsId = el.getAttribute('data-item');
-      var rsIt = SHOP_MAP[rsId], rsSm = roomSeatMetaFor(rsIt);
+      var rsIt = shopItemFor(rsId), rsSm = roomSeatMetaFor(rsIt);
       if (!rsIt || !rsSm || spacePlacedList(currentSpaceId()).indexOf(rsId) < 0) { ui.roomSelect = null; break; }
       state.roomSeat = { space: currentSpaceId(), itemId: rsId };
       saveState();
@@ -13697,11 +14727,11 @@ function onClick(e){
     case 'char-pose': {
       /* 🎭 캐릭터 자세 바꾸기 (서기·앉기·눕기) */
       var cpId = el.getAttribute('data-item'), cpPose = el.getAttribute('data-pose');
-      var cpIt = SHOP_MAP[cpId];
+      var cpIt = shopItemFor(cpId);
       if (!cpIt || !charArtOfItem(cpIt)) { ui.roomSelect = null; break; }
       if (cpPose === 'sit' && !charCanSit(cpIt.art || '')) cpPose = 'stand';
       if (cpPose !== 'sit' && cpPose !== 'lie' && cpPose !== 'stand') cpPose = 'stand';
-      var cpPrev = charStateFor(cpIt);
+      var cpPrev = charStateFor(cpIt, cpId);
       if (!state.charStates || typeof state.charStates !== 'object') state.charStates = {};
       if (cpPose === 'stand' && !cpPrev.back) delete state.charStates[cpId];
       else state.charStates[cpId] = { pose: cpPose, back: cpPrev.back };
@@ -13712,9 +14742,9 @@ function onClick(e){
     }
     case 'char-back': {
       /* 🎭 캐릭터 뒤돌기 ↔ 앞보기 (메뉴는 열어 둔 채 버튼 라벨만 바뀌어요) */
-      var cbId = el.getAttribute('data-item'), cbIt = SHOP_MAP[cbId];
+      var cbId = el.getAttribute('data-item'), cbIt = shopItemFor(cbId);
       if (!cbIt || !charArtOfItem(cbIt)) break;
-      var cbPrev = charStateFor(cbIt);
+      var cbPrev = charStateFor(cbIt, cbId);
       var cbNext = { pose: cbPrev.pose, back: !cbPrev.back };
       if (!state.charStates || typeof state.charStates !== 'object') state.charStates = {};
       if (cbNext.pose === 'stand' && !cbNext.back) delete state.charStates[cbId];
@@ -13737,7 +14767,7 @@ function onClick(e){
     }
     case 'lamp-toggle': {
       /* 💡 조명 아이템 하나만 켜기/끄기 */
-      var lpId = el.getAttribute('data-item'), lpIt = SHOP_MAP[lpId];
+      var lpId = el.getAttribute('data-item'), lpIt = shopItemFor(lpId);
       if (!lpIt || !lampMetaFor(lpIt)) { ui.roomSelect = null; break; }
       if (!state.lampOff || typeof state.lampOff !== 'object' || Array.isArray(state.lampOff)) state.lampOff = {};
       var lpWasOff = !!state.lampOff[lpId];
@@ -13746,10 +14776,72 @@ function onClick(e){
       showToast(lpWasOff ? ('💡 ' + lpIt.name + ' 켰어요') : ('💡 ' + lpIt.name + ' 껐어요'));
       break;   /* 메뉴는 열어 둔 채 버튼 라벨만 끄기 ↔ 켜기로 바뀌어요 */
     }
-    case 'room-reset':
-      state.spacePositions[currentSpaceId()] = {};
-      if (state.roomSeat && state.roomSeat.space === currentSpaceId()) state.roomSeat = null;
+    case 'room-hold': {
+      /* ✋ v12 들기 — 가까운 사람에게 사물을 들어요 */
+      var hId = el.getAttribute('data-item');
+      var hRes = holdRoomItem(hId);
+      if (hRes.ok) {
+        saveState();
+        ui.roomSelect = { kind: hRes.kind, itemId: hId };
+        showToast('✋ ‘' + hRes.item.name + '’을(를) ' + hRes.holderName + '에게 들렸어요');
+      } else if (hRes.reason === 'nobody') {
+        ui.roomSelect = null;
+        showToast('가까이에 사람이 없어요');
+      } else if (hRes.reason === 'not') {
+        ui.roomSelect = null;
+        showToast('이건 들 수 없어요');
+      }
+      break;
+    }
+    case 'room-drop': {
+      /* 👇 v12 놓기 — 가까운 표면 위에, 없으면 발치 바닥에 */
+      var drId = el.getAttribute('data-item');
+      var drRes = dropCarriedItem(drId);
+      if (drRes.ok) {
+        saveState();
+        ui.roomSelect = { kind: roomSelectKindFor(drId), itemId: drId };
+        showToast(drRes.surface ? ('🪑 ‘' + drRes.surface + '’ 위에 내려놨어요') : '👇 바닥에 내려놨어요');
+      }
+      break;
+    }
+    case 'room-eat': {
+      /* 🍽️ v12 먹기 — 가까운 음식을 냠냠 시늉만(음식은 그대로 남아요) */
+      var eatKey = el.getAttribute('data-item') || 'seowoo';
+      var eatRes = roomEatFood(eatKey);
       ui.roomSelect = null;
+      if (eatRes.ok) {
+        var fxToken = { kind:'eat', eater:eatKey, itemId:eatRes.itemId, note:'냠냠 😋' };
+        ui.roomFx = fxToken;
+        showToast('😋 냠냠! ‘' + eatRes.item.name + '’ 냄새가 좋아요');
+        (function(tok){
+          setTimeout(function(){ if (ui.roomFx === tok) { ui.roomFx = null; render(); } }, 1500);
+        })(fxToken);
+      } else if (eatRes.reason === 'nofood') {
+        showToast('근처에 먹을 게 없어요');
+      }
+      break;
+    }
+    case 'room-remove': {
+      /* ✕ v12 치우기 — 방에서 복사본 하나를 빼요(보유 수는 유지) */
+      var rmId = el.getAttribute('data-item');
+      var rmIt = removeRoomItem(rmId);
+      ui.roomSelect = null; ui.roomFx = null;
+      if (rmIt) {
+        saveState();
+        showToast('✕ ‘' + rmIt.name + '’을(를) 방에서 치웠어요 · 상점에서 방에 놓기로 다시 놓을 수 있어요');
+      }
+      break;
+    }
+    case 'room-reset':
+      var rrSp = currentSpaceId();
+      var rrList = spacePlacedList(rrSp);
+      state.spacePositions[rrSp] = {};
+      if (state.roomSeat && state.roomSeat.space === rrSp) state.roomSeat = null;
+      rrList.forEach(function(iid){
+        if (state.carried) delete state.carried[iid];
+        if (state.surfaceOn) delete state.surfaceOn[iid];
+      });
+      ui.roomSelect = null; ui.roomFx = null;
       saveState();
       showToast('↩ 이 공간의 서우와 사물들을 제자리로 돌려놨어요');
       break;
@@ -14127,7 +15219,12 @@ function onClick(e){
           if (lr.publisher) lfIsbn.publisher = lr.publisher;
           if (lr.cover) { lfIsbn.cover = lr.cover; lfIsbn.coverSrc = 'isbn'; }
           lfIsbn.lookupKind = 'ok';
-          lfIsbn.lookupMsg = '✅ 찾았어요! ' + (lr.source === 'openlibrary' ? 'Open Library' : 'Google Books') + '에서 제목·저자·출판사' + (lr.cover ? '·표지' : '') + '를 채웠어요.' + (lr.cover ? '' : ' 표지가 없으면 표지 사진을 올려 주세요.');
+          var srcNm = lr.source === 'openlibrary' ? 'Open Library' : 'Google Books';
+          var filledNm = ['제목'];
+          if (lr.author) filledNm.push('저자');
+          if (lr.publisher) filledNm.push('출판사');
+          if (lr.cover) filledNm.push('표지');
+          lfIsbn.lookupMsg = '✅ 찾았어요! ' + srcNm + '에서 ' + filledNm.join('·') + '를 채웠어요.' + (lr.cover ? '' : (lfIsbn.cover ? ' (올린 표지는 그대로 둬요)' : ' 표지는 표지 사진을 올리거나 기본 표지로 두면 돼요.'));
         } else if (lr && lr.reason === 'invalid') {
           lfIsbn.lookupKind = 'err';
           lfIsbn.lookupMsg = 'ISBN은 10자리 또는 13자리 숫자예요 (하이픈은 자동으로 무시돼요)';
@@ -14198,7 +15295,7 @@ function onClick(e){
       ui.resetSel = null; ui.resetAllConfirm = false;
       ui.schoolKind = 'weekly'; ui.schoolSel = {}; ui.schoolMainPage = 0; ui.schoolOpen = null; ui.schoolOpenPage = 0; ui.schoolOpenZoom = 0; ui.schoolForm = null; ui.schoolConfirmDel = null;
       ui.routineEditor = { selItems: {}, selDays: {}, block: 'a' };
-      ui.roomSelect = null;
+      ui.roomSelect = null; ui.roomFx = null;
       showToast('처음 기본값으로 되돌렸어요 🌱');
       break;
 
@@ -14245,7 +15342,7 @@ function onChange(e){
     state.weekNote = t.value;
     saveState();
     showToast('📝 주간 루틴 메모를 저장했어요');
-  } else if (t.id === 'lf-photo') {
+  } else if (t.id === 'lf-photo' || t.id === 'lf-camera') {
     var lfFile = (t.files && t.files.length) ? t.files[0] : null;
     try { t.value = ''; } catch (e) {}
     if (lfFile) handleLibPhoto(lfFile);
@@ -14275,7 +15372,7 @@ function onChange(e){
   } else if (t.id === 'shf-cat') {
     if (ui.shopForm) { ui.shopForm.cat = t.value; render(); }
   } else if (t.id === 'shf-wp') {
-    if (ui.shopForm) ui.shopForm.wp = t.value;
+    if (ui.shopForm) { ui.shopForm.wp = t.value; render(); }
   }
 }
 
@@ -14590,6 +15687,14 @@ if (typeof window !== 'undefined') {
     selectedArtName: selectedArtName, itemVisualHTML: itemVisualHTML, buildRoomSVG: buildRoomSVG,
     seowooSVG: seowooSVG, satangSVG: satangSVG, seowooFaceSVG: seowooFaceSVG, migrateSubjectSplit: migrateSubjectSplit,
     roomSeatMetaFor: roomSeatMetaFor, activeRoomSeatInfo: activeRoomSeatInfo, roomSeowooView: roomSeowooView, roomArtScale: roomArtScale, ROOM_ART_SCALE: ROOM_ART_SCALE, ROOM_SEAT_META: ROOM_SEAT_META, roomFloatMenuHTML: roomFloatMenuHTML,
+    /* v12 검증 훅 — 복사본 id · 들기/놓기 · 표면 · 먹기 · 벽지 썸네일 · GData ISBN */
+    isHoldableItem: isHoldableItem, itemCanStack: itemCanStack, baseItemId: baseItemId, instNumOf: instNumOf, makeInstanceId: makeInstanceId, normalizeInstanceId: normalizeInstanceId,
+    shopItemFor: shopItemFor, ownedCountOf: ownedCountOf, allPlacedInstances: allPlacedInstances, spaceInstancesOfBase: spaceInstancesOfBase,
+    roomSurfaceMetaFor: roomSurfaceMetaFor, ROOM_SURFACE_TOPS: ROOM_SURFACE_TOPS, roomSurfaceSnap: roomSurfaceSnap, clampLoosePos: clampLoosePos,
+    holdRoomItem: holdRoomItem, dropCarriedItem: dropCarriedItem, removeRoomItem: removeRoomItem, roomEatFood: roomEatFood, roomHolderHandPos: roomHolderHandPos,
+    roomSelectKindFor: roomSelectKindFor, roomTapSelect: roomTapSelect, wallpaperThumbSVG: wallpaperThumbSVG, clampRoomFloatMenu: clampRoomFloatMenu,
+    parseGdataBooks: parseGdataBooks, parseGdataJsonp: parseGdataJsonp, fetchJsonResponse: fetchJsonResponse,
+    lampMetaFor: lampMetaFor, LAMP_ART_META: LAMP_ART_META, charStateFor: charStateFor,
     bookGoalDate: bookGoalDate, goalExpectedPct: goalExpectedPct, bookCardHTML: bookCardHTML, dotDate: dotDate,
     getDragState: function(){ return dragState; },
     weekRoutineTitles: weekRoutineTitles, applyRoutineBatch: applyRoutineBatch, editorSelectedDays: editorSelectedDays,
