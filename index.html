@@ -715,6 +715,13 @@ body{
 .sync-pill[data-status="offline"],.sync-badge[data-status="offline"]{border-color:#D9D2C6;background:#F6F1E8;color:#7C6A58}
 .sync-pill[data-status="error"],.sync-badge[data-status="error"]{border-color:#E9B5AE;background:#FDEDEA;color:#9C3F36}
 .sync-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 12px;border-radius:12px;background:#EAF3FB;border:1px dashed #A6C9E5;color:#3C6688;font-weight:800;font-size:11.5px;line-height:1.45}
+/* v13: 클라우드 저장 실패·문서 용량 경고 — 화면 맨 위에 크게 보이는 배너 */
+.sync-warn-banner{display:none;position:fixed;left:0;right:0;top:0;z-index:140;align-items:flex-start;gap:9px;padding:11px 14px;background:#C0392B;color:#fff;font-weight:900;font-size:13.5px;line-height:1.45;box-shadow:0 8px 22px rgba(120,20,10,.35)}
+.sync-warn-banner.show{display:flex}
+.sync-warn-banner .swb-msg{flex:1;min-width:0;word-break:keep-all}
+.sync-warn-banner .swb-close{flex:0 0 auto;border:0;background:rgba(255,255,255,.24);color:#fff;font-weight:900;border-radius:10px;min-width:38px;min-height:32px;padding:4px 9px;font-size:13px;cursor:pointer}
+.sync-warn-banner.warn-soft{background:#A8630D}
+.sync-size[data-over="1"]{border-color:#E9B5AE;background:#FDEDEA;color:#9C3F36}
 @media (max-width:560px){.sync-pill{padding:5px 7px;font-size:10px}.lock-btn{padding:7px 8px;font-size:12px}}
 html.child-mode .mode-switch{display:none!important}
 .mom-sub{color:var(--ink2)}
@@ -1956,6 +1963,7 @@ html:not(.is-locked) .lock-screen{display:none}
 </div>
 <div class="app" id="app"></div>
 <div id="fxRoot"></div>
+<div class="sync-warn-banner" id="syncWarnBar" role="alert" aria-live="assertive"></div>
 <div class="toast-wrap" id="toastRoot"></div>
 <script>
 'use strict';
@@ -3788,15 +3796,52 @@ var syncState = {
   dirtyLocal: false,
   pendingRemoteRender: false,
   blurBound: false,
-  mailSnapshotSeen: false
+  mailSnapshotSeen: false,
+  /* v13: 저장 실패 보호 · 문서 용량 표시 */
+  rev: 0,            /* 로컬 변경이 생길 때마다 +1 */
+  savedRev: 0,       /* 마지막으로 클라우드 저장에 성공한 rev */
+  docBytes: 0,       /* 마지막으로 올린(또는 올리려던) 클라우드 문서 크기(UTF-8 바이트) */
+  failed: false,     /* 마지막 push 실패 여부 */
+  lastFailCode: '',
+  warnText: ''
 };
+var SYNC_WARN_LIMIT = 800 * 1024; /* 1MiB 한도의 약 80% — 넘으면 미리 크게 알려요 */
 
 function syncLabel(){
   if (syncState.status === 'synced') return '☁️ 동기화됨';
   if (syncState.status === 'saving') return '🔄 저장 중…';
-  if (syncState.status === 'error') return '⚠️ 동기화 오류(이 기기 저장)';
+  if (syncState.status === 'error') return syncState.failed ? '⚠️ 클라우드 저장 실패(이 기기 저장)' : '⚠️ 동기화 오류(이 기기 저장)';
   if (syncState.status === 'connecting') return '☁️ 연결 중…';
   return '📡 오프라인(이 기기 저장)';
+}
+function syncSizeLabel(bytes){
+  var b = (typeof bytes === 'number') ? bytes : (syncState.docBytes || 0);
+  if (!b) return '';
+  if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + ' MB';
+  return Math.max(1, Math.round(b / 1024)) + ' KB';
+}
+function syncWarnBarEl(){ return (typeof document !== 'undefined') ? document.getElementById('syncWarnBar') : null; }
+function showSyncWarn(msg, kind){
+  syncState.warnText = String(msg || '');
+  var el = syncWarnBarEl();
+  if (!el) return;
+  el.className = 'sync-warn-banner show' + (kind === 'warn-soft' ? ' warn-soft' : '');
+  el.innerHTML = '<span class="swb-ico" aria-hidden="true">⚠️</span><span class="swb-msg">' + esc(syncState.warnText) + '</span><button type="button" class="swb-close" data-act="sync-warn-close" aria-label="경고 닫기">✕</button>';
+  el.setAttribute('role', 'alert');
+}
+function hideSyncWarn(){
+  syncState.warnText = '';
+  var el = syncWarnBarEl();
+  if (!el) return;
+  el.className = 'sync-warn-banner';
+  el.innerHTML = '';
+}
+function payloadByteSize(obj){
+  try {
+    var s = JSON.stringify(obj);
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+    return s.length;
+  } catch (e) { return 0; }
 }
 function syncHeadline(){
   if (syncState.status === 'synced' || syncState.status === 'saving') return '☁️ 실시간 기기 동기화 연결됨';
@@ -3808,10 +3853,12 @@ function syncHeadline(){
   return '📡 오프라인 — 이 기기에 저장 중';
 }
 function syncTitle(){
-  if (syncState.status === 'synced') return '폰과 태블릿이 실시간으로 같은 내용을 함께 저장해요';
-  if (syncState.status === 'saving') return '변경 내용을 클라우드에 저장하고 있어요';
+  var sizeTxt = syncState.docBytes ? (' · 클라우드 문서 ' + syncSizeLabel()) : '';
+  if (syncState.status === 'synced') return '폰과 태블릿이 실시간으로 같은 내용을 함께 저장해요' + sizeTxt;
+  if (syncState.status === 'saving') return '변경 내용을 클라우드에 저장하고 있어요' + sizeTxt;
   if (syncState.status === 'connecting') return '실시간 기기 동기화에 연결하는 중이에요';
   if (syncState.status === 'error') {
+    if (syncState.failed) return '☁️ 클라우드 저장에 실패했어요 (' + (syncState.lastFailCode || 'error') + '). 변경 내용은 이 기기에 안전하게 저장돼 있지만, 다른 기기 동기화 전에 확인해 주세요.';
     return syncState.detail === 'permission-denied'
       ? 'Firestore 보안 규칙에서 읽기/쓰기가 막혀 있어요. 변경 내용은 이 기기에 안전하게 저장돼요.'
       : '동기화 설정을 확인해 주세요. 변경 내용은 이 기기에 안전하게 저장돼요.';
@@ -3831,41 +3878,95 @@ function refreshSyncBadges(){
   }
   var heads = document.querySelectorAll('[data-sync-role="headline"]');
   for (var j = 0; j < heads.length; j++) heads[j].textContent = syncHeadline();
+  var sizes = document.querySelectorAll('[data-sync-role="size"]');
+  for (var k = 0; k < sizes.length; k++) {
+    sizes[k].textContent = syncState.docBytes ? ('📦 문서 ' + syncSizeLabel()) : '';
+    sizes[k].setAttribute('data-over', (syncState.docBytes > SYNC_WARN_LIMIT) ? '1' : '0');
+    sizes[k].setAttribute('title', syncState.docBytes ? ('클라우드에 올리는 문서 크기예요. Firestore 한도는 1,024 KB예요.') : '');
+  }
 }
 function setSyncStatus(status, detail){
   syncState.status = status;
   if (typeof detail === 'string') syncState.detail = detail;
   refreshSyncBadges();
 }
+/* v13: 클라우드에 올릴 상태 — bookcover 문서로 이미 옮긴 표지(data:image)는 메인 문서에서 뺌 */
 function cleanStateForCloud(st){
-  try { return JSON.parse(JSON.stringify(st)); } catch (e) { return st; }
+  var out;
+  try { out = JSON.parse(JSON.stringify(st)); } catch (e) { return st; }
+  try { cleanLibraryCoversForCloud(out); } catch (e2) {}
+  return out;
+}
+function cleanLibraryCoversForCloud(out){
+  if (!out || typeof out !== 'object') return;
+  ['seowooLibrary', 'momLibrary'].forEach(function(k){
+    var arr = out[k];
+    if (!Array.isArray(arr)) return;
+    arr.forEach(function(b){
+      if (!b || typeof b !== 'object') return;
+      if (isDataImageCover(b.cover)) {
+        var up = (typeof bookCoverState !== 'undefined' && bookCoverState.uploaded) ? bookCoverState.uploaded[b.id] : '';
+        if (up && up === b.cover) { b.cover = ''; b.coverRef = true; } /* bookcover 문서에 올라간 표지만 메인에서 뺌 */
+      }
+    });
+  });
 }
 function cloudErrorCode(err){
   if (!err) return '';
   return String(err.code || err.message || err);
 }
-function handleCloudError(err){
+function isTransientCloudCode(code){
+  return /unavailable|offline|network|deadline-exceeded|disconnected/i.test(String(code || ''));
+}
+function handleCloudError(err, opts){
   var code = cloudErrorCode(err);
+  syncState.lastFailCode = code;
   if (/permission-denied/i.test(code)) setSyncStatus('error', 'permission-denied');
-  else if (/unavailable|offline|network|deadline-exceeded|disconnected/i.test(code)) setSyncStatus('offline', code);
+  else if (isTransientCloudCode(code)) setSyncStatus('offline', code);
   else setSyncStatus('error', code);
   try { console.warn('[seowoo-sync] 동기화 상태:', code); } catch (e) {}
+  if (!isTransientCloudCode(code)) {
+    syncState.failed = true;
+    var shortCode = code.split(':')[0].slice(0, 48);
+    var sizeNote = /invalid-argument|too large|exceed|maximum size|1 mib|1048576|size/i.test(code) ? ' · 문서 용량 초과' : '';
+    var msg = '☁️ 클라우드 저장에 실패했어요 (' + shortCode + sizeNote + '). 새로고침이나 다른 기기 동기화 전에 확인해 주세요!';
+    showSyncWarn(msg + ' · 이 기기의 변경 내용은 그대로 보관 중이에요.', 'error');
+    if (!opts || !opts.silentToast) { try { showToast(msg); } catch (e2) {} }
+  }
+  refreshSyncBadges();
 }
 function pushStateToCloud(){
-  if (isApplyingRemote || !syncState.docRef) return;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) { syncState.dirtyLocal = true; setSyncStatus('offline'); return; }
+  if (isApplyingRemote || !syncState.docRef) return Promise.resolve(false);
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { syncState.dirtyLocal = true; setSyncStatus('offline'); return Promise.resolve(false); }
+  var sentRev = syncState.rev;
   var payload = { state: cleanStateForCloud(state), updatedAt: Date.now(), clientId: SYNC_CLIENT_ID };
+  var bytes = payloadByteSize(payload);
+  syncState.docBytes = bytes;
   var p = null;
-  try { p = syncState.docRef.set(payload); } catch (e) { handleCloudError(e); return; }
+  try { p = syncState.docRef.set(payload); } catch (e) { syncState.dirtyLocal = true; handleCloudError(e); return Promise.resolve(false); }
   if (p && typeof p.then === 'function') {
-    p.then(function(){
-      syncState.dirtyLocal = false;
-      if (!syncState.writeTimer && syncState.status === 'saving') setSyncStatus('synced');
-    }, function(err){ handleCloudError(err); });
+    return p.then(function(){
+      syncState.savedRev = sentRev;
+      if (syncState.rev === sentRev) syncState.dirtyLocal = false; /* 그 사이 새 로컬 변경이 있으면 dirty 유지 */
+      syncState.failed = false; syncState.lastFailCode = '';
+      hideSyncWarn();
+      if (!syncState.writeTimer && syncState.status !== 'offline') setSyncStatus('synced');
+      if (bytes > SYNC_WARN_LIMIT) {
+        showSyncWarn('클라우드 문서가 ' + syncSizeLabel(bytes) + '로 커졌어요 (Firestore 한도 1,024 KB). 앞으로 저장이 실패할 수 있어요.', 'warn-soft');
+      }
+      refreshSyncBadges();
+      return true;
+    }, function(err){
+      if (syncState.rev === sentRev) syncState.dirtyLocal = true; /* 실패한 변경은 절대 풀지 않아요 */
+      handleCloudError(err);
+      return false;
+    });
   }
+  return Promise.resolve(false);
 }
 function scheduleCloudSave(){
   if (isApplyingRemote) return;
+  syncState.rev++;
   if (!syncState.docRef) { syncState.dirtyLocal = true; return; } /* 아직 Firestore 연결 전 — 연결되면 onSnapshot에서 처리 */
   if (syncState.writeTimer) clearTimeout(syncState.writeTimer);
   syncState.dirtyLocal = true;
@@ -3922,6 +4023,8 @@ function applyRemoteState(remoteState){
     isApplyingRemote = false;
   }
   safeRenderForRemote();
+  /* v13: 예전 저장본의 data:image 표지는 bookcover 문서로 옮기는 자동 마이그레이션을 시작해요 */
+  try { setTimeout(function(){ if (typeof migrateLibraryCoversToCloud === 'function') migrateLibraryCoversToCloud(); }, 0); } catch (e0) {}
   /* 다른 쪽에서 새로 보낸 편지가 실시간으로 들어오면 가벼운 토스트 + 우체통 배지 갱신 (입력 중 폼은 건드리지 않아요) */
   var arrived = [];
   if (syncState.mailSnapshotSeen) {
@@ -3952,7 +4055,11 @@ function onCloudSnapshot(snap){
       return;
     }
     if (syncState.writeTimer) return; /* 내 로컬 변경이 업로드 대기 중이면 그 변경을 우선 */
-    if (syncState.dirtyLocal) { setSyncStatus('saving'); pushStateToCloud(); return; } /* 연결 전/오프라인 중 쌓인 로컬 변경 우선 */
+    if (syncState.dirtyLocal) {
+      /* v13: 실패한 로컬 변경은 원격 스냅샷으로 덮어쓰지 않아요. 용량 초과 같은 반복 실패는 재시도 루프를 돌지 않음 */
+      if (syncState.failed && !isTransientCloudCode(syncState.lastFailCode)) { setSyncStatus('error', syncState.lastFailCode || 'error'); return; }
+      setSyncStatus('saving'); pushStateToCloud(); return;
+    } /* 연결 전/오프라인 중 쌓인 로컬 변경 우선 */
     if (!data.state) { setSyncStatus('synced'); return; }
     applyRemoteState(data.state);
     setSyncStatus('synced');
@@ -3991,6 +4098,8 @@ function initFirebaseSync(){
       attachCloudListener();
       attachGiftImageListener(); /* 🎁 쿠폰 이미지 문서(giftimg-*) 실시간 목록 */
       attachSchoolImageListener(); /* 🏫 학교 일정표 이미지 문서(schoolimg-*) 실시간 목록 */
+      attachBookCoverListener(); /* 📚 책 표지 이미지 문서(bookcover-*) 실시간 목록 */
+      setTimeout(function(){ try { migrateLibraryCoversToCloud(); } catch (e) {} }, 0); /* v13: 기존 표지 분리 자동 이전 */
     } catch (e) {
       handleCloudError(e);
     }
@@ -4006,6 +4115,9 @@ function initFirebaseSync(){
       else flushPendingGiftImages();
       if (!schoolImgState.unsub) attachSchoolImageListener();
       else flushPendingSchoolImages();
+      if (!bookCoverState.unsub) attachBookCoverListener();
+      else flushPendingBookCovers();
+      try { migrateLibraryCoversToCloud(); } catch (e3) {}
     });
   }
   /* 권한/네트워크 오류로 리스너가 끊겼으면 15초마다 조용히 다시 연결 (규칙을 고치면 새로고침 없이도 복구) */
@@ -4014,6 +4126,8 @@ function initFirebaseSync(){
       if (!syncState.docRef && typeof navigator !== 'undefined' && navigator.onLine !== false) attachCloudListener();
       if (!giftImgState.unsub && typeof navigator !== 'undefined' && navigator.onLine !== false) attachGiftImageListener();
       if (!schoolImgState.unsub && typeof navigator !== 'undefined' && navigator.onLine !== false) attachSchoolImageListener();
+      if (!bookCoverState.unsub && typeof navigator !== 'undefined' && navigator.onLine !== false) { attachBookCoverListener(); }
+      else if (bookCoverState.unsub && typeof navigator !== 'undefined' && navigator.onLine !== false) flushPendingBookCovers();
     }, 15000);
   }
 }
@@ -9737,6 +9851,231 @@ function libItem(kind, id){
   var arr = kind === 'mom' ? (state.momLibrary || []) : (state.seowooLibrary || []);
   return findIn(arr, id);
 }
+/* ---------- v13: 📚 책 표지 이미지 분리 저장 (planners/bookcover-<bookId>) ----------
+   - base64 data URL 표지는 메인 문서(planners/seowoo-main, Firestore 1MiB 한도)를 너무 크게 부풀리므로
+     planners/bookcover-<bookId> 문서({ bookId, kind:'seowoo'|'mom', dataUrl, updatedAt })에 따로 저장해요.
+   - 외부 https 표지는 용량이 작으니 book.cover에 그대로 둬요.
+   - 화면은 bookCoverSrc(book) = https > bookCoverCache[book.id] > book.cover(아직 이전 전 data URL) 순으로 보여 줘요.
+   - 메인 문서에는 표지를 뺀 자리에 coverRef:true만 남기고, bookcover 문서에 아직 올라가지 않은 data URL은
+     cleanStateForCloud가 건드리지 않아요(유실 방지).
+   - 앱을 열었을 때 기존 data:image 표지가 있으면 migrateLibraryCoversToCloud()가 자동으로 옮겨요. */
+var BOOK_COVER_PREFIX = 'bookcover-';
+var BOOK_COVER_CACHE_PREFIX = 'seowoo-bookcover-';
+var bookCoverCache = {};
+var bookCoverState = { map: bookCoverCache, pending: {}, uploaded: {}, unsub: null, migrating: false };
+function isDataImageCover(c){ return typeof c === 'string' && /^data:image\//i.test(c); }
+function isHttpCover(c){ return typeof c === 'string' && /^https?:\/\//i.test(c); }
+function bookCoverSrc(book){
+  if (!book) return '';
+  if (isHttpCover(book.cover)) return book.cover;
+  if (book.id && bookCoverCache[book.id]) return bookCoverCache[book.id];
+  if (isDataImageCover(book.cover)) return book.cover;
+  return '';
+}
+function loadBookCoverCache(){
+  try {
+    if (typeof localStorage === 'undefined') return;
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(BOOK_COVER_CACHE_PREFIX) === 0) {
+        var v = localStorage.getItem(k);
+        if (isDataImageCover(v)) bookCoverCache[k.slice(BOOK_COVER_CACHE_PREFIX.length)] = v;
+      }
+    }
+  } catch (e) {}
+}
+function cacheBookCover(bookId, dataUrl){
+  try {
+    if (typeof localStorage === 'undefined' || !bookId) return;
+    var k = BOOK_COVER_CACHE_PREFIX + bookId;
+    if (dataUrl) localStorage.setItem(k, dataUrl); else localStorage.removeItem(k);
+  } catch (e) { /* 용량 초과 등은 조용히 무시 — 메모리 캐시·Firestore로 계속 표시 */ }
+}
+function bookCoverDocRef(bookId){
+  try {
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return null;
+    return firebase.firestore().collection(SYNC_COLLECTION).doc(BOOK_COVER_PREFIX + bookId);
+  } catch (e) { return null; }
+}
+function libFindAny(id){
+  var a = findIn(state.seowooLibrary || [], id);
+  if (a) return { kind: 'seowoo', book: a };
+  var b = findIn(state.momLibrary || [], id);
+  if (b) return { kind: 'mom', book: b };
+  return null;
+}
+/* 표지 data URL을 bookcover 문서에 저장 — Promise<boolean> (성공 여부) */
+function bookCoverPut(kind, bookId, dataUrl){
+  if (!bookId || !isDataImageCover(dataUrl)) return Promise.resolve(false);
+  bookCoverCache[bookId] = dataUrl;
+  if (bookCoverState.uploaded[bookId] === dataUrl) { delete bookCoverState.pending[bookId]; return Promise.resolve(true); }
+  bookCoverState.pending[bookId] = dataUrl;
+  var ref = bookCoverDocRef(bookId);
+  if (!ref) return Promise.resolve(false);
+  try {
+    var p = ref.set({ bookId: bookId, kind: kind === 'mom' ? 'mom' : 'seowoo', dataUrl: dataUrl, updatedAt: Date.now() });
+    if (p && typeof p.then === 'function') {
+      return p.then(function(){
+        bookCoverState.uploaded[bookId] = dataUrl;
+        if (bookCoverState.pending[bookId] === dataUrl) delete bookCoverState.pending[bookId];
+        return true;
+      }, function(err){
+        try { console.warn('[seowoo-cover] 책 표지 저장 실패:', cloudErrorCode(err)); } catch (e) {}
+        return false;
+      });
+    }
+    bookCoverState.uploaded[bookId] = dataUrl;
+    delete bookCoverState.pending[bookId];
+    return Promise.resolve(true);
+  } catch (e) {
+    try { console.warn('[seowoo-cover] 책 표지 저장 오류:', cloudErrorCode(e)); } catch (e2) {}
+    return Promise.resolve(false);
+  }
+}
+function bookCoverRemove(bookId){
+  if (!bookId) return;
+  delete bookCoverCache[bookId];
+  delete bookCoverState.pending[bookId];
+  delete bookCoverState.uploaded[bookId];
+  cacheBookCover(bookId, '');
+  var ref = bookCoverDocRef(bookId);
+  if (!ref) return;
+  try {
+    var p = ref.delete();
+    if (p && typeof p.then === 'function') p.then(null, function(err){
+      try { console.warn('[seowoo-cover] 책 표지 삭제 실패:', cloudErrorCode(err)); } catch (e) {}
+    });
+  } catch (e) {}
+}
+function flushPendingBookCovers(){
+  var ids = Object.keys(bookCoverState.pending);
+  for (var i = 0; i < ids.length; i++) {
+    var id = ids[i], url = bookCoverState.pending[id];
+    var hit = libFindAny(id);
+    if (url && hit) bookCoverPut(hit.kind, id, url);
+    else delete bookCoverState.pending[id];
+  }
+}
+function attachBookCoverListener(){
+  if (typeof window === 'undefined' || !window.firebase || typeof firebase.initializeApp !== 'function' || !firebase.firestore) return false;
+  if (bookCoverState.unsub) { try { bookCoverState.unsub(); } catch (e0) {} bookCoverState.unsub = null; }
+  try {
+    var db = firebase.firestore();
+    bookCoverState.unsub = db.collection(SYNC_COLLECTION).onSnapshot(function(snap){
+      var map = {};
+      snap.forEach(function(doc){
+        var id = doc.id || '';
+        if (id.indexOf(BOOK_COVER_PREFIX) !== 0) return; /* seowoo-main·giftimg·schoolimg 등 다른 문서는 무시 */
+        var d = doc.data() || {};
+        var bid = String(d.bookId || id.slice(BOOK_COVER_PREFIX.length));
+        if (!isDataImageCover(d.dataUrl)) return;
+        map[bid] = d.dataUrl;
+        if (!bookCoverState.pending[bid] || bookCoverState.pending[bid] === d.dataUrl) bookCoverState.uploaded[bid] = d.dataUrl;
+      });
+      Object.keys(bookCoverState.pending).forEach(function(bid){
+        var pu = bookCoverState.pending[bid];
+        if (pu && isDataImageCover(pu)) map[bid] = pu; /* 아직 안 올라간 최신 표지는 로컬 값 우선 */
+      });
+      var prev = bookCoverCache;
+      var changed = Object.keys(map).length !== Object.keys(prev).length;
+      if (!changed) { for (var k in map) { if (map[k] !== prev[k]) { changed = true; break; } } }
+      if (changed) {
+        Object.keys(prev).forEach(function(bid){ if (!map[bid]) { delete bookCoverCache[bid]; cacheBookCover(bid, ''); } });
+        Object.keys(map).forEach(function(bid){
+          if (prev[bid] !== map[bid]) {
+            bookCoverCache[bid] = map[bid];
+            if (!bookCoverState.pending[bid]) cacheBookCover(bid, map[bid]);
+          }
+        });
+        var libOn = (typeof ui !== 'undefined') && ((ui.mode === 'kid' && ui.kidTab === 'library') || (ui.mode === 'mom' && ui.momTab === 'library') || !!ui.libForm);
+        if (libOn && !isUserTyping()) { try { safeRenderForRemote(); } catch (e) {} }
+      }
+    }, function(err){
+      try { console.warn('[seowoo-cover] 책 표지 목록 오류:', cloudErrorCode(err)); } catch (e) {}
+    });
+    flushPendingBookCovers();
+    return true;
+  } catch (e) {
+    try { console.warn('[seowoo-cover] 책 표지 목록 연결 실패:', cloudErrorCode(e)); } catch (e2) {}
+    return false;
+  }
+}
+function libraryCoverMigrationJobs(){
+  var jobs = [];
+  ['mom', 'seowoo'].forEach(function(kind){
+    var arr = kind === 'mom' ? (state.momLibrary || []) : (state.seowooLibrary || []);
+    arr.forEach(function(b){
+      if (b && b.id && isDataImageCover(b.cover)) jobs.push({ kind: kind, book: b, dataUrl: b.cover });
+    });
+  });
+  return jobs;
+}
+/* v13 자동 마이그레이션: 기존 seowoo-main의 data:image 표지를 bookcover-<id>로 올리고,
+   모두(성공한 만큼) 끝난 뒤에야 가벼워진 seowoo-main을 다시 올려요. */
+function migrateLibraryCoversToCloud(){
+  if (bookCoverState.migrating) return Promise.resolve(null);
+  var jobs = libraryCoverMigrationJobs();
+  if (!jobs.length) return Promise.resolve(null);
+  if (bookCoverDocRef('probe') === null) return Promise.resolve(null); /* Firestore SDK 없음 — 로컬 표지 그대로 유지 */
+  bookCoverState.migrating = true;
+  jobs.forEach(function(j){ bookCoverCache[j.book.id] = j.dataUrl; }); /* 화면은 바로 표시 */
+  var waits = jobs.map(function(j){
+    if (bookCoverState.uploaded[j.book.id] === j.dataUrl) return Promise.resolve({ j: j, ok: true });
+    return bookCoverPut(j.kind, j.book.id, j.dataUrl).then(function(ok){ return { j: j, ok: ok }; });
+  });
+  return Promise.all(waits).then(function(results){
+    var okCount = 0, failCount = 0, stripped = 0;
+    results.forEach(function(r){
+      if (r.ok) {
+        okCount++;
+        if (r.j.book.cover === r.j.dataUrl) { r.j.book.cover = ''; r.j.book.coverRef = true; stripped++; }
+      } else failCount++;
+    });
+    if (stripped > 0) {
+      saveState(); /* 가벼워진 seowoo-main 업로드 + localStorage 저장 → 그다음 로컬 캐시에 표지 보관 */
+      results.forEach(function(r){ if (r.ok) cacheBookCover(r.j.book.id, r.j.dataUrl); });
+    }
+    bookCoverState.migrating = false;
+    if (failCount > 0) {
+      try { showSyncWarn('책 표지 ' + failCount + '권을 따로 저장하지 못했어요. 표지는 메인 문서에 그대로 남겨 두었어요.', 'warn-soft'); } catch (eW) {}
+    }
+    if (stripped > 0) {
+      try { showToast('📦 책 표지 ' + stripped + '권을 따로 보관했어요 · 클라우드 문서가 가벼워졌어요'); } catch (eT) {}
+      try { render(); } catch (eR) {}
+    }
+    return { ok: okCount, fail: failCount, stripped: stripped };
+  }, function(){
+    bookCoverState.migrating = false;
+    return { ok: 0, fail: jobs.length, stripped: 0 };
+  });
+}
+/* 책 표지 필드 정리 — 새 표지가 data URL이면 bookcover 문서로 옮기고 메인에서는 뺌.
+   표지를 지우거나 외부 https 표지로 바꿤 때는 예전 bookcover 문서를 정리해요. */
+function syncLibraryBookCover(kind, book, hadStored){
+  if (!book || !book.id) return;
+  var c = book.cover;
+  if (isDataImageCover(c)) {
+    delete book.coverRef;
+    if (bookCoverState.uploaded[book.id] === c) {
+      bookCoverCache[book.id] = c; cacheBookCover(book.id, c);
+      book.cover = ''; book.coverRef = true;
+      return;
+    }
+    bookCoverPut(kind, book.id, c).then(function(ok){
+      if (!ok || book.cover !== c) return;
+      if (bookCoverState.uploaded[book.id] !== c) return;
+      bookCoverCache[book.id] = c; cacheBookCover(book.id, c);
+      book.cover = ''; book.coverRef = true;
+      try { saveState(); } catch (e) {}
+      try { render(); } catch (e2) {}
+    });
+  } else {
+    delete book.coverRef;
+    if (hadStored && !isHttpCover(c)) bookCoverRemove(book.id);
+    else if (hadStored && isHttpCover(c) && bookCoverCache[book.id]) bookCoverRemove(book.id);
+  }
+}
+
 function normalizeLibCover(c){
   if (typeof c !== 'string') return '';
   c = c.trim();
@@ -9767,6 +10106,8 @@ function normalizeLibrary(arr, kind){
       coverSrc: cover ? ((x.coverSrc === 'isbn' || x.coverSrc === 'photo') ? x.coverSrc : '') : '',
       createdAt: Number(x.createdAt) || 0
     };
+    /* v13: 표지가 bookcover 문서에 분리 저장된 책 표시(예전 v12 기기도 이 필드는 모르지만 무시하고 지나감) */
+    if (x.coverRef) o.coverRef = true;
     if (kind === 'mom') {
       o.status = LIB_STATUS[x.status] ? x.status : 'toRead';
       o.addedDate = /^\d{4}-\d{2}-\d{2}$/.test(x.addedDate || '') ? x.addedDate : dateKey();
@@ -9812,6 +10153,8 @@ function createLibraryBook(kind, d){
   }
   o.createdAt = Date.now();
   arr.unshift(o);
+  /* v13: 표지 사진(data URL)은 bookcover-<id> 문서로 분리 저장 */
+  syncLibraryBookCover(kind, o, false);
   return o;
 }
 
@@ -9820,6 +10163,7 @@ function updateLibraryBook(kind, id, d){
   if (!b) return null;
   var f = libBaseFields(d);
   if (!f) return null;
+  var hadStored = !!bookCoverCache[b.id] || !!bookCoverState.uploaded[b.id];
   Object.keys(f).forEach(function(k){ b[k] = f[k]; });
   if (kind === 'mom') {
     if (d && LIB_STATUS[d.status]) b.status = d.status;
@@ -9828,13 +10172,18 @@ function updateLibraryBook(kind, id, d){
     if (d && (d.owned === 'borrowed' || d.owned === 'owned')) b.owned = d.owned;
     if (d && parseYMD(d.readDate)) b.readDate = d.readDate;
   }
+  syncLibraryBookCover(kind, b, hadStored);
   return b;
 }
 
 function deleteLibraryBook(kind, id){
   var arr = libArr(kind);
   for (var i = 0; i < arr.length; i++) {
-    if (arr[i] && arr[i].id === id) { var rm = arr[i]; arr.splice(i, 1); return rm; }
+    if (arr[i] && arr[i].id === id) {
+      var rm = arr[i]; arr.splice(i, 1);
+      bookCoverRemove(rm.id); /* v13: 분리 저장한 표지도 함께 삭제 */
+      return rm;
+    }
   }
   return null;
 }
@@ -9851,7 +10200,7 @@ function moveToSeowoo(id){
   if (!target) {
     target = createLibraryBook('seowoo', {
       title: m.title, author: m.author, publisher: m.publisher, isbn: m.isbn,
-      category: m.category, cover: m.cover, coverSrc: m.coverSrc,
+      category: m.category, cover: bookCoverSrc(m) || m.cover, coverSrc: m.coverSrc,
       readDate: dateKey(), owned: 'owned'
     });
   }
@@ -10379,7 +10728,8 @@ function defaultBookCoverSVG(book, opt){
 function libCoverHTML(book, opt){
   opt = opt || {};
   var svg = defaultBookCoverSVG(book, opt);
-  var img = (book && book.cover) ? '<img class="lib-cover-img" src="' + esc(book.cover) + '" alt="" loading="lazy">' : '';
+  var src = bookCoverSrc(book); /* v13: https → bookcover 캐시 → 아직 이전 전 data URL */
+  var img = src ? '<img class="lib-cover-img" src="' + esc(src) + '" alt="" loading="lazy">' : '';
   return '<span class="lib-cover' + (opt.cls ? ' ' + opt.cls : '') + '">' + svg + img + (opt.badge || '') + '</span>';
 }
 
@@ -10489,6 +10839,66 @@ function parseGdataJsonp(text){
   try { return JSON.parse(s.slice(a + 1, b)); } catch (e) { return null; }
 }
 /* Google Books GData 피드 파서 — 국내 책의 제목·저자·출판사·날짜가 들어 있어요(표지 썸네일은 없음) */
+/* GData 필드가 배열·단일 객체·문자열 어느 형태여도 안전하게 글자 목록으로 */
+function gdataTextList(v){
+  if (v == null) return [];
+  if (typeof v === 'string') return v.trim() ? [v.trim()] : [];
+  if (Array.isArray(v)) {
+    var out = [];
+    v.forEach(function(x){ out = out.concat(gdataTextList(x)); });
+    return out;
+  }
+  if (typeof v === 'object') {
+    if (v.$t !== undefined && v.$t !== null) return [String(v.$t)];
+    if (v.value !== undefined && v.value !== null) return [String(v.value)];
+  }
+  return [];
+}
+/* v13: GData link[] 중 books/2008/thumbnail → https URL(zoom=1로 올림) */
+function gdataEntryCover(ent){
+  var links = Array.isArray(ent && ent.link) ? ent.link : ((ent && ent.link) ? [ent.link] : []);
+  var href = '';
+  for (var i = 0; i < links.length; i++) {
+    var l = links[i];
+    if (l && l.href && /^http:\/\/schemas\.google\.com\/books\/2008\/thumbnail$/i.test(String(l.rel || ''))) { href = String(l.href); break; }
+  }
+  if (!href) return '';
+  href = httpsUrl(href);
+  if (/[?&]zoom=5(&|$)/.test(href)) href = href.replace(/([?&]zoom=)5(?=&|$)/, function(m, a){ return a + '1'; });
+  return href;
+}
+function gdataVolumeId(ent){
+  var id = '';
+  try { id = String((ent && ent.id && (ent.id.$t !== undefined ? ent.id.$t : ent.id)) || ''); } catch (e) { id = ''; }
+  var m = /\/volumes\/([A-Za-z0-9_-]+)\/?$/.exec(id);
+  return m ? m[1] : '';
+}
+/* 썸네일 link가 없는 책은 volume ID로 표지 후보 URL을 만들어 Image 로드해 봐요 */
+function gdataCoverCandidate(ent){
+  var vid = gdataVolumeId(ent);
+  if (!vid) return '';
+  return 'https://books.google.com/books/content?id=' + encodeURIComponent(vid) + '&printsec=frontcover&img=1&zoom=1&source=gbs_gdata';
+}
+/* 구글 "image not available" 플레이스홀더 PNG는 128×170, 실제 표지는 128×183~189 JPEG로 와요 */
+function isGoogleNoCoverSize(w, h){
+  return Number(w) === 128 && Number(h) === 170;
+}
+function probeBookCoverUrl(url){
+  return new Promise(function(resolve){
+    if (!url || typeof Image === 'undefined') { resolve(false); return; }
+    var img = new Image();
+    var done = false;
+    var finish = function(ok){ if (done) return; done = true; resolve(ok); };
+    var timer = setTimeout(function(){ finish(false); }, 8000);
+    img.onload = function(){
+      clearTimeout(timer);
+      var w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+      finish(w >= 100 && h >= 100 && !isGoogleNoCoverSize(w, h));
+    };
+    img.onerror = function(){ clearTimeout(timer); finish(false); };
+    img.src = url;
+  });
+}
 function parseGdataBooks(data, isbn){
   if (typeof data === 'string') data = parseGdataJsonp(data);
   var feed = data && data.feed ? data.feed : data;
@@ -10502,9 +10912,9 @@ function parseGdataBooks(data, isbn){
     var t = e.title && (e.title.$t !== undefined ? e.title.$t : e.title);
     if (!t) return;
     if (!first) first = e;
-    var ids = Array.isArray(e['dc$identifier']) ? e['dc$identifier'] : [];
-    ids.forEach(function(x){
-      var v = cleanIsbn(x && x.$t).replace(/^ISBN:?/i, '');
+    var ids = gdataTextList(e['dc$identifier']);
+    ids.forEach(function(raw){
+      var v = cleanIsbn(String(raw || '')).replace(/^ISBN:?/i, '');
       if (!pick && want && v && v === want) pick = e;
     });
   });
@@ -10512,19 +10922,19 @@ function parseGdataBooks(data, isbn){
   if (!ent) return null;
   var title = ent.title && (ent.title.$t !== undefined ? ent.title.$t : ent.title);
   if (!title) return null;
-  var creators = Array.isArray(ent['dc$creator']) ? ent['dc$creator'] : [];
-  var authors = creators.map(function(c){ return c && c.$t; }).filter(Boolean).join(', ');
-  var pubs = Array.isArray(ent['dc$publisher']) ? ent['dc$publisher'] : [];
-  var publisher = pubs.map(function(c){ return c && c.$t; }).filter(Boolean).join(', ');
-  var dates = Array.isArray(ent['dc$date']) ? ent['dc$date'] : [];
-  var date = '';
-  for (var i = 0; i < dates.length; i++) if (dates[i] && dates[i].$t) { date = String(dates[i].$t); break; }
+  var authors = gdataTextList(ent['dc$creator']).join(', ');
+  var publisher = gdataTextList(ent['dc$publisher']).join(', ');
+  var dates = gdataTextList(ent['dc$date']);
+  var date = dates.length ? String(dates[0]) : '';
+  var cover = gdataEntryCover(ent);
+  var candidate = gdataCoverCandidate(ent);
   return {
     title: String(title).trim(),
     author: authors,
     publisher: publisher,
     date: date,
-    cover: '',
+    cover: cover,
+    coverCandidate: cover ? '' : candidate,
     source: 'google'
   };
 }
@@ -10554,7 +10964,26 @@ function lookupIsbn(raw){
       reachable = true;
       if (r.ok) {
         var gd = parseGdataBooks(r.text, isbn);
-        if (gd) return done(gd);
+        if (gd) {
+          if (gd.cover) return done(gd);
+          /* v13: 썸네일이 없으면 volume ID 표지 후보를 실제로 로드해 보고(플레이스홀더 거름)
+             그래도 없으면 Open Library에서 표지·빠진 정보만 보완해요 */
+          return probeBookCoverUrl(gd.coverCandidate || '').then(function(ok){
+            if (ok && gd.coverCandidate) { gd.cover = gd.coverCandidate; return done(gd); }
+            return fetchJsonResponse(oUrl, 7000).then(function(r2){
+              reachable = true;
+              if (r2.ok && r2.data) {
+                var o2 = parseOpenLibrary(r2.data, isbn);
+                if (o2) {
+                  if (o2.cover) gd.cover = o2.cover;
+                  if (!gd.publisher && o2.publisher) gd.publisher = o2.publisher;
+                  if (!gd.author && o2.author) gd.author = o2.author;
+                }
+              }
+              return done(gd);
+            }, function(){ return done(gd); });
+          });
+        }
       }
       return null;
     }, function(){ return null; }).then(function(res2){
@@ -10691,7 +11120,7 @@ function openLibForm(kind, id){
     title: b ? b.title : '',
     author: b ? (b.author || '') : '',
     publisher: b ? (b.publisher || '') : '',
-    cover: b ? (b.cover || '') : '',
+    cover: b ? (bookCoverSrc(b) || '') : '',
     coverSrc: b ? (b.coverSrc || '') : '',
     category: b ? b.category : (kind === 'mom' ? 'etc' : 'story'),
     readDate: (b && b.readDate) ? b.readDate : dateKey(),
@@ -11497,8 +11926,7 @@ function kidMission100HTML(){
     '<div class="k100-chips"><span class="k100-chip">찍은 칸 <b>' + stt.done + '</b>/' + stt.total + '</span>' +
       (stt.pending ? '<span class="k100-chip ready">⏳ 확인 대기 <b>' + stt.pending + '</b>칸</span>' : '') +
       '<span class="k100-chip">✅ 확인 완료 <b>' + stt.confirmed + '</b>칸</span>' + (stt.ready ? '<span class="k100-chip ready">🎉 지급 대기 <b>' + stt.ready + '</b>개</span>' : '') +
-      '<span class="k100-chip gold">지급 완료 <b>' + fmtWon(stt.earned) + '</b>원</span><span class="k100-chip">미션 <b>' + stt.kinds + '</b>가지</span></div></div>' +
-    '<button type="button" class="k100-link" data-act="kidtab" data-tab="money">💰 용돈기입장 보기 →</button></div>';
+      '<span class="k100-chip gold">지급 완료 <b>' + fmtWon(stt.earned) + '</b>원</span><span class="k100-chip">미션 <b>' + stt.kinds + '</b>가지</span></div></div></div>';
   h += '<div class="k100-list">';
   mm.kinds.forEach(function(k){
     var dn = m100SeqCount(k);
@@ -11547,8 +11975,7 @@ function kidMoneyHTML(){
   var h = '<div class="money-wrap-k">';
   h += '<div class="money-hero"><div class="money-hero-ico">💰</div><div class="money-hero-body"><div class="money-hero-title">서우의 용돈기입장</div>' +
     '<div class="money-hero-sub">날짜 · 내용 · 수입 · 지출을 쓰면 <b>남은 돈</b>이 저절로 계산돼요. 엄마가 100원 미션을 확인해 [미션 완료]를 누르면 여기에도 들어와요!</div>' +
-    '<div class="k100-chips"><span class="k100-chip">수입 <b>' + fmtWon(totalIn) + '</b>원</span><span class="k100-chip">지출 <b>' + fmtWon(totalOut) + '</b>원</span><span class="k100-chip gold">남은 돈 <b>' + fmtWon(lastBal) + '</b>원</span></div></div>' +
-    '<button type="button" class="k100-link" data-act="kidtab" data-tab="p100">🪙 100원 미션 →</button></div>';
+    '<div class="k100-chips"><span class="k100-chip">수입 <b>' + fmtWon(totalIn) + '</b>원</span><span class="k100-chip">지출 <b>' + fmtWon(totalOut) + '</b>원</span><span class="k100-chip gold">남은 돈 <b>' + fmtWon(lastBal) + '</b>원</span></div></div></div>';
 
   h += '<div class="money-card">';
   /* 빠른 추가 */
@@ -13194,7 +13621,7 @@ function renderMom(){
   ];
 
   var h = '<div class="mom-wrap">';
-  h += '<div class="sync-banner"><span data-sync-role="headline">' + syncHeadline() + '</span><span class="sync-badge" ' + syncBadgeAttr() + '>' + syncLabel() + '</span><span>폰과 태블릿이 같은 내용을 실시간으로 함께 저장해요</span></div>';
+  h += '<div class="sync-banner"><span data-sync-role="headline">' + syncHeadline() + '</span><span class="sync-badge" ' + syncBadgeAttr() + '>' + syncLabel() + '</span><span class="sync-badge sync-size" data-sync-role="size" data-over="' + (syncState.docBytes > SYNC_WARN_LIMIT ? '1' : '0') + '">' + (syncState.docBytes ? ('📦 문서 ' + syncSizeLabel()) : '') + '</span><span>폰과 태블릿이 같은 내용을 실시간으로 함께 저장해요</span></div>';
   h += '<div class="mom-head"><div><h1 class="mom-title">👩‍👧 엄마의 플래너 관리</h1><div class="mom-sub">목표에서 거꾸로 분량을 계산하고, 교재·주간 루틴·상점·100원 미션까지 엄마가 직접 편집해요.</div></div>' +
     '<div class="mom-chips"><span class="mini-stat">🌟 ' + CUR_NAME + ' <b>' + state.acorns + '</b></span><span class="mini-stat">📚 진행 중 <b>' + stats.active + '</b>권</span><span class="mini-stat">🎉 완북 <b>' + stats.completed + '</b>권</span><span class="mini-stat">📈 평균 진도 <b>' + stats.overall + '%</b></span></div></div>';
   /* 🔔 요약 칩 바로 아래 — 어떤 탭에 있든 한눈에 보이는 서우 체크 확인 대기 카드 */
@@ -13308,7 +13735,11 @@ function applyPartialReset(sel){
     state.moneyQuick = buildDefaultMoneyQuick();
     applied.push('money');
   }
-  if (sel.library) { state.seowooLibrary = []; state.momLibrary = []; state.readingStamps = []; state.readingStampConfirmed = []; state.libStampPage = 1; applied.push('library'); }
+  if (sel.library) {
+    /* v13: 분리 저장된 책 표지 문서(bookcover-*)도 함께 정리 */
+    (state.seowooLibrary || []).concat(state.momLibrary || []).forEach(function(lb){ if (lb && lb.id) bookCoverRemove(lb.id); });
+    state.seowooLibrary = []; state.momLibrary = []; state.readingStamps = []; state.readingStampConfirmed = []; state.libStampPage = 1; applied.push('library');
+  }
   if (sel.mailbox) { state.mailbox = { letters: [] }; applied.push('mailbox'); }
   if (sel.giftbox) {
     giftCouponsArr().forEach(function(gc){ if (gc && gc.id) giftImageRemove(gc.id); });
@@ -15097,6 +15528,8 @@ function onClick(e){
       break;
     }
 
+    case 'sync-warn-close': hideSyncWarn(); break;
+
     case 'perweek':
       ui.calc.days = (PRESETS[Number(el.getAttribute('data-per'))] || [1,3,5]).slice();
       break;
@@ -15217,14 +15650,17 @@ function onClick(e){
           if (lr.title) lfIsbn.title = lr.title;
           if (lr.author) lfIsbn.author = lr.author;
           if (lr.publisher) lfIsbn.publisher = lr.publisher;
-          if (lr.cover) { lfIsbn.cover = lr.cover; lfIsbn.coverSrc = 'isbn'; }
+          /* v13: 표지를 자동으로 채워요. 단, 사용자가 직접 찍은/고른 사진(coverSrc 'photo')은 덮어쓰지 않아요 */
+          var keepUserPhoto = (lfIsbn.coverSrc === 'photo') && !!lfIsbn.cover;
+          var autoCover = false;
+          if (lr.cover && !keepUserPhoto) { lfIsbn.cover = lr.cover; lfIsbn.coverSrc = 'isbn'; autoCover = true; }
           lfIsbn.lookupKind = 'ok';
-          var srcNm = lr.source === 'openlibrary' ? 'Open Library' : 'Google Books';
+          var srcNm = lr.source === 'openlibrary' ? 'Open Library' : (lr.source === 'google-gdata' ? 'Google Books' : 'Google Books');
           var filledNm = ['제목'];
           if (lr.author) filledNm.push('저자');
           if (lr.publisher) filledNm.push('출판사');
-          if (lr.cover) filledNm.push('표지');
-          lfIsbn.lookupMsg = '✅ 찾았어요! ' + srcNm + '에서 ' + filledNm.join('·') + '를 채웠어요.' + (lr.cover ? '' : (lfIsbn.cover ? ' (올린 표지는 그대로 둬요)' : ' 표지는 표지 사진을 올리거나 기본 표지로 두면 돼요.'));
+          var coverNote = autoCover ? ' · 표지 자동 입력됨.' : (keepUserPhoto ? ' · 올린 표지는 그대로 둬요.' : (lfIsbn.cover ? ' · 표지는 그대로 둬요.' : ' · 표지는 직접 등록해 주세요.'));
+          lfIsbn.lookupMsg = '✅ 찾았어요! ' + srcNm + '에서 ' + filledNm.join('·') + '를 채웠어요.' + coverNote;
         } else if (lr && lr.reason === 'invalid') {
           lfIsbn.lookupKind = 'err';
           lfIsbn.lookupMsg = 'ISBN은 10자리 또는 13자리 숫자예요 (하이픈은 자동으로 무시돼요)';
@@ -15283,6 +15719,7 @@ function onClick(e){
     case 'reset-yes':
       giftCouponsArr().forEach(function(gc){ if (gc && gc.id) giftImageRemove(gc.id); });
       schoolItemsArr().forEach(function(si){ schoolItemRemovePages(si); });
+      (state.seowooLibrary || []).concat(state.momLibrary || []).forEach(function(lb){ if (lb && lb.id) bookCoverRemove(lb.id); });
       state = createDefaultState(); syncData(); saveState();
       closeAllModals();
       ui.mode = CHILD_LOCKED ? 'kid' : 'mom'; ui.momTab = 'week'; ui.subject = 'math'; ui.shopCat = 'wall';
@@ -15616,6 +16053,7 @@ function onLockKeyDown(e){
 function boot(){
   loadGiftImageCache(); /* 🎁 쿠폰 사진 캐시를 먼저 메모리에 올려 오프라인에서도 바로 보이게 */
   loadSchoolImageCache(); /* 🏫 학교 일정표 이미지 캐시도 먼저 메모리에 올려 오프라인에서도 바로 보이게 */
+  loadBookCoverCache(); /* v13: 📚 책 표지 이미지 캐시도 먼저 메모리에 */
   var loaded = loadState();
   state = loaded || createDefaultState();
   if (CHILD_LOCKED) ui.mode = 'kid';
@@ -15709,6 +16147,13 @@ if (typeof window !== 'undefined') {
     fmtWon: fmtWon, fmtMD: fmtMD, normalizeMissions100: normalizeMissions100, normalizeMoney: normalizeMoney, normalizeMoneyQuick: normalizeMoneyQuick,
     normalizeLibrary: normalizeLibrary, createLibraryBook: createLibraryBook, updateLibraryBook: updateLibraryBook, deleteLibraryBook: deleteLibraryBook,
     moveToSeowoo: moveToSeowoo, libraryStats: libraryStats, sortedLibrary: sortedLibrary,
+    /* v13 검증 훅 — 표지 분리 저장·마이그레이션·동기화 실패 보호·GData 표지 */
+    bookCoverSrc: bookCoverSrc, bookCoverPut: bookCoverPut, bookCoverRemove: bookCoverRemove, attachBookCoverListener: attachBookCoverListener,
+    loadBookCoverCache: loadBookCoverCache, migrateLibraryCoversToCloud: migrateLibraryCoversToCloud, cleanStateForCloud: cleanStateForCloud, syncLibraryBookCover: syncLibraryBookCover,
+    getBookCoverState: function(){ return { map: bookCoverCache, pending: bookCoverState.pending, uploaded: bookCoverState.uploaded, attached: !!bookCoverState.unsub, migrating: bookCoverState.migrating }; },
+    showSyncWarn: showSyncWarn, hideSyncWarn: hideSyncWarn, syncSizeLabel: syncSizeLabel, payloadByteSize: payloadByteSize,
+    gdataTextList: gdataTextList, gdataEntryCover: gdataEntryCover, gdataCoverCandidate: gdataCoverCandidate, gdataVolumeId: gdataVolumeId,
+    isGoogleNoCoverSize: isGoogleNoCoverSize, probeBookCoverUrl: probeBookCoverUrl,
     cleanIsbn: cleanIsbn, isbnFormatOk: isbnFormatOk, isValidIsbn: isValidIsbn, parseGoogleBooks: parseGoogleBooks, parseOpenLibrary: parseOpenLibrary, lookupIsbn: lookupIsbn, httpsUrl: httpsUrl,
     resizeCoverDataURL: resizeCoverDataURL, detectIsbnFromImage: detectIsbnFromImage, handleLibPhoto: handleLibPhoto,
     defaultBookCoverSVG: defaultBookCoverSVG, libCoverHTML: libCoverHTML, wrapCoverTitle: wrapCoverTitle, openLibForm: openLibForm,
@@ -15725,7 +16170,7 @@ if (typeof window !== 'undefined') {
     isLocked: isLocked, lockNow: lockNow, unlockNow: unlockNow, lockDigit: lockDigit, lockBackspace: lockBackspace, lockSubmit: lockSubmit, LOCK_KEY: LOCK_KEY,
     isChildLocked: function(){ return CHILD_LOCKED; }, setMode: setMode,
     getInstallState: function(){ return { available: !!installPromptEvt, standalone: installStandalone, hasButton: !!document.querySelector('.install-btn') }; }, onInstallClick: onInstallClick,
-    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, giftAttached: !!giftImgState.unsub, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, mailSnapshotSeen: !!syncState.mailSnapshotSeen, sdk: (typeof firebase !== 'undefined') }; },
+    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, giftAttached: !!giftImgState.unsub, bookCoverAttached: !!bookCoverState.unsub, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, mailSnapshotSeen: !!syncState.mailSnapshotSeen, failed: !!syncState.failed, lastFailCode: syncState.lastFailCode || '', docBytes: syncState.docBytes || 0, rev: syncState.rev, savedRev: syncState.savedRev, warnText: syncState.warnText || '', sdk: (typeof firebase !== 'undefined') }; },
     mailboxHTML: mailboxHTML, normalizeMailbox: normalizeMailbox, mailUnreadCount: mailUnreadCount, mailFind: mailFind, mailSorted: mailSorted,
     mailDeletedFor: mailDeletedFor, mailVisibleTo: mailVisibleTo, mailFindVisible: mailFindVisible, mailDeleteLetter: mailDeleteLetter, mailDeleteConfirmHTML: mailDeleteConfirmHTML,
     RESET_SCOPES: RESET_SCOPES, applyPartialReset: applyPartialReset, resetModalHTML: resetModalHTML,
