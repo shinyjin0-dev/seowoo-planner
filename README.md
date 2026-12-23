@@ -10,6 +10,7 @@
   - `?mode=child`로 열고 설치하면 서우 전용 앱으로 따로 설치돼요(서우 모드 고정).
   - 서비스 워커는 HTML을 network-first(온라인은 항상 최신, 오프라인만 캐시), 아이콘·manifest는 stale-while-revalidate로 처리하고 다른 출처(Firebase CDN·Firestore)는 가로채지 않아요. `sw.js`의 `CACHE_VERSION`을 올리면 옛 캐시를 지우고 새로 받아요.
 - **저장·실시간 동기화**: 모든 기록은 즉시 이 기기의 `localStorage`(`seowoo-planner-v2`)에 저장되고, 온라인일 때 250ms 디바운스로 Firestore `planners/seowoo-main` 문서에 올라가 폰↔태블릿에 `onSnapshot`으로 실시간 반영돼요. 오프라인이 되면 이 기기에만 저장했다가 다시 연결되면 자동으로 맞춰져요. (Firestore 보안 규칙에서 `planners/{docId}` 읽기/쓰기가 허용되어 있어야 동기화돼요.)
+  - **v17 안전장치**: 저장하기 전에 트랜잭션으로 서버 문서의 `updatedAt`을 먼저 비교해, 다른 기기에 더 최신 데이터가 있으면 덮어쓰기를 막고 상단 배너로 알려요. 기록이 갑자기 크게 줄어드는 변경(초기화 사고)도 명시적 초기화 버튼을 누른 경우가 아니면 자동으로 막아요.
 - **서우 전용 모드**: 주소 뒤에 `?mode=child` (또는 `?kid=1`)를 붙여 열면 서우 모드로 고정되고 상단의 모드 전환 버튼(엄마 모드)이 숨겨져요. 비밀번호 잠금과 동기화는 똑같이 동작해요.
 - **가족 비밀번호 잠금**: 처음 열면 가족 비밀번호 4자리 잠금 화면이 나오고, 한 번 풀면 같은 기기에서는 기억해요. 상단의 `🔒 잠금` 버튼으로 다시 잠글 수 있어요.
 - **비밀번호 바꾸기**: `index.html` 안의 `LOCK_PIN` 값을 바꿔요.
@@ -216,3 +217,21 @@
   - 엄마 모드 `엄마의 서재` 히어로 카드의 설명 문구(`.card-sub` — "집에 있는데 아직 서우가 읽지 않은 책을 모아 둬요. …")도 함께 삭제했어요. 제목·`집에 있는 읽어야 할 책` 태그·📚 아이콘·요약 칩(전체/📖 읽을 책/🔖 읽는 중/✅ 다 읽음)은 그대로예요.
   - 제목↔요약 칩 간격을 v15의 100원 미션·용돈기입장 히어로 카드와 같이 `.lib-hero .k100-chips{margin-top:6px}`로 다듬었어요. 더 이상 쓰지 않는 `.lib-hero-sub`·`.lib-hero.mom .card-sub` CSS 규칙은 정리했어요.
 - 서비스 워커 `CACHE_VERSION` v15 → v16.
+
+## 🛡️ v17 — 오래된 기기 덮어쓰기 방지 안전장치 (`CACHE_VERSION` v17)
+- **계기**: 2026-12-23 12:57 KST에 오래된 데이터를 들고 있던 기기/탭이 Firestore `planners/seowoo-main`에 `docRef.set()`을 불러 서버의 최신 기록(`seowooLibrary` 39→0 · `readingStamps` 39→1 · `readingStampConfirmed` 39→1 · `money.records` 6→0 · `school.items` 2→1)을 통째로 덮어썼어요. (백업으로 복구한 뒤 같은 일이 다시 나지 않도록 안전장치를 넣었어요.)
+- **1) `updatedAt` 낙관적 동시성 제어 — 덮어쓰기 차단**
+  - `syncState.lastSeenServerUpdatedAt`을 둬요 — 마지막으로 `onSnapshot`에서 받아 적용했거나 내가 성공적으로 저장한 `updatedAt`이고, 기기의 `localStorage`(`seowoo-planner-sync-v1`)에도 기억해요.
+  - `pushStateToCloud()`가 이제 `db.runTransaction()`으로 **서버 문서를 먼저 읽은 뒤** `serverData.updatedAt > syncState.lastSeenServerUpdatedAt`이면(= 내가 모르는 더 최신 변경이 서버에 있으면) 쓰기를 중단해요. `runTransaction`이 없는 mock/호환 환경에서는 `docRef.get()`으로 먼저 비교한 뒤 `set()`해요.
+  - 앱을 열었을 때 아직 서버 스냅샷을 한 번도 못 받은 상태(`!syncState.initialSnapshotSeen`)의 로컬 변경도 `dirtyLocal`만으로 무조건 `set()`하지 않고, 반드시 이 트랜잭션 비교를 거쳐요. 서버 문서가 아직 없는 **신규 생성**만 비교 없이 최초 업로드해요.
+  - 저장에 성공하면 `lastSeenServerUpdatedAt`을 새 `updatedAt`으로 갱신하고, 새 `updatedAt`은 `Math.max(Date.now(), 서버 updatedAt + 1)`이라 기기 시계가 조금 느려도 항상 서버보다 커요.
+  - 쓰기를 막으면 상단 빨간 배너에 `☁️ 다른 기기에 더 최신 데이터가 있어요. 덮어쓰기를 막았어요! 새로고침으로 최신 데이터를 받아 오세요.`와 **[☁️ 최신 데이터 불러오기]** 버튼을 띄워요. 버튼을 누르면 서버의 최신 문서를 받아와 기기 상태를 맞추고(`syncReloadLatest()`), 그 뒤 편집부터 정상 저장돼요. 막힌 동안 이 기기의 변경은 지우지 않고 이 기기에만 보관해요.
+- **2) 비정상 대량 감소(초기화 사고) 차단 가드**
+  - 모달 확인을 거치는 명시적 초기화(`applyPartialReset()` · 전체 초기화 `reset-yes` · `resetState()`)일 때만 `syncState.allowShrinkOnce = true`를 세워 다음 저장 1회만 대량 감소를 허용해요(성공하면 바로 소모).
+  - 트랜잭션 안에서 서버 `state`와 올리려는 `payload.state`를 비교해 `allowShrinkOnce`가 없을 때 아래를 **자동 차단**하고 배너에 원인을 알려요:
+    - `seowooLibrary` 서버 5권 이상 → 0권, 또는 10권 이상 → 절반 이하 (`momLibrary`도 10권 이상 → 절반 이하는 막아요)
+    - `readingStamps` 서버 5칸 이상 → 1칸 이하
+    - `money.records` 서버 3건 이상 → 0건
+  - 책 1권 삭제 · 용돈 1건 삭제 · 도장 1칸 취소 같은 정상적인 단일 삭제와, 모달에서 확인한 초기화 버튼은 막지 않아요.
+- **검증**: 로컬 Playwright + 가짜 Firestore(mock, 실제 쓰기 0건)로 A(오래된 기기 덮어쓰기 차단 → 서버 39권·6건 보존 → 배너 → 최신 데이터 불러오기), B(동시 편집 충돌: A가 먼저 저장 후 B 차단 → 배너), C(책·용돈 추가/단일 삭제 · `applyPartialReset({library:true})` · 모달 초기화 정상 저장), D(가드: 39→0 · 도장 39→0 · 용돈 6→0 · 39→10 차단) 모두 통과, v15·v16 회귀 통과. 스크린샷 `previews/302-` ~ `307-`.
+- 서비스 워커 `CACHE_VERSION` v16 → v17.

@@ -720,6 +720,8 @@ body{
 .sync-warn-banner.show{display:flex}
 .sync-warn-banner .swb-msg{flex:1;min-width:0;word-break:keep-all}
 .sync-warn-banner .swb-close{flex:0 0 auto;border:0;background:rgba(255,255,255,.24);color:#fff;font-weight:900;border-radius:10px;min-width:38px;min-height:32px;padding:4px 9px;font-size:13px;cursor:pointer}
+/* v17: 덮어쓰기 차단 배너 안의 [☁️ 최신 데이터 불러오기] 버튼 — 메시지 줄 안에서 자연스럽게 줄바꿈 */
+.sync-warn-banner .swb-act{display:inline-block;border:0;background:#fff;color:#C0392B;font-weight:900;border-radius:10px;min-height:30px;padding:3px 10px;margin:4px 4px 0 0;font-size:12.5px;cursor:pointer;vertical-align:middle}
 .sync-warn-banner.warn-soft{background:#A8630D}
 .sync-size[data-over="1"]{border-color:#E9B5AE;background:#FDEDEA;color:#9C3F36}
 @media (max-width:560px){.sync-pill{padding:5px 7px;font-size:10px}.lock-btn{padding:7px 8px;font-size:12px}}
@@ -1989,7 +1991,7 @@ html:not(.is-locked) .lock-screen{display:none}
 <script>
 'use strict';
 /* =========================================================================
-   서우의 반짝 학습플래너 v3 — 단일 파일 프로토타입 (그림 도감 상점 · 방 사물 끌어 옮기기)
+   서우의 반짝 학습플래너 v3 — 단일 파일 프로토타입 (v17: 오래된 기기 덮어쓰기 방지) (그림 도감 상점 · 방 사물 끌어 옮기기)
    - 외부 CDN/네트워크 없이 동작 (시스템 폰트 + 인라인 SVG)
    - 상태는 이 기기의 localStorage 에만 저장 (seowoo-planner-v2)
    - 교재·과목·주간 루틴·상점 아이템은 모두 데이터(state)에서 렌더링되고 편집 가능
@@ -3824,9 +3826,35 @@ var syncState = {
   docBytes: 0,       /* 마지막으로 올린(또는 올리려던) 클라우드 문서 크기(UTF-8 바이트) */
   failed: false,     /* 마지막 push 실패 여부 */
   lastFailCode: '',
-  warnText: ''
+  warnText: '',
+  /* v17: 오래된 기기·동시 편집이 서버의 최신 데이터를 덮어쓰지 못하게 하는 안전장치 */
+  initialSnapshotSeen: false,   /* onSnapshot으로 서버 문서를 한 번이라도 받았는지 */
+  lastSeenServerUpdatedAt: 0,   /* 내 로컬 상태가 기준으로 삼은 서버 updatedAt(스냅샷으로 받거나 내가 저장한 값) */
+  allowShrinkOnce: false,       /* 모달에서 명시적으로 초기화했을 때만 다음 저장 1회 대량 감소 허용 */
+  conflictBlocked: false,       /* 최신 서버 데이터와 충돌해 쓰기를 막은 상태 */
+  lastConflict: null,           /* { kind, reason, serverUpdatedAt, localUpdatedAt, at } */
+  blockedWrites: 0,             /* 덮어쓰기를 막은 횟수 */
+  lastServerData: null          /* 마지막으로 받은 서버 문서 데이터 */
 };
 var SYNC_WARN_LIMIT = 800 * 1024; /* 1MiB 한도의 약 80% — 넘으면 미리 크게 알려요 */
+var SYNC_META_KEY = 'seowoo-planner-sync-v1'; /* v17: 기기에 마지막으로 본 서버 updatedAt을 기억 */
+var SYNC_CONFLICT_MSG = '☁️ 다른 기기에 더 최신 데이터가 있어요. 덮어쓰기를 막았어요! 새로고침으로 최신 데이터를 받아 오세요.';
+function loadSyncMeta(){
+  try {
+    if (typeof localStorage === 'undefined') return {};
+    var raw = localStorage.getItem(SYNC_META_KEY);
+    if (!raw) return {};
+    var o = JSON.parse(raw);
+    return (o && typeof o === 'object') ? o : {};
+  } catch (e) { return {}; }
+}
+function persistSyncMeta(){
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(SYNC_META_KEY, JSON.stringify({ lastSeenServerUpdatedAt: Number(syncState.lastSeenServerUpdatedAt) || 0 }));
+  } catch (e) {}
+}
+syncState.lastSeenServerUpdatedAt = Number(loadSyncMeta().lastSeenServerUpdatedAt) || 0;
 
 function syncLabel(){
   if (syncState.status === 'synced') return '☁️ 동기화됨';
@@ -3842,12 +3870,17 @@ function syncSizeLabel(bytes){
   return Math.max(1, Math.round(b / 1024)) + ' KB';
 }
 function syncWarnBarEl(){ return (typeof document !== 'undefined') ? document.getElementById('syncWarnBar') : null; }
-function showSyncWarn(msg, kind){
+function showSyncWarn(msg, kind, action){
   syncState.warnText = String(msg || '');
   var el = syncWarnBarEl();
   if (!el) return;
   el.className = 'sync-warn-banner show' + (kind === 'warn-soft' ? ' warn-soft' : '');
-  el.innerHTML = '<span class="swb-ico" aria-hidden="true">⚠️</span><span class="swb-msg">' + esc(syncState.warnText) + '</span><button type="button" class="swb-close" data-act="sync-warn-close" aria-label="경고 닫기">✕</button>';
+  var actBtn = '';
+  if (action === 'reload-latest') {
+    /* v17: 덮어쓰기를 막았을 때 서버의 최신 데이터를 바로 받아올 수 있는 버튼 */
+    actBtn = ' <button type="button" class="swb-act" data-act="sync-load-latest">☁️ 최신 데이터 불러오기</button>';
+  }
+  el.innerHTML = '<span class="swb-ico" aria-hidden="true">⚠️</span><span class="swb-msg">' + esc(syncState.warnText) + actBtn + '</span><button type="button" class="swb-close" data-act="sync-warn-close" aria-label="경고 닫기">✕</button>';
   el.setAttribute('role', 'alert');
 }
 function hideSyncWarn(){
@@ -3868,6 +3901,7 @@ function syncHeadline(){
   if (syncState.status === 'synced' || syncState.status === 'saving') return '☁️ 실시간 기기 동기화 연결됨';
   if (syncState.status === 'connecting') return '☁️ 실시간 기기 동기화 연결 중…';
   if (syncState.status === 'error') {
+    if (syncState.detail === 'write-blocked') return '🛡️ 다른 기기의 최신 데이터를 보호했어요 · 이 기기 변경은 보류 중';
     if (syncState.detail === 'permission-denied') return '⚠️ Firestore 권한이 열리지 않아 이 기기에만 저장 중';
     return '⚠️ 동기화에 문제가 있어 이 기기에만 저장 중';
   }
@@ -3879,6 +3913,7 @@ function syncTitle(){
   if (syncState.status === 'saving') return '변경 내용을 클라우드에 저장하고 있어요' + sizeTxt;
   if (syncState.status === 'connecting') return '실시간 기기 동기화에 연결하는 중이에요';
   if (syncState.status === 'error') {
+    if (syncState.detail === 'write-blocked') return '다른 기기에 더 최신 데이터가 있거나 기록이 갑자기 많이 줄어드는 변경이라 클라우드 덮어쓰기를 막았어요. 상단 배너의 [☁️ 최신 데이터 불러오기]를 눌러 최신 데이터를 받아 주세요.';
     if (syncState.failed) return '☁️ 클라우드 저장에 실패했어요 (' + (syncState.lastFailCode || 'error') + '). 변경 내용은 이 기기에 안전하게 저장돼 있지만, 다른 기기 동기화 전에 확인해 주세요.';
     return syncState.detail === 'permission-denied'
       ? 'Firestore 보안 규칙에서 읽기/쓰기가 막혀 있어요. 변경 내용은 이 기기에 안전하게 저장돼요.'
@@ -3956,33 +3991,157 @@ function handleCloudError(err, opts){
   }
   refreshSyncBadges();
 }
+/* v17: 초기화 사고 가드 — 서버 기록이 갑자기 크게 줄어드는 덮어쓰기를 막아요(allowShrinkOnce=true면 통과) */
+function shrinkGuardReason(serverState, newState){
+  if (!serverState || typeof serverState !== 'object' || !newState || typeof newState !== 'object') return '';
+  var sLib = Array.isArray(serverState.seowooLibrary) ? serverState.seowooLibrary.length : 0;
+  var nLib = Array.isArray(newState.seowooLibrary) ? newState.seowooLibrary.length : 0;
+  if (sLib >= 5 && nLib === 0) return '서우 서재 책 ' + sLib + '권 → 0권';
+  if (sLib >= 10 && nLib <= Math.floor(sLib * 0.5)) return '서우 서재 책 ' + sLib + '권 → ' + nLib + '권 (절반 이하)';
+  var sMom = Array.isArray(serverState.momLibrary) ? serverState.momLibrary.length : 0;
+  var nMom = Array.isArray(newState.momLibrary) ? newState.momLibrary.length : 0;
+  if (sMom >= 10 && nMom <= Math.floor(sMom * 0.5)) return '엄마 서재 책 ' + sMom + '권 → ' + nMom + '권 (절반 이하)';
+  var sStamp = Array.isArray(serverState.readingStamps) ? serverState.readingStamps.length : 0;
+  var nStamp = Array.isArray(newState.readingStamps) ? newState.readingStamps.length : 0;
+  if (sStamp >= 5 && nStamp <= 1) return '독서 도장 ' + sStamp + '칸 → ' + nStamp + '칸';
+  var sMon = (serverState.money && Array.isArray(serverState.money.records)) ? serverState.money.records.length : 0;
+  var nMon = (newState.money && Array.isArray(newState.money.records)) ? newState.money.records.length : 0;
+  if (sMon >= 3 && nMon === 0) return '용돈기입장 기록 ' + sMon + '건 → 0건';
+  return '';
+}
+/* v17: 덮어쓰기를 막았을 때 — 상단 빨간 경고 배너(+최신 데이터 불러오기 버튼)와 상태를 갱신해요 */
+function blockCloudWrite(kind, reason, info){
+  info = info || {};
+  syncState.conflictBlocked = true;
+  syncState.dirtyLocal = true; /* 이 기기 변경은 지우지 않고 보관하되 클라우드에는 올리지 않아요 */
+  syncState.blockedWrites = (syncState.blockedWrites || 0) + 1;
+  syncState.lastConflict = { kind: kind, reason: String(reason || ''), serverUpdatedAt: Number(info.serverUpdatedAt) || 0, localUpdatedAt: Number(info.localUpdatedAt) || 0, at: Date.now() };
+  setSyncStatus('error', 'write-blocked');
+  var msg;
+  if (kind === 'conflict') {
+    msg = SYNC_CONFLICT_MSG;
+  } else {
+    msg = '🛑 기록이 갑자기 많이 줄어드는 변경이라 덮어쓰기를 막았어요! (' + reason + ') 실수로 초기화된 게 아니라면 [☁️ 최신 데이터 불러오기]로 서버 기록을 확인해 주세요.';
+  }
+  showSyncWarn(msg, 'error', 'reload-latest');
+  try { showToast(msg); } catch (e) {}
+}
+/* v17: 서버 문서를 읽은 뒤 쓰기 가능 여부를 판단해요 — 트랜잭션 안·get 대체 경로 공용 */
+function decideCloudWrite(serverSnap, lastSeen){
+  var serverData = (serverSnap && serverSnap.exists) ? (serverSnap.data() || {}) : null;
+  var serverUpdatedAt = serverData ? (Number(serverData.updatedAt) || 0) : 0;
+  /* 1) 낙관적 동시성: 내가 모르는 더 최신 서버 변경이 있으면 쓰기를 막아요 */
+  if (serverData && serverUpdatedAt > lastSeen) {
+    return { blocked: 'conflict', reason: '다른 기기에 더 최신 데이터가 있어요 (서버 updatedAt ' + serverUpdatedAt + ' > 이 기기 기준 ' + lastSeen + ')', serverUpdatedAt: serverUpdatedAt };
+  }
+  var payload = { state: cleanStateForCloud(state), updatedAt: Math.max(Date.now(), serverUpdatedAt + 1), clientId: SYNC_CLIENT_ID };
+  /* 2) 초기화 사고 가드: 명시적 초기화(allowShrinkOnce)가 아니면 대량 감소 쓰기를 막아요 */
+  if (serverData && serverData.state && !syncState.allowShrinkOnce) {
+    var why = shrinkGuardReason(serverData.state, payload.state);
+    if (why) return { blocked: 'shrink', reason: why, serverUpdatedAt: serverUpdatedAt };
+  }
+  return { payload: payload, serverUpdatedAt: serverUpdatedAt };
+}
 function pushStateToCloud(){
   if (isApplyingRemote || !syncState.docRef) return Promise.resolve(false);
   if (typeof navigator !== 'undefined' && navigator.onLine === false) { syncState.dirtyLocal = true; setSyncStatus('offline'); return Promise.resolve(false); }
   var sentRev = syncState.rev;
-  var payload = { state: cleanStateForCloud(state), updatedAt: Date.now(), clientId: SYNC_CLIENT_ID };
-  var bytes = payloadByteSize(payload);
-  syncState.docBytes = bytes;
-  var p = null;
-  try { p = syncState.docRef.set(payload); } catch (e) { syncState.dirtyLocal = true; handleCloudError(e); return Promise.resolve(false); }
-  if (p && typeof p.then === 'function') {
-    return p.then(function(){
-      syncState.savedRev = sentRev;
-      if (syncState.rev === sentRev) syncState.dirtyLocal = false; /* 그 사이 새 로컬 변경이 있으면 dirty 유지 */
-      syncState.failed = false; syncState.lastFailCode = '';
-      hideSyncWarn();
-      if (!syncState.writeTimer && syncState.status !== 'offline') setSyncStatus('synced');
-      if (bytes > SYNC_WARN_LIMIT) {
-        showSyncWarn('클라우드 문서가 ' + syncSizeLabel(bytes) + '로 커졌어요 (Firestore 한도 1,024 KB). 앞으로 저장이 실패할 수 있어요.', 'warn-soft');
-      }
-      refreshSyncBadges();
-      return true;
-    }, function(err){
-      if (syncState.rev === sentRev) syncState.dirtyLocal = true; /* 실패한 변경은 절대 풀지 않아요 */
-      handleCloudError(err);
-      return false;
-    });
+  var docRef = syncState.docRef;
+  var lastSeen = Number(syncState.lastSeenServerUpdatedAt) || 0;
+  var db = null;
+  try { db = (typeof firebase !== 'undefined' && firebase.firestore) ? firebase.firestore() : null; } catch (e0) { db = null; }
+
+  function doneSuccess(dec){
+    var payload = dec.payload;
+    var bytes = payloadByteSize(payload);
+    syncState.lastSeenServerUpdatedAt = payload.updatedAt;
+    syncState.initialSnapshotSeen = true;
+    syncState.allowShrinkOnce = false;
+    syncState.conflictBlocked = false;
+    syncState.lastConflict = null;
+    persistSyncMeta();
+    syncState.docBytes = bytes;
+    syncState.savedRev = sentRev;
+    if (syncState.rev === sentRev) syncState.dirtyLocal = false; /* 그 사이 새 로컬 변경이 있으면 dirty 유지 */
+    syncState.failed = false; syncState.lastFailCode = '';
+    hideSyncWarn();
+    if (!syncState.writeTimer && syncState.status !== 'offline') setSyncStatus('synced');
+    if (bytes > SYNC_WARN_LIMIT) {
+      showSyncWarn('클라우드 문서가 ' + syncSizeLabel(bytes) + '로 커졌어요 (Firestore 한도 1,024 KB). 앞으로 저장이 실패할 수 있어요.', 'warn-soft');
+    }
+    refreshSyncBadges();
+    return true;
   }
+  function doneBlocked(dec){
+    blockCloudWrite(dec.blocked, dec.reason, { serverUpdatedAt: dec.serverUpdatedAt, localUpdatedAt: lastSeen });
+    refreshSyncBadges();
+    return false;
+  }
+  function doneError(err){
+    if (syncState.rev === sentRev) syncState.dirtyLocal = true; /* 실패한 변경은 절대 풀지 않아요 */
+    handleCloudError(err);
+    return false;
+  }
+  var run = null;
+  try {
+    if (db && typeof db.runTransaction === 'function') {
+      /* v17: 트랜잭션으로 서버 문서를 먼저 읽고 updatedAt·대량 감소를 비교한 뒤에만 써요 */
+      run = db.runTransaction(function(tx){
+        return tx.get(docRef).then(function(snap){
+          var dec = decideCloudWrite(snap, lastSeen);
+          if (dec.blocked) return dec;
+          tx.set(docRef, dec.payload);
+          return dec;
+        });
+      });
+    } else if (docRef && typeof docRef.get === 'function') {
+      /* mock/호환 환경: runTransaction이 없으면 docRef.get()으로 먼저 비교 */
+      run = docRef.get().then(function(snap){
+        var dec = decideCloudWrite(snap, lastSeen);
+        if (dec.blocked) return dec;
+        return docRef.set(dec.payload).then(function(){ return dec; });
+      });
+    } else {
+      /* 아주 오래된 mock 환경(실제 Firebase SDK에는 없음): 기존 방식 그대로 */
+      var legacyPayload = { state: cleanStateForCloud(state), updatedAt: Math.max(Date.now(), lastSeen + 1), clientId: SYNC_CLIENT_ID };
+      run = docRef.set(legacyPayload).then(function(){ return { payload: legacyPayload, serverUpdatedAt: lastSeen }; });
+    }
+  } catch (e) { doneError(e); return Promise.resolve(false); }
+  if (run && typeof run.then === 'function') {
+    return run.then(function(dec){
+      if (dec && dec.blocked) return doneBlocked(dec);
+      return doneSuccess(dec);
+    }, doneError);
+  }
+  return Promise.resolve(false);
+}
+/* v17: [☁️ 최신 데이터 불러오기] — 서버의 최신 문서를 받아와 충돌 상태를 풀어요 */
+function syncReloadLatest(){
+  function applyData(data){
+    if (!data || !data.state) return false;
+    var serverUpdatedAt = Number(data.updatedAt) || 0;
+    applyRemoteState(data.state);
+    syncState.initialSnapshotSeen = true;
+    syncState.lastSeenServerUpdatedAt = serverUpdatedAt;
+    syncState.conflictBlocked = false;
+    syncState.lastConflict = null;
+    syncState.allowShrinkOnce = false;
+    syncState.dirtyLocal = false;
+    syncState.failed = false; syncState.lastFailCode = '';
+    persistSyncMeta();
+    hideSyncWarn();
+    setSyncStatus('synced');
+    try { showToast('☁️ 최신 데이터를 불러왔어요'); } catch (e) {}
+    return true;
+  }
+  var docRef = syncState.docRef;
+  if (docRef && typeof docRef.get === 'function') {
+    return docRef.get().then(function(snap){
+      if (!snap || !snap.exists) { try { showToast('☁️ 서버에 저장된 데이터가 아직 없어요'); } catch (e) {} return false; }
+      return applyData(snap.data() || {});
+    }, function(err){ handleCloudError(err); return false; });
+  }
+  if (syncState.lastServerData) return Promise.resolve(applyData(syncState.lastServerData));
   return Promise.resolve(false);
 }
 function scheduleCloudSave(){
@@ -4064,25 +4223,37 @@ function applyRemoteState(remoteState){
 function onCloudSnapshot(snap){
   try {
     if (!snap.exists) {
-      /* 문서가 아직 없으면 현재 로컬 상태를 최초 업로드 */
+      /* 문서가 아직 없으면 현재 로컬 상태를 최초 업로드 (비교할 서버 기록이 없어요) */
+      syncState.initialSnapshotSeen = true;
+      syncState.lastSeenServerUpdatedAt = 0;
+      persistSyncMeta();
       setSyncStatus('saving');
       pushStateToCloud();
       return;
     }
     var data = snap.data() || {};
+    var serverUpdatedAt = Number(data.updatedAt) || 0;
+    syncState.initialSnapshotSeen = true;
+    syncState.lastServerData = data;
     if (data.clientId === SYNC_CLIENT_ID) {
       /* 내가 보낸 변경이 서버에 반영됨 */
+      if (serverUpdatedAt > syncState.lastSeenServerUpdatedAt) { syncState.lastSeenServerUpdatedAt = serverUpdatedAt; persistSyncMeta(); }
       if (!syncState.writeTimer && syncState.status !== 'offline' && syncState.status !== 'error') setSyncStatus('synced');
       return;
     }
-    if (syncState.writeTimer) return; /* 내 로컬 변경이 업로드 대기 중이면 그 변경을 우선 */
+    if (syncState.writeTimer) return; /* 내 로컬 변경이 업로드 대기 중 — pushStateToCloud 트랜잭션이 서버 updatedAt을 비교해요 */
     if (syncState.dirtyLocal) {
       /* v13: 실패한 로컬 변경은 원격 스냅샷으로 덮어쓰지 않아요. 용량 초과 같은 반복 실패는 재시도 루프를 돌지 않음 */
       if (syncState.failed && !isTransientCloudCode(syncState.lastFailCode)) { setSyncStatus('error', syncState.lastFailCode || 'error'); return; }
+      if (syncState.conflictBlocked) return; /* v17: 이미 덮어쓰기를 막은 상태 — [최신 데이터 불러오기] 전까지 보류 */
+      /* v17: 아직 서버 스냅샷을 못 받고 쌓인 로컬 변경도, 이제 서버 문서를 받았으니 updatedAt을 비교하는 트랜잭션으로만 올려요 */
       setSyncStatus('saving'); pushStateToCloud(); return;
     } /* 연결 전/오프라인 중 쌓인 로컬 변경 우선 */
     if (!data.state) { setSyncStatus('synced'); return; }
     applyRemoteState(data.state);
+    syncState.lastSeenServerUpdatedAt = serverUpdatedAt;
+    syncState.conflictBlocked = false;
+    persistSyncMeta();
     setSyncStatus('synced');
   } catch (e) {
     try { console.warn('[seowoo-sync] 스냅샷 처리 실패:', (e && e.message) || e); } catch (e2) {}
@@ -4130,7 +4301,7 @@ function initFirebaseSync(){
     window.addEventListener('online', function(){
       if (syncState.status === 'offline') setSyncStatus('connecting');
       if (!syncState.docRef) attachCloudListener();
-      else if (syncState.dirtyLocal) { setSyncStatus('saving'); pushStateToCloud(); }
+      else if (syncState.dirtyLocal && !syncState.conflictBlocked) { setSyncStatus('saving'); pushStateToCloud(); }
       else setSyncStatus('synced');
       if (!giftImgState.unsub) attachGiftImageListener();
       else flushPendingGiftImages();
@@ -13865,7 +14036,11 @@ function applyPartialReset(sel){
     state.school = { items: [] };
     applied.push('school');
   }
-  if (applied.length) { syncData(); sanitizeShopState(); syncData(); }
+  if (applied.length) {
+    /* v17: 모달에서 명시적으로 확인한 초기화만 다음 저장 1회 대량 감소를 허용해요 */
+    syncState.allowShrinkOnce = true;
+    syncData(); sanitizeShopState(); syncData();
+  }
   return applied;
 }
 function resetModalHTML(){
@@ -15643,6 +15818,7 @@ function onClick(e){
     }
 
     case 'sync-warn-close': hideSyncWarn(); break;
+    case 'sync-load-latest': syncReloadLatest(); break; /* v17: 덮어쓰기 차단 후 서버의 최신 데이터 받기 */
 
     case 'perweek':
       ui.calc.days = (PRESETS[Number(el.getAttribute('data-per'))] || [1,3,5]).slice();
@@ -15840,6 +16016,7 @@ function onClick(e){
       giftCouponsArr().forEach(function(gc){ if (gc && gc.id) giftImageRemove(gc.id); });
       schoolItemsArr().forEach(function(si){ schoolItemRemovePages(si); });
       (state.seowooLibrary || []).concat(state.momLibrary || []).forEach(function(lb){ if (lb && lb.id) bookCoverRemove(lb.id); });
+      syncState.allowShrinkOnce = true; /* v17: 사용자가 확인한 전체 초기화 */
       state = createDefaultState(); syncData(); saveState();
       closeAllModals();
       ui.mode = CHILD_LOCKED ? 'kid' : 'mom'; ui.momTab = 'week'; ui.subject = 'math'; ui.shopCat = 'wall';
@@ -16215,7 +16392,7 @@ if (typeof window !== 'undefined') {
   window.__planner = {
     getState: function(){ return state; },
     setState: function(s){ state = normalizeState(s); syncData(); },
-    resetState: function(now){ state = createDefaultState(now); syncData(); saveState(); },
+    resetState: function(now){ syncState.allowShrinkOnce = true; state = createDefaultState(now); syncData(); saveState(); },
     getData: function(){ return { SUBJECTS: SUBJECTS, BOOKS: BOOKS, SHOP_ITEMS: SHOP_ITEMS, ROUTINES: ROUTINES, SHOP_CATS: SHOP_CATS }; },
     missionsFor: missionsFor, missionView: missionView, lessonLabel: lessonLabel, cellLabel: cellLabel,
     nextIndex: nextIndex, countDone: countDone, coreStatus: coreStatus,
@@ -16296,12 +16473,13 @@ if (typeof window !== 'undefined') {
     isLocked: isLocked, lockNow: lockNow, unlockNow: unlockNow, lockDigit: lockDigit, lockBackspace: lockBackspace, lockSubmit: lockSubmit, LOCK_KEY: LOCK_KEY,
     isChildLocked: function(){ return CHILD_LOCKED; }, setMode: setMode,
     getInstallState: function(){ return { available: !!installPromptEvt, standalone: installStandalone, hasButton: !!document.querySelector('.install-btn') }; }, onInstallClick: onInstallClick,
-    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, giftAttached: !!giftImgState.unsub, bookCoverAttached: !!bookCoverState.unsub, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, mailSnapshotSeen: !!syncState.mailSnapshotSeen, failed: !!syncState.failed, lastFailCode: syncState.lastFailCode || '', docBytes: syncState.docBytes || 0, rev: syncState.rev, savedRev: syncState.savedRev, warnText: syncState.warnText || '', sdk: (typeof firebase !== 'undefined') }; },
+    getSyncState: function(){ return { status: syncState.status, detail: syncState.detail, clientId: SYNC_CLIENT_ID, attached: !!syncState.docRef, giftAttached: !!giftImgState.unsub, bookCoverAttached: !!bookCoverState.unsub, dirtyLocal: !!syncState.dirtyLocal, pendingRemoteRender: !!syncState.pendingRemoteRender, mailSnapshotSeen: !!syncState.mailSnapshotSeen, failed: !!syncState.failed, lastFailCode: syncState.lastFailCode || '', docBytes: syncState.docBytes || 0, rev: syncState.rev, savedRev: syncState.savedRev, warnText: syncState.warnText || '', sdk: (typeof firebase !== 'undefined'), initialSnapshotSeen: !!syncState.initialSnapshotSeen, lastSeenServerUpdatedAt: Number(syncState.lastSeenServerUpdatedAt) || 0, allowShrinkOnce: !!syncState.allowShrinkOnce, conflictBlocked: !!syncState.conflictBlocked, lastConflict: syncState.lastConflict ? { kind: syncState.lastConflict.kind, reason: syncState.lastConflict.reason, serverUpdatedAt: syncState.lastConflict.serverUpdatedAt, localUpdatedAt: syncState.lastConflict.localUpdatedAt, at: syncState.lastConflict.at } : null, blockedWrites: syncState.blockedWrites || 0 }; },
     mailboxHTML: mailboxHTML, normalizeMailbox: normalizeMailbox, mailUnreadCount: mailUnreadCount, mailFind: mailFind, mailSorted: mailSorted,
     mailDeletedFor: mailDeletedFor, mailVisibleTo: mailVisibleTo, mailFindVisible: mailFindVisible, mailDeleteLetter: mailDeleteLetter, mailDeleteConfirmHTML: mailDeleteConfirmHTML,
     RESET_SCOPES: RESET_SCOPES, applyPartialReset: applyPartialReset, resetModalHTML: resetModalHTML,
     mailLettersArr: mailLettersArr, sendMailDraft: sendMailDraft, fmtMailFull: fmtMailFull, fmtMailListDate: fmtMailListDate, MAIL_STAMPS: MAIL_STAMPS, MAIL_STAMP_IDS: MAIL_STAMP_IDS,
     pushSyncNow: pushStateToCloud, applyRemoteState: applyRemoteState, initFirebaseSync: initFirebaseSync,
+    shrinkGuardReason: shrinkGuardReason, decideCloudWrite: decideCloudWrite, syncReloadLatest: syncReloadLatest, blockCloudWrite: blockCloudWrite,
     normalizeGiftBox: normalizeGiftBox, giftCouponsArr: giftCouponsArr, giftFind: giftFind, giftSorted: giftSorted,
     giftStatusText: giftStatusText, giftStatusChipHTML: giftStatusChipHTML, giftUsableCount: giftUsableCount, giftTabBadgeHTML: giftTabBadgeHTML,
     fmtGiftDate: fmtGiftDate, giftImageURL: giftImageURL, compressGiftImage: compressGiftImage, giftImageStore: giftImageStore, giftImageRemove: giftImageRemove,
