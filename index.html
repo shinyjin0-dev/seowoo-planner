@@ -5087,8 +5087,7 @@ function moneyRows(){
     return { rec: r, balance: bal };
   });
 }
-/* 용돈 날짜 표시 — 올해 기록은 M.D, 다른 해 기록은 YYYY.M.D (연도가 달라 같은 '12.29'가 섞여 보이지 않게) */
-/* v15: 용돈기입장 날짜는 올해여도 항상 두 자리 연도를 붙여 YY.M.D(예: 26.1.1 · 26.12.30 · 25.12.29)로 보여요. */
+/* 용돈 날짜 표시 — v15부터 올해·다른 해 모두 두 자리 연도를 붙여 YY.M.D(예: 26.1.1 · 26.12.30 · 25.12.29)로 보여요. */
 function fmtMoneyDate(dstr, nowYear){
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dstr || ''));
   if (!m) return String(dstr || '');
