@@ -1037,6 +1037,7 @@ html.child-mode .mode-switch{display:none!important}
 /* 용돈기입장 */
 .money-card{margin-top:12px;padding:14px 14px 12px;border-radius:22px;border:1.5px solid var(--line);background:#fff;box-shadow:var(--shadow-sm)}
 .money-quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.money-quick-box{margin-top:14px;padding-top:12px;border-top:1.5px dashed #D5E5F2}
 .money-quick{border:1.5px solid #F0DB9F;background:#FFF9E8;border-radius:999px;padding:7px 12px;font-weight:900;font-size:12.5px;color:#87671A}
 .money-quick:hover{background:#FFF3D0}
 .money-add-box{margin-top:11px;padding:10px 11px;border-radius:16px;background:#F4F9FD;border:1.5px solid #D5E5F2}
@@ -1054,6 +1055,7 @@ html.child-mode .mode-switch{display:none!important}
 .money-table td{padding:8px 6px;border-bottom:1px solid #EDF3F8;font-weight:800;color:#37506A;text-align:center;vertical-align:middle}
 .money-table tr:last-child td{border-bottom:0}
 .money-table .m-date{white-space:nowrap;color:#6E879E;font-family:var(--round);font-size:12px}
+.money-table .m-date.other-year{font-size:10.5px;letter-spacing:-.2px}
 .money-table .m-content{text-align:left;font-weight:900;color:#2B3A48;overflow-wrap:anywhere;min-width:96px}
 .money-table .m-in{color:#2E6B55;font-family:var(--round);white-space:nowrap}
 .money-table .m-out{color:#B03E2E;font-family:var(--round);white-space:nowrap}
@@ -1212,6 +1214,17 @@ html.child-mode .mode-switch{display:none!important}
 .lib-view-btn{border:0;background:transparent;border-radius:10px;padding:8px 13px;font-weight:900;font-size:12.5px;color:#5E7389;white-space:nowrap;min-height:38px}
 .lib-view-btn.active{background:#fff;color:#1F5B86;box-shadow:0 2px 8px rgba(70,110,150,.16)}
 .lib-count{font-size:12px;font-weight:900;color:var(--ink2)}
+/* v14: 책 목록 페이지 나눔 — 독서 도장판 페이지 버튼과 어울리는 초록 테마 */
+.lib-pager{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:16px}
+.lib-range{font-size:12px;font-weight:900;color:var(--ink2)}
+.lib-page-btns{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.lib-page-btn{min-width:42px;min-height:42px;padding:0 12px;border-radius:12px;border:1.5px solid #BFDFD0;background:#fff;font-weight:900;font-size:13.5px;color:#3F6A55;font-family:var(--round);cursor:pointer}
+.lib-page-btn:hover:not(:disabled){border-color:#8FC4A6;background:#F2FAF6}
+.lib-page-btn.active{background:linear-gradient(135deg,#6FB98C,#3E8A63);border-color:#3E8A63;color:#fff;box-shadow:0 3px 0 #2F6E4D}
+.lib-page-btn.nav{font-size:18px;line-height:1;padding:0 10px}
+.lib-page-btn:disabled{opacity:.35;cursor:default}
+.lib-page-gap{min-width:16px;text-align:center;font-weight:900;color:#7FA890}
+.lib-bottom-add{display:flex;justify-content:center;margin-top:16px}
 .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px 12px}
 .lib-card{display:flex;flex-direction:column;gap:4px;border:0;background:transparent;padding:0;text-align:left;min-width:0;min-height:44px}
 .lib-cover{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#EAF0F6;box-shadow:0 6px 14px rgba(50,70,90,.16);border:1px solid rgba(0,0,0,.05);transition:transform .15s ease,box-shadow .15s ease}
@@ -1354,6 +1367,8 @@ html.child-mode .mode-switch{display:none!important}
   .stamp-cell{height:34px;font-size:10.5px;border-radius:8px}
   .stamp-cell.on::after{font-size:16px}
   .stamp-page-btn{min-width:38px;min-height:38px;font-size:12.5px;padding:0 10px}
+  .lib-page-btn{min-width:38px;min-height:38px;font-size:12.5px;padding:0 10px}
+  .lib-page-btn.nav{font-size:17px;padding:0 8px}
 }
 /* 서우 모드 5탭: 한 줄에 깔끔히, 아주 좁으면 자연스럽게 줄바꿈 */
 .kid-tabs{gap:4px;padding:5px;flex-wrap:wrap}
@@ -1735,8 +1750,15 @@ html:not(.is-locked) .lock-screen{display:none}
   .gift-hero-ico{width:50px;height:50px;flex-basis:50px;font-size:27px;border-radius:17px}
   .gift-add-btn{width:100%;justify-content:center;font-size:14.5px;padding:12px 14px}
   .gift-wrap{padding-top:12px}
-  .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .gift-tile-name{font-size:.86rem}
+  .gift-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px}
+  .gift-tile{border-radius:13px}
+  .gift-tile-ph{font-size:24px}
+  .gift-tile-ph small{font-size:8.5px}
+  .gift-tile-stamp{font-size:12.5px;letter-spacing:0;padding:2px 5px;border-width:2px;border-radius:7px}
+  .gift-remain-ribbon{left:4px;bottom:4px;gap:2px;padding:2px 5px;font-size:8.5px;border-width:1px}
+  .gift-tile-body{gap:1px;padding:6px 7px 7px}
+  .gift-tile-name{font-size:.78rem;line-height:1.25}
+  .gift-tile-date{font-size:9px;line-height:1.3}
   .gift-list-card{padding:11px 10px 10px}
   .gift-table{font-size:12px}
   .gift-table th{padding:8px 6px;font-size:11px}
@@ -5048,19 +5070,31 @@ function deleteMission100Kind(kindId){
   info.ok = true; info.kind = k;
   return info;
 }
-/* 용돈기입장 */
+/* 용돈기입장 — v14: 날짜 오름차순(과거 → 최신, 같은 날짜는 createdAt → 원래 저장 순서)으로 정렬해
+   '남은 돈' 누적 잔액을 시간순으로 계산해요. 화면 표는 이 배열을 뒤집어 최신 날짜가 맨 위에 오게 그려요. */
 function moneyRows(){
-  var recs = ((state.money && state.money.records) || []).slice();
+  var recs = ((state.money && state.money.records) || []).map(function(r, i){ return { r: r, i: i }; });
   recs.sort(function(a, b){
-    if (a.date < b.date) return -1;
-    if (a.date > b.date) return 1;
-    return (a.createdAt || 0) - (b.createdAt || 0);
+    if (a.r.date < b.r.date) return -1;
+    if (a.r.date > b.r.date) return 1;
+    var ca = Number(a.r.createdAt) || 0, cb = Number(b.r.createdAt) || 0;
+    if (ca !== cb) return ca - cb;
+    return a.i - b.i;
   });
   var bal = Number(state.money && state.money.start) || 0;
-  return recs.map(function(r){
+  return recs.map(function(x){
+    var r = x.r;
     bal += (r.type === 'out' ? -r.amount : r.amount);
     return { rec: r, balance: bal };
   });
+}
+/* 용돈 날짜 표시 — 올해 기록은 M.D, 다른 해 기록은 YYYY.M.D (연도가 달라 같은 '12.29'가 섞여 보이지 않게) */
+function fmtMoneyDate(dstr, nowYear){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dstr || ''));
+  if (!m) return String(dstr || '');
+  var y = parseInt(m[1], 10), md = parseInt(m[2], 10) + '.' + parseInt(m[3], 10);
+  var curY = (typeof nowYear === 'number') ? nowYear : new Date().getFullYear();
+  return y === curY ? md : (y + '.' + md);
 }
 function addMoneyRecord(d){
   d = d || {};
@@ -8439,14 +8473,19 @@ function isBuiltinRoomArt(a){ return !!(a && BUILTIN_ART_META[a]); }
    ⚖️ v13 방 비율 보정 — 서우(약 160) 기준으로 방에 놓일 때의 시각 배율
    - ART_CATALOG 의 논리 크기(w·h)는 그대로 두어 기존 저장 좌표·clamp·겹침 계산을 건드리지 않아요.
    - 방에 그릴 때만 기준점(아래 가운데)을 중심으로 scale 해요.
+   - v14: 방 캐릭터(서우 + 사람 캐릭터 6종)는 공간 대비 조금 컸어서 기존의 약 88%로 살짝만 줄여요(옷·얼굴 디자인은 그대로 보여요).
    ========================================================================= */
+var ROOM_CHAR_SCALE = 0.88;   /* v14 방 캐릭터 전체 배율(기존 대비 −12%) */
 var ROOM_ART_SCALE = {
   a_tv: 1.25, a_fridge: 1.8, a_washer: 1.4, a_fan: 1.2, a_purifier: 1.15,
   g_chair: 1.2, g_stool: 1.35, g_cushion_stool: 1.25, g_piano_stool: 1.2, g_sofa: 1.1,
   g_wardrobe: 1.15, g_white_bookshelf: 1.12, g_school_desk: 1.2, g_doghouse: 1.1,
   g_stand_lamp: 1.1, g_dresser: 1.1, g_dining_table: 1.08, g_picnic_mat: 1.2,
   g_cafe_counter: 0.82,
-  char_friend: 1.2
+  __seowoo: ROOM_CHAR_SCALE,
+  char_mom: ROOM_CHAR_SCALE, char_dad: ROOM_CHAR_SCALE, char_grandma: ROOM_CHAR_SCALE,
+  char_teacher_m: ROOM_CHAR_SCALE, char_teacher_f: ROOM_CHAR_SCALE,
+  char_friend: 1.2 * ROOM_CHAR_SCALE   /* 단짝 친구는 기존 1.2 배율 그대로에 v14 캐릭터 배율을 곱해 1.056 */
 };
 function roomArtScale(art){ var s = ROOM_ART_SCALE[art]; return (typeof s === 'number' && s > 0) ? s : 1; }
 
@@ -8875,9 +8914,10 @@ function activeRoomSeatInfo(spId){
 function roomSeowooView(spId){
   spId = spId || currentSpaceId();
   var back = !!state.seowooBack;
+  var cs = roomArtScale('__seowoo');   /* v14: 서우 방 캐릭터 배율(0.88) */
   var info = activeRoomSeatInfo(spId);
   if (info) {
-    var sm = info.sm, sc = sm.scale || 1, rot = sm.rot || 0;
+    var sm = info.sm, sc = (sm.scale || 1) * cs, rot = sm.rot || 0;
     var ax = info.obj.x + (sm.dx || 0), ay = info.obj.y + (sm.dy || 0);
     return { onFurniture: true, itemId: info.obj.id, pose: sm.pose, back: back, ax: ax, ay: ay, rot: rot, scale: sc,
       cx: rot === -90 ? ax - 18 * sc : ax, topY: rot === -90 ? ay - 60 * sc : ay - 162 * sc };
@@ -8886,11 +8926,11 @@ function roomSeowooView(spId){
   var pose = (state.seowooPose === 'sit' || state.seowooPose === 'lie') ? state.seowooPose : 'stand';
   if (pose === 'lie') {
     /* 바닥 눕기 — 서우 자리(p)를 중심으로 가로로 눕혀요 (발이 오른쪽, 머리가 왼쪽) */
-    return { onFurniture: false, pose: 'lie', back: back, ax: p.x, ay: p.y, rot: -90, scale: 1,
-      cx: p.x, topY: p.y - 118 };
+    return { onFurniture: false, pose: 'lie', back: back, ax: p.x, ay: p.y, rot: -90, scale: cs,
+      cx: p.x, topY: p.y - 118 * cs };
   }
-  return { onFurniture: false, pose: pose, back: back, ax: p.x, ay: p.y, rot: 0, scale: 1,
-    cx: p.x, topY: p.y - (pose === 'sit' ? 136 : 162) };
+  return { onFurniture: false, pose: pose, back: back, ax: p.x, ay: p.y, rot: 0, scale: cs,
+    cx: p.x, topY: p.y - (pose === 'sit' ? 136 : 162) * cs };
 }
 
 /* =========================================================================
@@ -8926,6 +8966,8 @@ var P_SPOTS = [[488,398],[546,398],[410,398],[592,394]];
 var A_SPOTS = [[356,262],[366,292]];
 
 function fmtNum(n){ return Math.round(n * 10) / 10; }
+/* v14: 배율은 소수 넷째 자리까지 유지해야 0.88·0.58×0.88 같은 값이 0.9·0.5로 반올림되지 않아요 */
+function fmtScale(n){ return String(Math.round((Number(n) || 0) * 10000) / 10000); }
 
 /* 방에 놓인 아이템 하나의 그림 정보(meta) — 기본그림 / 도감그림 / 이모지 구분 */
 function roomMetaFor(it){
@@ -9041,6 +9083,9 @@ function roomObjArtSVG(meta, item, o){
     var pose = o.pose || 'stand', back = !!o.back;
     var inner = '<g class="bob">' + seowooBodySVG(currentOutfitArt(), { pose: pose, back: back }) + '</g>';
     if (pose === 'lie') inner = '<g transform="translate(76 -58) rotate(-90 60 160)">' + inner + '</g>';
+    /* v14: 서우 본체도 방 캐릭터 배율만큼 기준점(발밑) 중심으로 살짝 축소 */
+    var svs = roomArtScale('__seowoo');
+    if (svs !== 1) inner = '<g transform="translate(' + fmtNum(meta.ax) + ' ' + fmtNum(meta.ay) + ') scale(' + fmtScale(svs) + ') translate(' + fmtNum(-meta.ax) + ' ' + fmtNum(-meta.ay) + ')">' + inner + '</g>';
     return inner;
   }
   /* ⚖️ 방 비율 보정 — 기준점(아래 가운데)을 중심으로 시각 그림만 scale */
@@ -9146,7 +9191,7 @@ function roomObjects(){
   var seoPos = seowooPosFor(spId);
   var carried = (state && state.carried) || {};
   var surfaceOn = (state && state.surfaceOn) || {};
-  var list = [], byId = {}, occupied = [{ x1: seoPos.x - 64, y1: seoPos.y - 168, x2: seoPos.x + 64, y2: seoPos.y + 12, w: 1.15 }];
+  var list = [], byId = {}, occupied = [{ x1: seoPos.x - 64 * roomArtScale('__seowoo'), y1: seoPos.y - 168 * roomArtScale('__seowoo'), x2: seoPos.x + 64 * roomArtScale('__seowoo'), y2: seoPos.y + 12, w: 1.15 }];
   var emojiCount = { furn: 0, pet: 0, acc: 0 };
   var dupCount = {};
   for (var i = 0; i < placed.length; i++) {
@@ -9198,12 +9243,12 @@ function roomHolderHandPos(holder, spId, byId, seoPos, idx){
   var ox = idx * 10, oy = -idx * 4;
   if (holder === 'seowoo') {
     var seoSort = seoPos.y + (ROOM_SEOWOO_SORT - SEOWOO_DEFAULT_POS.y);
-    var bx = seoPos.x, by = seoPos.y, sc = 1;
+    var bx = seoPos.x, by = seoPos.y, sc = roomArtScale('__seowoo');   /* v14: 손 위치도 서우 캐릭터 배율에 맞춰요 */
     var pose = (state.seowooPose === 'sit' || state.seowooPose === 'lie') ? state.seowooPose : 'stand';
     var rs = state.roomSeat;
     if (rs && rs.space === spId && byId && byId[rs.itemId]) {
       var sm = roomSeatMetaFor(byId[rs.itemId].item);
-      if (sm) { bx = byId[rs.itemId].x + (sm.dx || 0); by = byId[rs.itemId].y + (sm.dy || 0); sc = sm.scale || 1; pose = sm.pose; }
+      if (sm) { bx = byId[rs.itemId].x + (sm.dx || 0); by = byId[rs.itemId].y + (sm.dy || 0); sc = (sm.scale || 1) * roomArtScale('__seowoo'); pose = sm.pose; }
     }
     var hhx, hhy;
     if (pose === 'lie') { hhx = bx + 22 * sc; hhy = by - 28 * sc; }
@@ -9322,14 +9367,15 @@ function roomEatFxSVG(objs, sv, seoPos){
   if (!fx || fx.kind !== 'eat') return '';
   var mouth = null;
   if (fx.eater === 'seowoo') {
+    var csEat = roomArtScale('__seowoo');
     if (sv && sv.onFurniture) {
       var sc = sv.scale || 1;
       if (sv.pose === 'lie') mouth = { x: sv.ax - 10 * sc, y: sv.ay - 28 * sc };
       else if (sv.pose === 'sit') mouth = { x: sv.ax, y: sv.ay - 118 * sc };
       else mouth = { x: sv.ax, y: sv.ay - 136 * sc };
-    } else if (sv && sv.pose === 'lie') mouth = { x: seoPos.x + 26, y: seoPos.y - 94 };
-    else if (sv && sv.pose === 'sit') mouth = { x: seoPos.x, y: seoPos.y - 122 };
-    else mouth = { x: seoPos.x, y: seoPos.y - 138 };
+    } else if (sv && sv.pose === 'lie') mouth = { x: seoPos.x + 26 * csEat, y: seoPos.y - 94 * csEat };
+    else if (sv && sv.pose === 'sit') mouth = { x: seoPos.x, y: seoPos.y - 122 * csEat };
+    else mouth = { x: seoPos.x, y: seoPos.y - 138 * csEat };
   } else {
     var eo = null;
     for (var i = 0; i < objs.length; i++) if (objs[i].id === fx.eater) eo = objs[i];
@@ -9362,7 +9408,7 @@ function roomEatFxSVG(objs, sv, seoPos){
 /* 가구 위에 앉거나 누운 서우 — 탭하면 자세 메뉴가 열리고 끌어 옮기지는 않아요 */
 function roomSeatSeowooSVG(v){
   var tr = 'translate(' + fmtNum(v.ax) + ' ' + fmtNum(v.ay) + ')';
-  if (v.scale && v.scale !== 1) tr += ' scale(' + fmtNum(v.scale) + ')';
+  if (v.scale && v.scale !== 1) tr += ' scale(' + fmtScale(v.scale) + ')';
   if (v.rot) tr += ' rotate(' + v.rot + ')';
   tr += ' translate(-60 -160)';
   var body = '<g class="bob">' + seowooBodySVG(currentOutfitArt(), { pose: v.pose, back: v.back }) + '</g>';
@@ -11173,9 +11219,67 @@ function saveLibForm(){
 }
 
 /* ---------- 서재 렌더링 조각 ---------- */
+var LIB_PAGE_SIZE = 12;   /* v14: 서재 책 목록 한 페이지 12권 (3열/4열/6열 바둑판과 깔끔하게 나누어떨어짐) */
 function libViewOf(kind){
   var v = kind === 'mom' ? ui.momLibView : ui.libView;
   return v === 'list' ? 'list' : 'grid';
+}
+/* 현재 페이지를 1 ~ 총 페이지 안으로 자동 보정(책이 삭제·이동되어 페이지 수가 줄면 마지막 페이지로) */
+function libPageOf(kind, list){
+  list = list || sortedLibrary(kind);
+  var pages = Math.max(1, Math.ceil(list.length / LIB_PAGE_SIZE));
+  var key = kind === 'mom' ? 'momLibPage' : 'libPage';
+  var p = Math.floor(Number(ui[key]));
+  if (!isFinite(p) || p < 1) p = 1;
+  if (p > pages) p = pages;
+  ui[key] = p;
+  return { page: p, pages: pages, total: list.length, list: list };
+}
+function libPageSlice(kind){
+  var pg = libPageOf(kind);
+  var from = (pg.page - 1) * LIB_PAGE_SIZE;
+  pg.items = pg.list.slice(from, from + LIB_PAGE_SIZE);
+  pg.from = pg.total ? from + 1 : 0;
+  pg.to = Math.min(pg.total, from + LIB_PAGE_SIZE);
+  return pg;
+}
+function setLibPage(kind, target){
+  var pg = libPageOf(kind);
+  var p = (target === 'prev') ? pg.page - 1 : (target === 'next') ? pg.page + 1 : Math.floor(Number(target));
+  if (!isFinite(p)) p = pg.page;
+  var key = kind === 'mom' ? 'momLibPage' : 'libPage';
+  ui[key] = p;
+  return libPageOf(kind).page;
+}
+function libPageNums(page, pages){
+  if (pages <= 7) { var all = []; for (var i = 1; i <= pages; i++) all.push(i); return all; }
+  var nums = [1];
+  var s, e;
+  if (page <= 3) { s = 2; e = Math.min(pages - 1, 4); }
+  else if (page >= pages - 2) { e = pages - 1; s = Math.max(2, pages - 3); }
+  else { s = page - 1; e = page + 1; }
+  if (s > 2) nums.push('gap');
+  for (var j = s; j <= e; j++) nums.push(j);
+  if (e < pages - 1) nums.push('gap');
+  nums.push(pages);
+  return nums;
+}
+function libPagerHTML(kind){
+  var pg = libPageSlice(kind);
+  if (pg.pages <= 1) return '';
+  var isMom = kind === 'mom';
+  var btns = '<button type="button" class="lib-page-btn nav" data-act="lib-page" data-target="' + kind + '" data-page="prev" aria-label="이전 페이지"' + (pg.page <= 1 ? ' disabled' : '') + '>‹</button>';
+  libPageNums(pg.page, pg.pages).forEach(function(n){
+    if (n === 'gap') { btns += '<span class="lib-page-gap" aria-hidden="true">…</span>'; return; }
+    btns += '<button type="button" role="tab" aria-selected="' + (n === pg.page) + '" class="lib-page-btn' + (n === pg.page ? ' active' : '') + '" data-act="lib-page" data-target="' + kind + '" data-page="' + n + '" aria-label="' + n + '페이지">' + n + '</button>';
+  });
+  btns += '<button type="button" class="lib-page-btn nav" data-act="lib-page" data-target="' + kind + '" data-page="next" aria-label="다음 페이지"' + (pg.page >= pg.pages ? ' disabled' : '') + '>›</button>';
+  return '<nav class="lib-pager" data-libpager="' + kind + '" aria-label="' + (isMom ? '엄마 서재' : '서우 서재') + ' 책 목록 페이지">' +
+    '<span class="lib-range">' + pg.from + '–' + pg.to + ' / ' + pg.total + '권 · ' + pg.page + ' / ' + pg.pages + '페이지</span>' +
+    '<div class="lib-page-btns" role="tablist" aria-label="서재 페이지">' + btns + '</div></nav>';
+}
+function libBottomAddHTML(kind){
+  return '<div class="lib-bottom-add"><button type="button" class="lib-add-btn' + (kind === 'mom' ? ' mom' : '') + '" data-act="lib-add" data-target="' + kind + '">＋ 책 등록</button></div>';
 }
 function libViewToggleHTML(kind, view){
   var v = view || libViewOf(kind);
@@ -11200,7 +11304,7 @@ function libBadgeHTML(kind, b, forList){
   return '<span class="' + (forList ? 'lc-chip ' + b.owned : 'lib-badge ' + b.owned) + '">' + om.emoji + ' ' + om.label + '</span>';
 }
 function libGridViewHTML(kind){
-  var list = sortedLibrary(kind);
+  var list = libPageSlice(kind).items;
   var isMom = kind === 'mom';
   return '<div class="lib-grid" data-libgrid="' + kind + '">' + list.map(function(b){
     var badge = libBadgeHTML(kind, b, false);
@@ -11214,7 +11318,7 @@ function libGridViewHTML(kind){
   }).join('') + '</div>';
 }
 function libListViewHTML(kind){
-  var list = sortedLibrary(kind);
+  var list = libPageSlice(kind).items;
   var isMom = kind === 'mom';
   var head = '<div class="lib-tr lib-thead" role="row">' +
     '<span class="lc-date">' + (isMom ? '등록일' : '읽은 날짜') + '</span>' +
@@ -11303,10 +11407,15 @@ function kidLibraryHTML(){
     '<div class="lib-hero-title">서우의 서재</div>' +
     '<div class="lib-hero-sub">읽은 책을 한 권씩 모아 두는 곳! ISBN으로 찾거나 표지 사진을 찍어서 간단히 기록해요.</div>' +
     '<div class="k100-chips"><span class="k100-chip">총 읽은 책 <b>' + st.total + '</b>권</span><span class="k100-chip">🏠 소유 <b>' + st.owned + '</b>권</span><span class="k100-chip gold">🏛️ 대출 <b>' + st.borrowed + '</b>권</span></div>' +
-  '</div><button type="button" class="lib-add-btn" data-act="lib-add" data-target="seowoo">＋ 책 등록</button></div>';
-  h += '<div class="lib-toolbar">' + libViewToggleHTML('seowoo', view) + '<span class="lib-count">' + st.total + '권</span></div>';
+  '</div></div>';
+  h += '<div class="lib-toolbar" data-libtoolbar="seowoo">' + libViewToggleHTML('seowoo', view) + '<span class="lib-count">' + st.total + '권</span></div>';
   if (!st.total) h += libEmptyHTML('seowoo');
-  else h += (view === 'list' ? libListViewHTML('seowoo') : libGridViewHTML('seowoo'));
+  else {
+    h += (view === 'list' ? libListViewHTML('seowoo') : libGridViewHTML('seowoo'));
+    h += libPagerHTML('seowoo');
+    /* v14: 책 등록 버튼은 목록·페이지 아래로 */
+    h += libBottomAddHTML('seowoo');
+  }
   h += '</div>';
   return h;
 }
@@ -11320,10 +11429,15 @@ function momLibraryHTML(){
     '<div class="card-title">📚 엄마의 서재 <span class="tag core">집에 있는 읽어야 할 책</span></div>' +
     '<div class="card-sub">집에 있는데 아직 서우가 읽지 않은 책을 모아 둬요. ISBN으로 찾거나 표지 사진을 찍어서 등록하고, 서우가 읽으면 <b>서우 서재로 옮기기</b>로 오늘 읽은 날짜와 함께 넘겨요.</div>' +
     '<div class="k100-chips"><span class="k100-chip">전체 <b>' + st.total + '</b>권</span><span class="k100-chip">📖 읽을 책 <b>' + st.toRead + '</b></span><span class="k100-chip">🔖 읽는 중 <b>' + st.reading + '</b></span><span class="k100-chip gold">✅ 다 읽음 <b>' + st.done + '</b></span></div>' +
-  '</div><button type="button" class="lib-add-btn mom" data-act="lib-add" data-target="mom">＋ 책 등록</button></div>';
-  h += '<div class="lib-toolbar">' + libViewToggleHTML('mom', view) + '<span class="lib-count">' + st.total + '권</span></div>';
+  '</div></div>';
+  h += '<div class="lib-toolbar" data-libtoolbar="mom">' + libViewToggleHTML('mom', view) + '<span class="lib-count">' + st.total + '권</span></div>';
   if (!st.total) h += libEmptyHTML('mom');
-  else h += (view === 'list' ? libListViewHTML('mom') : libGridViewHTML('mom'));
+  else {
+    h += (view === 'list' ? libListViewHTML('mom') : libGridViewHTML('mom'));
+    h += libPagerHTML('mom');
+    /* v14: 책 등록 버튼은 목록·페이지 아래로 */
+    h += libBottomAddHTML('mom');
+  }
   h += '<div class="form-hint" style="margin-top:12px">💡 서우가 다 읽은 책은 ‘📖 서우 서재로 옮기기’를 누르면 서우 서재에 오늘 날짜로 기록되고, 여기서는 <b>다 읽음</b>으로 남아요.</div>';
   h += '</div>';
   return h;
@@ -11444,6 +11558,8 @@ var ui = {
   moneyForm: null,
   libView: 'grid',
   momLibView: 'grid',
+  libPage: 1,        /* v14: 서우 서재 책 목록 페이지(12권씩) — UI 상태로만 관리, 저장 안 함 */
+  momLibPage: 1,     /* v14: 엄마 서재 책 목록 페이지 */
   libForm: null,
   confirmDeleteLib: null,
   calMonth: null,
@@ -11472,6 +11588,7 @@ var ui = {
   roomFx: null
 };
 var pendingFx = null;
+var pendingLibScroll = null;   /* v14: 서재 페이지를 넘기면 책 목록 맨 위로 스크롤 */
 
 function nowInfo(){
   var now = new Date();
@@ -11965,43 +12082,32 @@ function kidMission100HTML(){
 }
 
 function kidMoneyHTML(){
-  var rows = moneyRows();
+  var rows = moneyRows();                 /* 과거 → 최신: 남은 돈 누적 잔액 계산 순서 */
+  var viewRows = rows.slice().reverse();  /* v14: 표에는 최신 날짜가 맨 위(같은 날짜는 나중에 등록한 기록이 위) */
   var totalIn = 0, totalOut = 0;
   rows.forEach(function(r){ if (r.rec.type === 'out') totalOut += r.rec.amount; else totalIn += r.rec.amount; });
   var start = Number(state.money.start) || 0;
   var lastBal = rows.length ? rows[rows.length - 1].balance : start;
   var draft = ui.moneyDraft || (ui.moneyDraft = { date: '', content: '', amount: '' });
   var today = dateKey();
+  var curYear = new Date().getFullYear();
   var h = '<div class="money-wrap-k">';
+  /* 히어로 요약 카드 — 맨 위 */
   h += '<div class="money-hero"><div class="money-hero-ico">💰</div><div class="money-hero-body"><div class="money-hero-title">서우의 용돈기입장</div>' +
     '<div class="money-hero-sub">날짜 · 내용 · 수입 · 지출을 쓰면 <b>남은 돈</b>이 저절로 계산돼요. 엄마가 100원 미션을 확인해 [미션 완료]를 누르면 여기에도 들어와요!</div>' +
     '<div class="k100-chips"><span class="k100-chip">수입 <b>' + fmtWon(totalIn) + '</b>원</span><span class="k100-chip">지출 <b>' + fmtWon(totalOut) + '</b>원</span><span class="k100-chip gold">남은 돈 <b>' + fmtWon(lastBal) + '</b>원</span></div></div></div>';
 
   h += '<div class="money-card">';
-  /* 빠른 추가 */
-  h += '<div class="m100-title">⚡ 한 번에 추가</div><div class="money-quick-row">';
-  state.moneyQuick.forEach(function(q){
-    h += '<button type="button" class="money-quick" data-act="money-quick" data-quick="' + esc(q.id) + '">' + esc(q.emoji || '') + ' ' + esc(q.label) + ' ' + (q.type === 'out' ? '−' : '+') + fmtWon(q.amount) + '원</button>';
-  });
-  if (!state.moneyQuick.length) h += '<span style="font-size:12px;font-weight:700;color:#8C9DAE">빠른 버튼이 없어요. 엄마 모드 ⑥에서 추가할 수 있어요.</span>';
-  h += '</div>';
-  /* 기록 추가 */
-  h += '<div class="money-add-box"><div class="m100-title" style="margin-bottom:7px">✏️ 새 기록 쓰기</div><div class="money-add-grid">' +
-    '<input id="mo-date" class="ma-date" type="date" value="' + esc(draft.date || today) + '" aria-label="날짜">' +
-    '<input id="mo-content" class="ma-content" type="text" value="' + esc(draft.content || '') + '" placeholder="내용 (예: 홈스쿨, 문구점)" maxlength="60" autocomplete="off" aria-label="내용">' +
-    '<div class="money-type-btns"><button type="button" class="money-type-btn in' + (ui.moneyType !== 'out' ? ' on' : '') + '" data-act="money-type" data-type="in" aria-pressed="' + (ui.moneyType !== 'out') + '">수입</button><button type="button" class="money-type-btn out' + (ui.moneyType === 'out' ? ' on' : '') + '" data-act="money-type" data-type="out" aria-pressed="' + (ui.moneyType === 'out') + '">지출</button></div>' +
-    '<input id="mo-amount" class="ma-amt" type="number" min="0" step="100" inputmode="numeric" value="' + esc(draft.amount || '') + '" placeholder="금액(원)" aria-label="금액">' +
-    '<button type="button" class="money-add-btn" data-act="money-add">추가</button>' +
-  '</div></div>';
-  /* 표 */
-  if (!rows.length) {
-    h += '<div class="money-empty"><b>아직 기록이 없어요.</b><br>엄마가 100원 미션을 확인해 주거나 위에서 첫 기록을 써 보세요. (시작 금액 ' + fmtWon(start) + '원)</div>';
+  /* ① 목록표 — 최신 날짜가 위로 */
+  if (!viewRows.length) {
+    h += '<div class="money-empty"><b>아직 기록이 없어요.</b><br>아래에서 첫 기록을 써 보세요. (시작 금액 ' + fmtWon(start) + '원)</div>';
   } else {
     h += '<div class="money-table-wrap"><table class="money-table"><thead><tr><th>날짜</th><th>내용</th><th>수입</th><th>지출</th><th>남은 돈</th><th></th></tr></thead><tbody>';
-    rows.forEach(function(row){
+    viewRows.forEach(function(row){
       var r = row.rec;
+      var otherYear = /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.date.slice(0, 4) !== String(curYear);
       h += '<tr class="money-row' + (r.source ? ' auto' : '') + '" data-rec="' + esc(r.id) + '">' +
-        '<td class="m-date" title="' + esc(r.date) + '">' + esc(fmtMD(r.date)) + '</td>' +
+        '<td class="m-date' + (otherYear ? ' other-year' : '') + '" title="' + esc(r.date) + '">' + esc(fmtMoneyDate(r.date, curYear)) + '</td>' +
         '<td class="m-content">' + esc(r.content) + (r.source && r.source.kind === 'm100' ? '<span class="m100-tag">100원 미션</span>' : '') + '</td>' +
         '<td class="m-in">' + (r.type === 'in' ? fmtWon(r.amount) : '') + '</td>' +
         '<td class="m-out">' + (r.type === 'out' ? fmtWon(r.amount) : '') + '</td>' +
@@ -12010,8 +12116,24 @@ function kidMoneyHTML(){
     });
     h += '</tbody></table></div>';
   }
+  /* 합계 · 시작 금액 */
   h += '<div class="money-summary-row"><div class="money-total"><span>수입 <b>' + fmtWon(totalIn) + '</b>원</span><span class="out">지출 <b>' + fmtWon(totalOut) + '</b>원</span><span>남은 돈 <b>' + fmtWon(lastBal) + '</b>원</span></div>' +
     '<div class="money-start-box"><label for="money-start">시작 금액</label><input id="money-start" type="number" step="100" inputmode="numeric" value="' + start + '" aria-label="시작 금액"><span>원</span><button type="button" class="money-mini-btn" data-act="money-start-save">저장</button></div></div>';
+  /* ② 빠른 추가 — 표 아래로 (v14) */
+  h += '<div class="money-quick-box"><div class="m100-title">⚡ 한 번에 추가</div><div class="money-quick-row">';
+  state.moneyQuick.forEach(function(q){
+    h += '<button type="button" class="money-quick" data-act="money-quick" data-quick="' + esc(q.id) + '">' + esc(q.emoji || '') + ' ' + esc(q.label) + ' ' + (q.type === 'out' ? '−' : '+') + fmtWon(q.amount) + '원</button>';
+  });
+  if (!state.moneyQuick.length) h += '<span style="font-size:12px;font-weight:700;color:#8C9DAE">빠른 버튼이 없어요. 엄마 모드 ⑥에서 추가할 수 있어요.</span>';
+  h += '</div></div>';
+  /* ③ 새 기록 쓰기 — 맨 아래 (v14) */
+  h += '<div class="money-add-box"><div class="m100-title" style="margin-bottom:7px">✏️ 새 기록 쓰기</div><div class="money-add-grid">' +
+    '<input id="mo-date" class="ma-date" type="date" value="' + esc(draft.date || today) + '" aria-label="날짜">' +
+    '<input id="mo-content" class="ma-content" type="text" value="' + esc(draft.content || '') + '" placeholder="내용 (예: 홈스쿨, 문구점)" maxlength="60" autocomplete="off" aria-label="내용">' +
+    '<div class="money-type-btns"><button type="button" class="money-type-btn in' + (ui.moneyType !== 'out' ? ' on' : '') + '" data-act="money-type" data-type="in" aria-pressed="' + (ui.moneyType !== 'out') + '">수입</button><button type="button" class="money-type-btn out' + (ui.moneyType === 'out' ? ' on' : '') + '" data-act="money-type" data-type="out" aria-pressed="' + (ui.moneyType === 'out') + '">지출</button></div>' +
+    '<input id="mo-amount" class="ma-amt" type="number" min="0" step="100" inputmode="numeric" value="' + esc(draft.amount || '') + '" placeholder="금액(원)" aria-label="금액">' +
+    '<button type="button" class="money-add-btn" data-act="money-add">추가</button>' +
+  '</div></div>';
   h += '</div></div>';
   return h;
 }
@@ -13739,6 +13861,7 @@ function applyPartialReset(sel){
     /* v13: 분리 저장된 책 표지 문서(bookcover-*)도 함께 정리 */
     (state.seowooLibrary || []).concat(state.momLibrary || []).forEach(function(lb){ if (lb && lb.id) bookCoverRemove(lb.id); });
     state.seowooLibrary = []; state.momLibrary = []; state.readingStamps = []; state.readingStampConfirmed = []; state.libStampPage = 1; applied.push('library');
+    ui.libPage = 1; ui.momLibPage = 1;
   }
   if (sel.mailbox) { state.mailbox = { letters: [] }; applied.push('mailbox'); }
   if (sel.giftbox) {
@@ -15626,6 +15749,12 @@ function onClick(e){
       if (lvKind === 'mom') ui.momLibView = lvVal; else ui.libView = lvVal;
       break;
     }
+    case 'lib-page': {
+      var lpKind = el.getAttribute('data-target') === 'mom' ? 'mom' : 'seowoo';
+      setLibPage(lpKind, el.getAttribute('data-page'));
+      pendingLibScroll = lpKind;
+      break;
+    }
     case 'lib-isbn': {
       var lfIsbn = ui.libForm;
       if (!lfIsbn) break;
@@ -15726,6 +15855,7 @@ function onClick(e){
       ui.calc = { bookId: null, date: DEFAULT_GOAL_DATE, days: [1,3,5] };
       ui.previewDay = null; ui.kidTab = 'today';
       ui.libView = 'grid'; ui.momLibView = 'grid';
+      ui.libPage = 1; ui.momLibPage = 1;
       ui.calMonth = null; ui.calSel = null;
       ui.moneyType = 'in'; ui.moneyDraft = { date: '', content: '', amount: '' }; ui.moneyForm = null;
       ui.mailTab = 'inbox'; ui.mailOpen = null; ui.mailWrite = null; ui.mailConfirmDel = null;
@@ -15744,6 +15874,11 @@ function onClick(e){
     if (calEl && calEl.scrollIntoView) {
       try { calEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { calEl.scrollIntoView(); }
     }
+  }
+  if (pendingLibScroll) {
+    var plsKind = pendingLibScroll; pendingLibScroll = null;
+    var plsEl = document.querySelector('.lib-toolbar[data-libtoolbar="' + plsKind + '"]') || document.querySelector('.lib-toolbar');
+    if (plsEl && plsEl.scrollIntoView) { try { plsEl.scrollIntoView({ block: 'start' }); } catch (e) { plsEl.scrollIntoView(); } }
   }
 }
 
