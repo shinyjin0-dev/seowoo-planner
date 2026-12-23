@@ -1198,14 +1198,14 @@ html.child-mode .mode-switch{display:none!important}
 
 /* ---------- v5: 📚 서재 (서우 · 엄마) + 책 등록 모달 ---------- */
 .lib-wrap{min-width:0}
-.lib-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:22px;border:1.5px solid #BFDFD0;background:linear-gradient(135deg,#E3F4EE,#F4FBF8);box-shadow:var(--shadow-sm)}
+.lib-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:22px;border:1.5px solid #BFDFD0;background:linear-gradient(135deg,#E3F4EE,#F4FBF8);box-shadow:var(--shadow-sm);margin-bottom:12px}
 .lib-hero.mom{border-color:#F0DBB8;background:linear-gradient(135deg,#FFF3E0,#FFFBF3)}
 .lib-hero-ico{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;font-size:27px;background:#fff;box-shadow:0 4px 10px rgba(70,120,100,.14)}
 .lib-hero-body{flex:1;min-width:180px}
 .lib-hero-title{font-family:var(--round);font-weight:900;font-size:1.15rem;color:#24503A;line-height:1.25}
 .lib-hero.mom .lib-hero-title,.lib-hero.mom .card-title{color:#6B4423}
-.lib-hero-sub{font-size:12px;font-weight:700;color:#3F6A55;margin-top:2px;line-height:1.45;word-break:keep-all}
-.lib-hero.mom .card-sub{color:#7A5A3C}
+/* v16: 서재 히어로 카드의 긴 설명 삭제 — 제목과 요약 칩만 남기고 간격을 다듬어요 */
+.lib-hero .k100-chips{margin-top:6px}
 .lib-add-btn{border:0;border-radius:14px;padding:11px 16px;font-weight:900;font-size:13.5px;background:linear-gradient(135deg,#6FB98C,#3E8A63);color:#fff;box-shadow:0 4px 0 #2F6E4D;flex:0 0 auto;white-space:nowrap;min-height:44px}
 .lib-add-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #2F6E4D}
 .lib-add-btn.mom{background:linear-gradient(135deg,#E2A25A,#C07A35);box-shadow:0 4px 0 #965A22}
@@ -1285,7 +1285,7 @@ html.child-mode .mode-switch{display:none!important}
 .lib-empty{display:flex;flex-direction:column;align-items:center;gap:8px}
 .lib-empty-ico{font-size:34px;line-height:1}
 .lib-empty .add-btn{margin-top:2px}
-/* 독서 도장판 (서우 서재 맨 위 · 30칸 단위) */
+/* 독서 도장판 (서우의 서재·엄마의 서재 히어로 카드 아래 · 30칸 단위) */
 .stamp-card{margin-bottom:12px;padding:14px 16px 14px;border-radius:22px;border:1.5px solid #BFDFD0;background:linear-gradient(160deg,#F3FAF6,#E8F5EF);box-shadow:var(--shadow-sm)}
 .stamp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
 .stamp-head-l{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
@@ -11339,7 +11339,7 @@ function libListViewHTML(kind){
   return '<div class="lib-table" role="table" aria-label="' + (isMom ? '엄마 서재' : '서우 서재') + ' 책 목록">' + head + rows + '</div>';
 }
 
-/* ---------- 독서 도장판 (서우 서재 탭 맨 위 · 엄마 모드 서재 탭 맨 위 · 30칸 단위 페이지) ----------
+/* ---------- 독서 도장판 (서우 서재 탭 · 엄마 모드 서재 탭 — 서재 히어로 카드 아래 · 30칸 단위 페이지) ----------
    서우: 칸을 누르면 ⏳ 확인 대기 → 엄마 [✅ 확인] 시 ✅ 확인 완료(픽스·잠금) / 엄마: 대기 칸 [✅ 확인]·[↩ 반려] */
 function stampBoardHTML(mode){
   var isMom = mode === 'mom';
@@ -11397,12 +11397,12 @@ function kidLibraryHTML(){
   var st = libraryStats('seowoo');
   var view = libViewOf('seowoo');
   var h = '<div class="lib-wrap">';
-  h += kidStampBoardHTML();
+  /* v16: 서우의 서재 히어로 카드를 독서 도장판 위(맨 위)로 · 설명(lib-hero-sub) 삭제 */
   h += '<div class="lib-hero"><div class="lib-hero-ico">📚</div><div class="lib-hero-body">' +
     '<div class="lib-hero-title">서우의 서재</div>' +
-    '<div class="lib-hero-sub">읽은 책을 한 권씩 모아 두는 곳! ISBN으로 찾거나 표지 사진을 찍어서 간단히 기록해요.</div>' +
     '<div class="k100-chips"><span class="k100-chip">총 읽은 책 <b>' + st.total + '</b>권</span><span class="k100-chip">🏠 소유 <b>' + st.owned + '</b>권</span><span class="k100-chip gold">🏛️ 대출 <b>' + st.borrowed + '</b>권</span></div>' +
   '</div></div>';
+  h += kidStampBoardHTML();
   h += '<div class="lib-toolbar" data-libtoolbar="seowoo">' + libViewToggleHTML('seowoo', view) + '<span class="lib-count">' + st.total + '권</span></div>';
   if (!st.total) h += libEmptyHTML('seowoo');
   else {
@@ -11418,13 +11418,13 @@ function kidLibraryHTML(){
 function momLibraryHTML(){
   var st = libraryStats('mom');
   var view = libViewOf('mom');
-  var h = stampBoardHTML('mom');
-  h += '<div class="card">';
+  /* v16: 엄마의 서재 히어로 카드를 독서 도장판 위(맨 위)로 · 설명(card-sub) 삭제 */
+  var h = '<div class="card">';
   h += '<div class="lib-hero mom"><div class="lib-hero-ico">📚</div><div class="lib-hero-body">' +
     '<div class="card-title">📚 엄마의 서재 <span class="tag core">집에 있는 읽어야 할 책</span></div>' +
-    '<div class="card-sub">집에 있는데 아직 서우가 읽지 않은 책을 모아 둬요. ISBN으로 찾거나 표지 사진을 찍어서 등록하고, 서우가 읽으면 <b>서우 서재로 옮기기</b>로 오늘 읽은 날짜와 함께 넘겨요.</div>' +
     '<div class="k100-chips"><span class="k100-chip">전체 <b>' + st.total + '</b>권</span><span class="k100-chip">📖 읽을 책 <b>' + st.toRead + '</b></span><span class="k100-chip">🔖 읽는 중 <b>' + st.reading + '</b></span><span class="k100-chip gold">✅ 다 읽음 <b>' + st.done + '</b></span></div>' +
   '</div></div>';
+  h += stampBoardHTML('mom');
   h += '<div class="lib-toolbar" data-libtoolbar="mom">' + libViewToggleHTML('mom', view) + '<span class="lib-count">' + st.total + '권</span></div>';
   if (!st.total) h += libEmptyHTML('mom');
   else {
