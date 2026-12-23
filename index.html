@@ -1009,7 +1009,8 @@ html.child-mode .mode-switch{display:none!important}
 .k100-hero-ico,.money-hero-ico{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;font-size:27px;background:#fff;box-shadow:0 4px 10px rgba(70,120,170,.14)}
 .k100-hero-body,.money-hero-body{flex:1;min-width:180px}
 .k100-hero-title,.money-hero-title{font-family:var(--round);font-weight:900;font-size:1.15rem;color:#1E4663;line-height:1.25}
-.k100-hero-sub,.money-hero-sub{font-size:12px;font-weight:700;color:#3C6688;margin-top:2px;line-height:1.45}
+/* v15: 100원 미션·용돈기입장 히어로 카드의 긴 설명 삭제 — 제목과 요약 칩만 남기고 간격을 다듬어요 */
+.k100-hero .k100-chips,.money-hero .k100-chips{margin-top:6px}
 .k100-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .k100-chip{font-size:12px;font-weight:900;background:#fff;border:1.5px solid #C6DFF1;border-radius:999px;padding:4px 11px;color:#1F5B86}
 .k100-chip b{font-family:var(--round);font-size:13.5px}
@@ -1054,8 +1055,8 @@ html.child-mode .mode-switch{display:none!important}
 .money-table th{background:#EAF3FA;color:#37628A;font-weight:900;font-size:11.5px;padding:8px 6px;text-align:center;border-bottom:1.5px solid var(--line);white-space:nowrap}
 .money-table td{padding:8px 6px;border-bottom:1px solid #EDF3F8;font-weight:800;color:#37506A;text-align:center;vertical-align:middle}
 .money-table tr:last-child td{border-bottom:0}
-.money-table .m-date{white-space:nowrap;color:#6E879E;font-family:var(--round);font-size:12px}
-.money-table .m-date.other-year{font-size:10.5px;letter-spacing:-.2px}
+.money-table .m-date{white-space:nowrap;color:#6E879E;font-family:var(--round);font-size:11.5px}
+/* v15: 모든 날짜에 YY.M.D 연도 표시 — other-year 클래스 없이 같은 크기·간격으로 */
 .money-table .m-content{text-align:left;font-weight:900;color:#2B3A48;overflow-wrap:anywhere;min-width:96px}
 .money-table .m-in{color:#2E6B55;font-family:var(--round);white-space:nowrap}
 .money-table .m-out{color:#B03E2E;font-family:var(--round);white-space:nowrap}
@@ -1290,7 +1291,6 @@ html.child-mode .mode-switch{display:none!important}
 .stamp-head-l{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
 .stamp-ico{width:48px;height:48px;flex:0 0 48px;border-radius:16px;display:grid;place-items:center;font-size:25px;background:#fff;box-shadow:0 4px 10px rgba(70,120,100,.14)}
 .stamp-title{font-family:var(--round);font-weight:900;font-size:1.1rem;color:#24503A;line-height:1.25}
-.stamp-sub{font-size:11.5px;font-weight:700;color:#3F6A55;line-height:1.45;margin-top:1px;word-break:keep-all}
 .stamp-total{font-weight:900;font-size:13px;color:#24503A;background:#fff;border:1.5px solid #BFDFD0;border-radius:999px;padding:7px 14px;white-space:nowrap;box-shadow:0 3px 0 #D5EBDD}
 .stamp-total b{font-family:var(--round);font-size:1.4rem;color:#2F7D58;margin:0 2px;vertical-align:-2px}
 .stamp-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px auto 0;max-width:760px;font-size:11.5px;font-weight:800;color:#4F7A64}
@@ -1360,7 +1360,6 @@ html.child-mode .mode-switch{display:none!important}
   .stamp-card{padding:12px 11px 12px}
   .stamp-ico{width:42px;height:42px;flex-basis:42px;font-size:22px;border-radius:14px}
   .stamp-title{font-size:1rem}
-  .stamp-sub{font-size:11px}
   .stamp-total{font-size:12px;padding:6px 11px}
   .stamp-total b{font-size:1.25rem}
   .stamp-grid{gap:4px}
@@ -5089,12 +5088,12 @@ function moneyRows(){
   });
 }
 /* 용돈 날짜 표시 — 올해 기록은 M.D, 다른 해 기록은 YYYY.M.D (연도가 달라 같은 '12.29'가 섞여 보이지 않게) */
+/* v15: 용돈기입장 날짜는 올해여도 항상 두 자리 연도를 붙여 YY.M.D(예: 26.1.1 · 26.12.30 · 25.12.29)로 보여요. */
 function fmtMoneyDate(dstr, nowYear){
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dstr || ''));
   if (!m) return String(dstr || '');
-  var y = parseInt(m[1], 10), md = parseInt(m[2], 10) + '.' + parseInt(m[3], 10);
-  var curY = (typeof nowYear === 'number') ? nowYear : new Date().getFullYear();
-  return y === curY ? md : (y + '.' + md);
+  var yy = String(parseInt(m[1], 10) % 100); if (yy.length < 2) yy = '0' + yy;
+  return yy + '.' + parseInt(m[2], 10) + '.' + parseInt(m[3], 10);
 }
 function addMoneyRecord(d){
   d = d || {};
@@ -11383,12 +11382,9 @@ function stampBoardHTML(mode){
       pendHTML = '<div class="stamp-pend-strip" style="border-style:solid;border-color:#BFDFD0;background:#F1FAF5;color:#2F6B4E"><span>✅ 확인 대기 중인 독서 도장이 없어요 · 서우가 도장을 찍으면 여기에서 [✅ 확인] / [↩ 반려]할 수 있어요.</span></div>';
     }
   }
-  var sub = isMom
-    ? '서우가 찍은 도장은 ⏳ 확인 대기로 보여요. <b>[✅ 확인]</b>을 누르면 ✅ 초록 도장으로 픽스(잠금)되고, <b>[↩ 반려]</b>로 되돌릴 수 있어요. 확인 전에는 서우가 마지막 대기 칸을 취소할 수 있고, 확인 완료된 도장은 취소되지 않아요.'
-    : '책을 한 권 읽을 때마다 칸을 눌러 도장을 찍어요(⏳ 엄마 확인 대기). 엄마가 [✅ 확인]을 누르면 ✅ 초록 도장으로 픽스되고, 확인 전엔 마지막 대기 칸을 다시 눌러 취소할 수 있어요! 30칸을 다 채우면 다음 판이 열려요!';
+  /* v15: 독서 도장판의 긴 설명(stamp-sub) 삭제 — 제목·도장판·요약만 유지 */
   return '<section class="stamp-card" aria-label="독서 도장판" data-stamp-board="' + (isMom ? 'mom' : 'kid') + '">' +
-    '<div class="stamp-head"><div class="stamp-head-l"><div class="stamp-ico">📚</div><div><div class="stamp-title">독서 도장판</div>' +
-      '<div class="stamp-sub">' + sub + '</div></div></div>' +
+    '<div class="stamp-head"><div class="stamp-head-l"><div class="stamp-ico">📚</div><div class="stamp-title">독서 도장판</div></div>' +
       '<div class="stamp-total">그동안 읽은 총 권수 <b>' + total + '</b>권</div></div>' +
     '<div class="stamp-meta"><span>' + start + '번 ~ ' + end + '번 · 이번 판 <b>' + pageCount + '</b>/30' + (pendList.length ? ' · ⏳ 확인 대기 <b>' + pendList.length + '</b>' : '') + '</span><span>✅ 확인 완료 <b>' + confN + '</b>권 · ' + page + ' / ' + pages + '판</span></div>' +
     '<div class="stamp-grid">' + cells + '</div>' +
@@ -12035,11 +12031,9 @@ function roomPanelHTML(info){
 function kidMission100HTML(){
   var mm = state.missions100;
   var stt = m100Stats();
-  var baseKind = mm.kinds[0] || { count: 30 };
-  var baseAmt = (mm.reward || 100) * (baseKind.count || 30);
   var h = '<div class="k100-wrap">';
+  /* v15: 히어로 카드의 긴 설명(k100-hero-sub) 삭제 — 제목·요약 칩만 */
   h += '<div class="k100-hero"><div class="k100-hero-ico">🪙</div><div class="k100-hero-body"><div class="k100-hero-title">100원 미션</div>' +
-    '<div class="k100-hero-sub">한 칸을 끝내면 도장을 찍어요(⏳ 엄마 확인 대기). <b>1번부터 차례대로</b> 찍고 취소는 마지막 대기 칸부터! 엄마가 <b>[✅ 확인]</b>을 누르면 칸이 픽스(✅ 확인 완료)되고, <b>' + baseKind.count + '칸이 모두 확인 완료되면 엄마가 ' + fmtWon(baseAmt) + '원을 지급</b>해요.</div>' +
     '<div class="k100-chips"><span class="k100-chip">찍은 칸 <b>' + stt.done + '</b>/' + stt.total + '</span>' +
       (stt.pending ? '<span class="k100-chip ready">⏳ 확인 대기 <b>' + stt.pending + '</b>칸</span>' : '') +
       '<span class="k100-chip">✅ 확인 완료 <b>' + stt.confirmed + '</b>칸</span>' + (stt.ready ? '<span class="k100-chip ready">🎉 지급 대기 <b>' + stt.ready + '</b>개</span>' : '') +
@@ -12090,11 +12084,10 @@ function kidMoneyHTML(){
   var lastBal = rows.length ? rows[rows.length - 1].balance : start;
   var draft = ui.moneyDraft || (ui.moneyDraft = { date: '', content: '', amount: '' });
   var today = dateKey();
-  var curYear = new Date().getFullYear();
   var h = '<div class="money-wrap-k">';
   /* 히어로 요약 카드 — 맨 위 */
+  /* v15: 히어로 카드의 긴 설명(money-hero-sub) 삭제 — 제목·요약 칩만 */
   h += '<div class="money-hero"><div class="money-hero-ico">💰</div><div class="money-hero-body"><div class="money-hero-title">서우의 용돈기입장</div>' +
-    '<div class="money-hero-sub">날짜 · 내용 · 수입 · 지출을 쓰면 <b>남은 돈</b>이 저절로 계산돼요. 엄마가 100원 미션을 확인해 [미션 완료]를 누르면 여기에도 들어와요!</div>' +
     '<div class="k100-chips"><span class="k100-chip">수입 <b>' + fmtWon(totalIn) + '</b>원</span><span class="k100-chip">지출 <b>' + fmtWon(totalOut) + '</b>원</span><span class="k100-chip gold">남은 돈 <b>' + fmtWon(lastBal) + '</b>원</span></div></div></div>';
 
   h += '<div class="money-card">';
@@ -12105,9 +12098,8 @@ function kidMoneyHTML(){
     h += '<div class="money-table-wrap"><table class="money-table"><thead><tr><th>날짜</th><th>내용</th><th>수입</th><th>지출</th><th>남은 돈</th><th></th></tr></thead><tbody>';
     viewRows.forEach(function(row){
       var r = row.rec;
-      var otherYear = /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.date.slice(0, 4) !== String(curYear);
       h += '<tr class="money-row' + (r.source ? ' auto' : '') + '" data-rec="' + esc(r.id) + '">' +
-        '<td class="m-date' + (otherYear ? ' other-year' : '') + '" title="' + esc(r.date) + '">' + esc(fmtMoneyDate(r.date, curYear)) + '</td>' +
+        '<td class="m-date" title="' + esc(r.date) + '">' + esc(fmtMoneyDate(r.date)) + '</td>' +
         '<td class="m-content">' + esc(r.content) + (r.source && r.source.kind === 'm100' ? '<span class="m100-tag">100원 미션</span>' : '') + '</td>' +
         '<td class="m-in">' + (r.type === 'in' ? fmtWon(r.amount) : '') + '</td>' +
         '<td class="m-out">' + (r.type === 'out' ? fmtWon(r.amount) : '') + '</td>' +
